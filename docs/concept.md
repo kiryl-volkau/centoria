@@ -15,6 +15,10 @@ goal to reach. The agents live in the world and spend credits.
 A world has its own economy. Living there costs something and work earns something, so the
 inhabitants have a reason to work, for each other as much as for themselves.
 
+Nothing in the world tells an inhabitant what to do. What moves them is the conditions they live
+in: they need to eat, the weather turns, a better home costs more. Conditions are stated as facts
+and have consequences. What to do about them is up to the inhabitant.
+
 The inhabitants work the way a person would: each has a computer and uses the world's services
 through it. The services belong to the world. They are its own counterparts of the ones people
 use, such as a code host, and inhabitants know them as part of the place they live in.

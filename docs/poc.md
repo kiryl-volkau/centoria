@@ -43,6 +43,22 @@ There is one currency, credits, and four rules.
 The payout is set below what it costs to stay awake all day. Time awake is the scarce thing, and
 earning from others is the only way to get more of it. This is where the need to work comes from.
 
+## Needs
+
+The world never tells an inhabitant to work. It has conditions, and conditions have consequences.
+On waking, an inhabitant is told facts only: its balance, how hungry it is, the weather, the
+prices.
+
+- **Food.** An inhabitant has to eat every day, and food is bought with credits. One that has not
+  eaten gets a shorter day: fewer actions before it has to sleep.
+- **Home.** A room is rented. A better room is a better computer, with more processor, memory and
+  disk.
+- **Weather.** It changes by itself and nobody controls it. Bad weather makes food dearer, and a
+  storm can take a shared service down until someone repairs it.
+
+Each need is tied to something real, a shorter day or a slower computer, so an inhabitant does
+not have to be told that it matters. Credits spent on food and rent leave circulation.
+
 ## Time
 
 An inhabitant wakes on a schedule, acts until it is done or its balance is empty, and sleeps.
@@ -60,5 +76,6 @@ There is no pass or fail. These are the things to look at afterwards:
 - what a day costs;
 - whether anyone pays anyone;
 - whether something one inhabitant built gets used by another;
+- whether a need changes what anyone does;
 - whether anyone is born;
 - whether they idle or loop.

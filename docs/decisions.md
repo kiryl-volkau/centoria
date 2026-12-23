@@ -85,3 +85,14 @@ not the whole of it. Its shape is proposed in [poc.md](poc.md) and is not yet de
 
 Inhabitants live and work. Living has a cost and work earns. The rules are proposed in
 [poc.md](poc.md) and are not yet decided.
+
+## 10. Pressure comes from conditions, not from instructions
+
+2026-12-23 · decided by the maintainer
+
+Inhabitants should have reasons to work for a better life, such as the need for food or the
+weather, without anyone telling them that they must. The particular conditions are proposed in
+[poc.md](poc.md) and are not yet decided.
+
+What it means: nothing an inhabitant is given, at birth or on waking, says what it should do or
+want. The world states facts and applies consequences.
