@@ -329,3 +329,70 @@ rest of it stands. The [architecture](architecture.md) describes the result.
 - **A tmux session per person and computer** as the terminal.
 - **A past written as data**: people, posts, books and repositories on the board, replayed at founding.
 - **Six inhabitants in three households**, with a ceiling of ten people.
+
+## 30. People grow, and become what their surroundings make of them
+
+2026-12-23 · decided by the maintainer
+
+Age is counted in years. A life passes through stages, from a helpless infant to an elder. A newborn
+knows nothing and can do nothing, and what it becomes depends on what surrounds it. Temperament is
+given at birth, from the whole range of human character.
+
+This extends decision 26 and says how far growth goes. The numbers, such as eight years to a day, are
+the coding agent's reversible choices. The [architecture](architecture.md#growing-up) says what is built.
+
+## 31. The settlement is a village that makes sense
+
+2026-12-23 · decided by the maintainer
+
+People live off the land with their hands: animals, crops, wood, building, hunting. The founders start
+with some skills. Skills are learned by doing and can be taught. The land is limited in size.
+
+This narrows decision 11: food is still the only built-in need, but it now has to be produced, and a
+store that nobody fills runs out. It also narrows decision 7, because these mechanics were added before
+a run had shown the need for them. Decision 6 stands. A skill is something a person can do, not a
+profession they are given.
+
+## 32. Each person is particular
+
+2026-12-23 · decided by the maintainer
+
+Everyone has an innate gift and receives another at sixteen. Gifts have rarities, on a scale of
+metals. A few of the rarest do what nobody else can and are the seed of what may later be magic.
+
+A gift is a fact about a person, not a calling: nothing tells its owner to use it. The catalogue, the
+odds and the limits are the coding agent's reversible choices. This extends decision 23, where people
+differed by household and history, and supersedes nothing.
+
+## 33. Plain physics decided on the server
+
+2026-12-23 · decided by the maintainer · being built when this entry was written
+
+The world has weight and strength, falling, water, fire and lava, and air to breathe. The rules are
+plain. There is no detailed simulation, of breathing for example, and there is room for magic later.
+The game stays in the browser. The rendering engine may be replaced later without changing the world,
+because the server decides what happens and the browser draws it.
+
+This narrows decision 21, where the land added distance and places but no hazards, and the part of
+decision 11 that ruled out hazards as a mechanism. It confirms decisions 14 and 20.
+
+## 34. Minds may be stronger models that the operator pays for
+
+2026-12-23 · decided by the maintainer
+
+An operator may give inhabitants stronger models, for the inhabitants' minds only, under a hard budget
+set on the board. This supersedes the default of no paid calls only when the operator both sets a
+budget and provides a key. Otherwise nothing is spent. Local models stay the default, and decision 16
+stands.
+
+A personal subscription can be used through its official command-line client for private tests. The
+client's own documentation discourages that route for public or open-source use, so this repository
+does not recommend it to others.
+
+## 35. Each inhabitant has a voice of their own
+
+2026-12-23 · decided by the maintainer
+
+People are heard, and each sounds like themselves for life. This takes up the voice named in decision
+26 and extends decision 18, where only a visit was spoken. The voices come from an open
+text-to-speech model that runs locally; that is the coding agent's choice under decision 24.

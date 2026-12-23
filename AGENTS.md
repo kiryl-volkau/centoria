@@ -6,8 +6,9 @@ out of their prompts and workspaces.
 
 ## State
 
-The world runs: a browser game over a land, with a history, a hub, a social server, terminals and an
-app yard. In progress: stages of life and a voice per person. Not started: the real product. The
+The world runs: a browser game over a village on an island, with a history, stages of life, skills,
+gifts, voices, a hub, a social server, terminals and an app yard. Paid minds are built and off. In
+progress: physics. Not started: the real product. The
 [architecture](docs/architecture.md#what-is-known-to-work) separates what was checked from what was
 seen in a run. The [README](README.md) has the operator's commands and addresses.
 

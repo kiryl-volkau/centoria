@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-WORLD = "http://world:8000/api"
+EXCHANGE = "http://exchange:8000/api"
 HERE = os.path.dirname(os.path.realpath(__file__))
 COMMAND = os.path.basename(sys.argv[0])
 
@@ -24,12 +24,12 @@ def usage():
 
 def ask(method, path, body=None):
     try:
-        with open(os.path.expanduser("~/.config/world/token")) as f:
-            token = f.read().strip()
+        with open(os.path.expanduser("~/.key")) as f:
+            key = f.read().strip()
     except OSError:
-        fail("no token in ~/.config/world/token")
-    req = urllib.request.Request(WORLD + path, None if body is None else json.dumps(body).encode(),
-                                 {"Authorization": "Bearer " + token, "Content-Type": "application/json"}, method=method)
+        fail("there is no key in ~/.key")
+    req = urllib.request.Request(EXCHANGE + path, None if body is None else json.dumps(body).encode(),
+                                 {"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method=method)
     try:
         with urllib.request.urlopen(req, timeout=18) as r:
             return json.loads(r.read())

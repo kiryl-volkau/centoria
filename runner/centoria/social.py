@@ -12,6 +12,8 @@ from urllib.parse import parse_qs, quote, urlsplit
 import aiohttp
 from aiohttp import web
 
+from .machines import MAIL
+
 IMAGE = "superseriousbusiness/gotosocial:0.22.6"
 BASE = "http://social:8080"
 OOB = "urn:ietf:wg:oauth:2.0:oob"
@@ -31,9 +33,71 @@ ENV = {
     "GTS_ADVANCED_THROTTLING_MULTIPLIER": "0",
     "GTS_LOG_LEVEL": "error",
 }
-CREATE = """
+# The server's own pages explain a wider network of servers that nobody here can reach, and show the clock of the machine
+# underneath. They are rewritten before the server starts; doing it again changes nothing.
+START = r"""
+cd /gotosocial/web/template
+printf '' >index_what_is_this.tmpl
+printf '' >index_register.tmpl
+cat >index.tmpl <<'EOF'
+{{- with . }}
+<main class="about">
+    <section class="about-section" role="region" aria-labelledby="about">
+        <h3 id="about">About {{ .instance.Title -}}</h3>
+        <div class="about-section-contents">
+            {{- if .instance.ShortDescription }}
+            {{ .instance.ShortDescription | noescape }}
+            {{- else }}
+            <p>Nothing has been written here yet.</p>
+            {{- end }}
+            {{- if .showAcctDir }}
+            <p><a href="/directory">The people here</a></p>
+            {{- end }}
+        </div>
+    </section>
+</main>
+{{- end }}
+EOF
+cat >about.tmpl <<'EOF'
+{{- with . }}
+<main class="about">
+    <section class="about-section" role="region" aria-labelledby="about">
+        <h3 id="about">About {{ .instance.Title -}}</h3>
+        <div class="about-section-contents">
+            {{- if .instance.Description }}
+            {{ .instance.Description | noescape }}
+            {{- else }}
+            <p>Nothing has been written here yet.</p>
+            {{- end }}
+        </div>
+    </section>
+</main>
+{{- end }}
+EOF
+cat >page_footer.tmpl <<'EOF'
+{{- with . }}
+<nav>
+    <ul class="nodot">
+        <li id="about"><a href="/about" class="nounderline">About {{ .instance.Title }}</a></li>
+        {{- if .showAcctDir }}
+        <li id="directory"><a href="/directory" class="nounderline">The people here</a></li>
+        {{- end }}
+    </ul>
+</nav>
+{{- end }}
+EOF
+sed -i 's/ - GoToSocial$//' page.tmpl
+sed -i 's/; peered with {{ template "strapInstances" . }}//; s/Instance Logo/The feed/' page_header.tmpl
+sed -i "s/This GoToSocial user hasn't written a bio yet!/Nothing written about themselves./; /joineddt/d; /joineddd/d" profile_about_user.tmpl
+sed -i 's/ datetime="{{- .CreatedAt -}}">{{- .CreatedAt | timestampPrecise -}}/>The whole thread/' status_info.tmpl
+sed -i 's/, {{ .CreatedAt | timestampPrecise }} (server time)//' status_attributes.tmpl
+sed -i "s/Hello cherished visitor! Here's a list of accounts on this instance.*recent post):/Those who have an account, the last to post first:/; s/Account Directory/The people here/" directory.tmpl
+cd /gotosocial
+exec ./gotosocial server start
+"""
+CREATE = f"""
 set -e
-./gotosocial admin account create --username "$U" --email "$U@centoria.invalid" --password "$P"
+./gotosocial admin account create --username "$U" --email "$U@{MAIL}" --password "$P"
 [ -z "$ADMIN" ] || ./gotosocial admin account promote --username "$U"
 """
 CHANGE = './gotosocial admin account password --username "$U" --password "$P"'
@@ -101,7 +165,7 @@ class Social:
 
     async def up(self):
         env = [arg for k, v in ENV.items() for arg in ("-e", f"{k}={v}")]
-        await self.machines._start("social", "/gotosocial/storage", *env, IMAGE)
+        await self.machines._start("social", "/gotosocial/storage", *env, "--entrypoint", "sh", IMAGE, "-c", START)
         for _ in range(120):
             try:
                 await self.call("GET", "/api/v1/instance")
@@ -155,7 +219,7 @@ class Social:
             async with s.get("/oauth/authorize", params={"client_id": app["client_id"], "redirect_uri": OOB,
                                                          "response_type": "code", "scope": SCOPES}) as r:
                 await r.read()
-            async with s.post("/auth/sign_in", data={"username": person["login"] + "@centoria.invalid",
+            async with s.post("/auth/sign_in", data={"username": f"{person['login']}@{MAIL}",
                                                      "password": person["password"]}) as r:
                 await r.read()
             async with s.post("/oauth/authorize", allow_redirects=False) as r:

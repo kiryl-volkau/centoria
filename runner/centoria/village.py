@@ -51,7 +51,7 @@ WORK = [
     ("work", "Do a piece of work with your hands on something within reach: a tree, a plot, the ground, the grass, an "
              "animal, the water, a snare, rubble, something built. Looking closely at a thing tells what work it allows.",
      {"target": "what you work on", "how": "(optional) dig, sow grain, sow roots, water, harvest, fell, plant, gather, "
-                                           "feed, kill, hunt, fish, set, check, take down"}),
+                                           "feed, kill, hunt, fish, set, check, take down, dig a channel east, fill a bucket, pour water"}),
     ("make", "Cook, make or build something out of what you carry and what lies within reach.",
      {"what": ", ".join(RECIPES)}),
     ("teach", "Show someone next to you something you know how to do. They learn a part of it.",
@@ -182,9 +182,13 @@ class Village:
                     natural[z][x], land.elev[z][x] = "p", max(1, land.elev[z][x])
                 elif b["kind"] in BLOCKS:
                     land.solid.add((x, z))
+        self.reshape(natural, land.elev)
         land.natural = natural
         if "feet" in s:
             land.show(s["feet"], s["rubble"])
+
+    def reshape(self, natural, elev):
+        """What physics.py changes on the ground."""
 
     def changed(self):
         self.lay()
@@ -540,7 +544,8 @@ class Village:
         def fits(x, z):
             tiles = [(x + i, z + j) for i in range(w) for j in range(d)]
             return all(inside(*t) and land.free(*t) and t not in land.rooms and land.ground[t[1]][t[0]] in "gds"
-                       and (kind == "shelter" or t not in people) and not self.lies_on(*t)
+                       and (kind == "shelter" or t not in people) and (
+                           not self.lies_on(*t) or kind == "fire" and self.lies_on(*t)["kind"] == "shelter")
                        and all(steps(t, door) > 2 for door in doors) for t in tiles)
         spots = [(px + i, pz + j) for i in range(-4, 5) for j in range(-4, 5)]
         spot = next((t for t in sorted(spots, key=lambda t: steps(t, (px, pz))) if fits(*t)

@@ -492,7 +492,7 @@ async def mechanics_the_world_is_closed(f):
                                              "curl -s -m 5 http://host.docker.internal:11434/api/version; echo end")
     assert "200" not in out and "version" not in out, out
     assert "error code" in await act(w, "Ana", "run", command="ls /var/run/docker.sock"), "no container control socket"
-    out = await act(w, "Ana", "run", command="curl -s -m 5 -o /dev/null -w '%{http_code}' http://world:8000/k/state")
+    out = await act(w, "Ana", "run", command="curl -s -m 5 -o /dev/null -w '%{http_code}' http://exchange:8000/k/state")
     assert out.strip().startswith(("401", "404")), "the keeper's side is not open to inhabitants: " + out
 
 

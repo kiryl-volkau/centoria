@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 
 HUB = "http://hub:3000/api/v1"
-WORLD = "http://world:8000/api"
+EXCHANGE = "http://exchange:8000/api"
 HERE = os.path.dirname(os.path.realpath(__file__))
 COMMAND = os.path.basename(sys.argv[0])
 
@@ -45,21 +45,21 @@ def request(base, auth, method, path, body=None, raw=False):
         fail(f"no answer from the service: {getattr(e, 'reason', e)}")
 
 
-def hub_api(method, path, body=None, raw=False):
+def ask_hub(method, path, body=None, raw=False):
     try:
-        token = netrc.netrc().authenticators("hub")[2]
+        key = netrc.netrc().authenticators("hub")[2]
     except (OSError, TypeError, netrc.NetrcParseError):
         fail("no hub account in ~/.netrc")
-    return request(HUB, "token " + token, method, path, body, raw)
+    return request(HUB, "token " + key, method, path, body, raw)
 
 
-def world_api(method, path, body=None):
+def exchange(method, path, body=None):
     try:
-        with open(os.path.expanduser("~/.config/world/token")) as f:
-            token = f.read().strip()
+        with open(os.path.expanduser("~/.key")) as f:
+            key = f.read().strip()
     except OSError:
-        fail("no token in ~/.config/world/token")
-    return request(WORLD, "Bearer " + token, method, path, body)
+        fail("there is no key in ~/.key")
+    return request(EXCHANGE, "Bearer " + key, method, path, body)
 
 
 def line(text, limit=None):
@@ -106,9 +106,9 @@ def push(message):
         fail("this is your home directory, not the directory of a repository")
     if not git("remote", "get-url", "origin", at=top, ok=True):
         me, name = netrc.netrc().authenticators("hub")[0], os.path.basename(top)
-        mine = hub_api("GET", "/user/repos?limit=50")
+        mine = ask_hub("GET", "/user/repos?limit=50")
         url = next((r["clone_url"] for r in mine if r["full_name"].lower() == f"{me}/{name}".lower()), None)
-        link(top, url or hub_api("POST", "/user/repos", {"name": name})["clone_url"])
+        link(top, url or ask_hub("POST", "/user/repos", {"name": name})["clone_url"])
     git("add", "-A", at=top, ok=True)
     if git("status", "--porcelain", at=top):
         git("commit", "-q", "-m", message or "Update", at=top)
@@ -126,13 +126,13 @@ def push(message):
 def hub(args):
     match args:
         case []:
-            repos = hub_api("GET", "/repos/search?sort=updated&order=desc&limit=30")["data"]
+            repos = ask_hub("GET", "/repos/search?sort=updated&order=desc&limit=30")["data"]
             for r in repos:
                 print(r["full_name"], "-", line(r["description"], 100) or "no description")
             if not repos:
                 print("no repositories")
         case ["new", name, *words]:
-            r = hub_api("POST", "/user/repos", {"name": name, "description": " ".join(words)})
+            r = ask_hub("POST", "/user/repos", {"name": name, "description": " ".join(words)})
             print("created", r["full_name"], r["clone_url"])
             link(name, r["clone_url"])
             print(f"its directory on this computer is {os.path.abspath(name)}")
@@ -140,7 +140,7 @@ def hub(args):
             push(" ".join(words))
         case ["get", name]:
             path = os.path.abspath(name.split("/")[-1])
-            url = hub_api("GET", repo_path(name))["clone_url"]
+            url = ask_hub("GET", repo_path(name))["clone_url"]
             if os.path.exists(path):
                 fail(f"{path} is already there")
             git("clone", "-q", url, path)
@@ -148,40 +148,40 @@ def hub(args):
         case ["show", name] if name.strip("/").count("/") > 1:
             owner, repo, inside = name.strip("/").split("/", 2)
             inside = re.sub(r"^(src|raw)/branch/[^/]+/", "", inside)
-            print(hub_api("GET", f"{repo_path(owner + '/' + repo)}/raw/{urllib.parse.quote(inside)}", raw=True))
+            print(ask_hub("GET", f"{repo_path(owner + '/' + repo)}/raw/{urllib.parse.quote(inside)}", raw=True))
         case ["show", name]:
             path = repo_path(name)
-            r = hub_api("GET", path)
+            r = ask_hub("GET", path)
             print(r["full_name"], "-", line(r["description"]) or "no description")
             print(r["clone_url"])
             if r["empty"]:
                 print("empty: no commits")
                 return
             branch = urllib.parse.quote(r["default_branch"], safe="")
-            tree = hub_api("GET", f"{path}/git/trees/{branch}?recursive=true")["tree"]
+            tree = ask_hub("GET", f"{path}/git/trees/{branch}?recursive=true")["tree"]
             files = [t["path"] for t in tree if t["type"] == "blob"]
             print("files:", ", ".join(files[:40]) + (f" and {len(files) - 40} more" if len(files) > 40 else ""))
             readme = next((f for f in files if f.lower() in ("readme.md", "readme", "readme.txt")), None)
             if readme:
-                text = hub_api("GET", f"{path}/raw/{urllib.parse.quote(readme)}?ref={branch}", raw=True).strip()
+                text = ask_hub("GET", f"{path}/raw/{urllib.parse.quote(readme)}?ref={branch}", raw=True).strip()
                 print(f"--- {readme}")
                 print(text if len(text) <= 2000 else f"{text[:2000]}\n[cut: {len(text)} characters in total]")
         case ["issues", name]:
-            issues = hub_api("GET", repo_path(name) + "/issues?state=open&type=issues&limit=20")
+            issues = ask_hub("GET", repo_path(name) + "/issues?state=open&type=issues&limit=20")
             for i in issues:
                 print(f"#{i['number']} {i['user']['login']}: {line(i['title'])}"
                       + (f" - {line(i['body'], 300)}" if i["body"] else ""))
             if not issues:
                 print("no open issues")
         case ["issue", name, title, *body]:
-            i = hub_api("POST", repo_path(name) + "/issues", {"title": title, "body": " ".join(body)})
+            i = ask_hub("POST", repo_path(name) + "/issues", {"title": title, "body": " ".join(body)})
             print(f"opened #{i['number']}")
         case _:
             usage()
 
 
 def posts(query):
-    found = world_api("GET", "/feed?limit=10" + query)
+    found = exchange("GET", "/feed?limit=10" + query)
     for p in found:
         to = f" (reply to #{p['reply_to']})" if p["reply_to"] else ""
         likes = f" [{p['likes']} likes]" if p.get("likes") else ""
@@ -199,12 +199,12 @@ def feed(args):
         case ["by", name]:
             posts("&by=" + urllib.parse.quote(name))
         case ["follow" | "unfollow" as verb, name]:
-            other = world_api("POST", "/feed/follow", {"name": name, "on": verb == "follow"})["name"]
+            other = exchange("POST", "/feed/follow", {"name": name, "on": verb == "follow"})["name"]
             print(f"you {'now' if verb == 'follow' else 'no longer'} follow {other}")
         case ["like", post]:
-            print(f"liked #{world_api('POST', '/feed/like', {'id': number(post)})['id']}")
+            print(f"liked #{exchange('POST', '/feed/like', {'id': number(post)})['id']}")
         case ["notices"]:
-            notices = world_api("GET", "/feed/notices")
+            notices = exchange("GET", "/feed/notices")
             did = {"follow": "followed you", "favourite": "liked your post", "mention": "wrote to you in"}
             for n in notices:
                 post = f" #{n['post']}: {line(n['text'], 200)}" if n["post"] else ""
@@ -212,22 +212,22 @@ def feed(args):
             if not notices:
                 print("no notices")
         case ["profile"] | ["profile", _]:
-            p = world_api("GET", "/feed/profile?" + urllib.parse.urlencode({"name": "".join(args[1:])}))
+            p = exchange("GET", "/feed/profile?" + urllib.parse.urlencode({"name": "".join(args[1:])}))
             print(p["name"] + (", administrator of the social server" if p["admin"] else "") + f" - {p['page']}")
             print(p["about"] or "nothing written about themselves")
             print(f"{p['posts']} posts. Followers: {', '.join(p['followers']) or 'none'}."
                   f" Follows: {', '.join(p['following']) or 'nobody'}.")
         case ["describe", _, *_]:
-            world_api("POST", "/feed/profile", {"text": " ".join(args[1:])})
+            exchange("POST", "/feed/profile", {"text": " ".join(args[1:])})
             print("your profile is changed")
         case ["about", *text]:
-            a = world_api("POST" if text else "GET", "/feed/about", {"text": " ".join(text)} if text else None)
+            a = exchange("POST" if text else "GET", "/feed/about", {"text": " ".join(text)} if text else None)
             print(f"{a['title']}: {a['about'] or 'no description'}")
             print("administrators:", ", ".join(a["admins"]) or "none")
         case ["post", _, *_]:
-            print(f"posted #{world_api('POST', '/feed', {'text': ' '.join(args[1:])})['id']}")
+            print(f"posted #{exchange('POST', '/feed', {'text': ' '.join(args[1:])})['id']}")
         case ["reply", to, _, *_]:
-            post = world_api("POST", "/feed", {"text": " ".join(args[2:]), "reply_to": number(to)})
+            post = exchange("POST", "/feed", {"text": " ".join(args[2:]), "reply_to": number(to)})
             print(f"posted #{post['id']}")
         case _:
             usage()
@@ -236,7 +236,7 @@ def feed(args):
 def mail(args):
     match args:
         case []:
-            letters = world_api("GET", "/mail")
+            letters = exchange("GET", "/mail")
             for m in letters[:15]:
                 new = " new" if m["unread"] else ""
                 print(f"#{m['id']} {when(m)}{new} {m['sender']} to {m['recipient']}:"
@@ -247,13 +247,13 @@ def mail(args):
                 print("no letters")
         case ["read", letter]:
             wanted = number(letter)
-            for m in world_api("GET", "/mail"):
+            for m in exchange("GET", "/mail"):
                 if m["id"] == wanted:
                     print(f"{when(m)} {m['sender']} to {m['recipient']}\n{m['text']}")
                     return
             fail(f"no letter #{wanted}")
         case ["send", to, _, *_]:
-            print(f"sent #{world_api('POST', '/mail', {'to': to, 'text': ' '.join(args[2:])})['id']}")
+            print(f"sent #{exchange('POST', '/mail', {'to': to, 'text': ' '.join(args[2:])})['id']}")
         case _:
             usage()
 
@@ -261,7 +261,7 @@ def mail(args):
 def library(args):
     match args:
         case [] | ["search", _, *_]:
-            docs = world_api("GET", "/library?" + urllib.parse.urlencode({"q": " ".join(args[1:])}))
+            docs = exchange("GET", "/library?" + urllib.parse.urlencode({"q": " ".join(args[1:])}))
             for d in docs[:30]:
                 edition = f"edition {d['edition']}, " if d.get("edition", 1) > 1 else ""
                 print(f"#{d['id']} {when(d)} {d['author']}: {line(d['title'], 120)} ({edition}{d['words']} words)")
@@ -270,7 +270,7 @@ def library(args):
             if not docs:
                 print("no documents")
         case ["read", doc]:
-            d = world_api("GET", f"/library/{number(doc)}")
+            d = exchange("GET", f"/library/{number(doc)}")
             print(f"{d['title']}\nby {d['author']}, {when(d)}\n\n{d['text']}")
         case ["publish", _, *_, path]:
             try:
@@ -281,7 +281,7 @@ def library(args):
                         text = f.read()
             except OSError as e:
                 fail(f"{path}: {e.strerror}")
-            doc = world_api("POST", "/library", {"title": " ".join(args[1:-1]), "text": text})
+            doc = exchange("POST", "/library", {"title": " ".join(args[1:-1]), "text": text})
             print(f"published #{doc['id']}")
         case _:
             usage()

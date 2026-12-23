@@ -14,6 +14,7 @@ from .land import Bodies, Land
 from .chronicle import Chronicle
 from .machines import KEYS, cut
 from .village import WORK, Village
+from .physics import Physics
 from .gifts import Gifts
 from .mind import Halt, fitted
 
@@ -76,7 +77,7 @@ def recent(lines, room=7000, whole=8):
     return [line if len(line) <= 140 else line[:140] + " ..." for line in lines[:-whole]] + lines[-whole:]
 
 
-class World(Gifts, Village, Bodies, Lives):
+class World(Gifts, Physics, Village, Bodies, Lives):
     def __init__(self, world, board, store, mind, machines, log=print):
         self.id, self.board, self.store, self.mind, self.machines, self.log = world, board, store, mind, machines, log
         self.rng = random.Random(board.get("seed"))
@@ -91,6 +92,7 @@ class World(Gifts, Village, Bodies, Lives):
         self.state = store.load("world")
         self.land = Land(self.state["board"] if self.state and "land" in self.state["board"] else board)
         self.visitor = {"x": self.land.spawn[0], "z": self.land.spawn[1], "present": False}
+        machines.clock = self.clock  # what the commands date and git on the computers go by
         self.chronicle = Chronicle(self)  # the Keeper's own records
         self.listen()  # and the count of what each person has done
 
@@ -173,6 +175,15 @@ class World(Gifts, Village, Bodies, Lives):
 
     def now(self):
         return self.state["day"], self.state["hour"]
+
+    @property
+    def day_one(self):
+        """The first midnight of the world, in seconds since 1970: the day it was founded."""
+        return int(self.state["perf"]["started"]) // 86400 * 86400
+
+    def clock(self):
+        day, hour = self.now()
+        return day, hour, self.day_one + (day - 1) * 86400 + hour * 3600
 
     def owner(self, token):
         person = self.state["people"].get(self.tokens.get(token))
@@ -545,7 +556,7 @@ class World(Gifts, Village, Bodies, Lives):
             return (f"A parent has to be at least {self.growth['adult']} years old and younger than {self.growth['elder']}. "
                     f"You are {p['years']}.")
         if len(self.living()) >= life["population_cap"]:
-            return f"{life['population_cap']} people are alive. There is no room for another."
+            return f"{life['population_cap']} people are alive, and the settlement has no room for another."
         if p["credits"] < gift:
             return f"A child receives {gift} credits from its parent. You have {p['credits']}."
         if not re.fullmatch(r"[A-Z][a-z]{1,11}", name) or self.find(name):

@@ -710,6 +710,7 @@ class Gifts:
                 for p in self.living():
                     self.tell([p], "It rained in the night. The ground is wet.")
                 self.event("rain", None, "it rained in the night")
+                self.affect("rain", radius=None)
         super().grow()
 
     # ---- twins
@@ -790,6 +791,7 @@ class Gifts:
         for t in trees:
             self.state["fruit"][t["id"]] = t["most"]
         self.state["land_version"] += 1
+        self.affect("rain", p["x"], p["z"], self.eyes(p), p["name"])
         words = f"rain fell on {len(plots)} plot{'s' * (len(plots) != 1)} and {len(trees)} fruit tree{'s' * (len(trees) != 1)}"
         self.tell([p], f"You opened your hand, and {words}.")
         self.tell([o for o in self.living() if o is not p and self.awake(o) and steps(self.spot(o), self.spot(p)) <= self.eyes(o)],

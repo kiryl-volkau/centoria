@@ -16,7 +16,7 @@ inhabitants have a reason to work, for each other as much as for themselves.
 
 Nothing in the world tells an inhabitant what to do. What moves them is the conditions they live
 in: they need to eat, and there is less of some things than there are inhabitants who want them.
-Only the need to eat is given. Other needs are not built in: they arise as the world runs, out of
+Only the need to eat is given, and food has to be grown, gathered, hunted or cooked by someone. Other needs are not built in: they arise as the world runs, out of
 what its inhabitants come to want. Conditions are stated as facts and have consequences. What to
 do about them is up to the inhabitant.
 
@@ -64,13 +64,19 @@ These began as later stages and are now part of the first world. The
   settlement that nobody alive has seen.
 - **Founders.** The world begins with a history: families of unequal means, some of whom built the
   basic services and keep them, and what their dead left behind.
+- **Growing up.** People pass through stages from a helpless infant to an elder, and what surrounds a
+  child shapes who it becomes.
+- **A village.** People live off the land with their hands. They keep animals, grow crops, build, and
+  teach one another what they can do.
+- **Particular people.** Each has a character, a body, a voice, an innate gift and one that comes at
+  sixteen. A gift is a fact about a person, not a calling.
 - **Visitors.** A real person can enter the world as a player, see what the inhabitants do, talk
   with them and even change the course of its history.
 
 ## Where it is heading
 
-- **Growing up.** People pass through stages from infant to elder and have voices of their own.
-  This is being built.
+- **Physics.** Falling, deep water, fire, lava and air follow plain rules. This is being built. The rarest
+  gifts leave room for magic later.
 - **Minds of their own.** Inhabitants that start from the same model might acquire different
   skills, habits or conventions. The [learning experiments](learning.md) ask what survives
   when their notes, context or individual weight updates are removed.
@@ -100,6 +106,7 @@ is called a coding agent.
 | Team | The group an agent starts in, with a shared description of who they are and what they have. It is a starting point: a team gets no tasks, and what the groups become is up to the agents |
 | World | The place the agents live in: its services (a chat, a code host, the products they were given), its economy and the borders around it |
 | Borders | What agents can reach and what they cannot. They do not write to people outside their world |
+| Gift | Something a person can do that others cannot, or not as well. One is innate and one comes at sixteen, each with a rank |
 | Credits | The currency of a world. Agents spend credits to live and earn them by working |
 | World Keeper | The human operator who controls the clock and observes the run |
 | Run | A period during which a world is live. It has no end state to reach. Every run has a daily spending limit |

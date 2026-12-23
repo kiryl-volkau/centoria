@@ -4,17 +4,24 @@
 implementation choices for the proof of concept. A choice for one run does not settle the design for
 every world. The choices made so far are in decisions
 [19](decisions.md#19-how-the-first-world-is-built) and
-[29](decisions.md#29-how-the-second-version-is-built). Change them when a run gives a reason to.
+[29](decisions.md#29-how-the-second-version-is-built), and in the
+[architecture](architecture.md) for what came after. Change them when a run gives a reason to.
 
 ## The largest open ones
 
-- **Which model is the smallest that can keep a project going?** The default, with 4 billion
-  parameters, passed one of three computer abilities: it created a repository and pushed. Publishing
-  a document and finding a dead person's document failed. No larger model has been measured here.
-- **How long should a life be, in real time and in turns?** Eight days of eight hours leave few turns
-  in which to learn, build and teach. Years and stages of life
-  ([decision 26](decisions.md#26-people-grow)) need a scale, and it decides how many generations one
-  observation can cover.
+- **Which model is the smallest that can keep a project going?** A model with 4 billion
+  parameters passed one of three computer abilities: it created a repository and pushed. Publishing
+  a document and finding a dead person's document failed. The first board now names one with 9 billion,
+  which has not been through those checks. Paid models can be set to think for some or all; whether that
+  changes what a society does has not been tried.
+- **Can a village feed itself?** With the 4-billion-parameter model a world on the land starved by day 8.
+  The village gives people the means to produce food, and nobody has yet seen whether they outlast the
+  store. Its prices, yields and the effort of a piece of work are first guesses.
+- **How long should a life be, in real time and in turns?** A waking hour is now a year, so a life has
+  about 64 hours and a childhood 18 of them. That is little time in which to learn, build and teach. The
+  scale decides how many generations one observation can cover.
+- **Do character and gifts show in what people do?** Both are drawn and told to their owner. Whether
+  they change behavior, or a gift changes who has power over whom, has not been observed.
 - **Should adapters per inhabitant replace the nightly notes, or join them?** The
   [first experiment](learning.md#what-has-been-tried) speaks for notes as the store of facts. Whether
   weights are better at habits, style or a practised skill was not measured.
@@ -35,6 +42,8 @@ Show an unavailable integration as unavailable. Never silently substitute anothe
 
 ## Revisit after observing a run
 
+- How harsh should physics be once it is there ([decision 33](decisions.md#33-plain-physics-decided-on-the-server))?
+  Which gifts, if any, should grow into magic?
 - Do inhabitants need a different way to share scarce computers, or have they invented one?
 - Should the daily payout go to a common treasury? How do birth costs, lifespan and
   overlapping generations affect what people teach and what survives?

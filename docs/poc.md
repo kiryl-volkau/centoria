@@ -10,6 +10,10 @@ Where the two disagree, the architecture says what is true and the [decisions](d
 | Four inhabitants, two equal households | Six in three unequal households, with a history | [23](decisions.md#23-the-world-begins-with-a-history) |
 | A board or a compact room view | A browser game the human walks in | [20](decisions.md#20-the-human-experience-is-a-browser-game) |
 | Places without distance, meals as a purchase | A land, bodies, food as a thing | [21](decisions.md#21-inhabitants-are-physically-present) |
+| Food is always for sale | Food is grown, gathered, hunted and cooked; the kitchen's store can run out | [31](decisions.md#31-the-settlement-is-a-village-that-makes-sense) |
+| Ages in days, a newborn acts like anyone else | Ages in years, five stages of life, a newborn that knows nothing | [30](decisions.md#30-people-grow-and-become-what-their-surroundings-make-of-them) |
+| Identities differ by name and notes | Character, body, skills, gifts and a voice | [32](decisions.md#32-each-person-is-particular), [35](decisions.md#35-each-inhabitant-has-a-voice-of-their-own) |
+| No paid calls | The same by default; an operator can set a budget for minds and provide a key | [34](decisions.md#34-minds-may-be-stronger-models-that-the-operator-pays-for) |
 | Chat, feed and library can share one service | Real open-source servers where they exist | [24](decisions.md#24-use-open-source-software-wherever-it-exists) |
 
 The example numbers and mechanics below are adjustable starting points. Use the

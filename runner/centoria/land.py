@@ -15,7 +15,7 @@ DIRECTIONS = {"north": (0, -1), "northeast": (1, -1), "east": (1, 0), "southeast
 SOLID = {"computer", "kitchen", "table", "tree", "fruit_tree", "well", "shrine", "sign", "crate", "lamp",
          "post", "bell"}
 GROUND = {"g": "grass", "p": "a path", "w": "water", "s": "sand", "r": "rock", "f": "a field", "t": "a floor",
-          "d": "dark forest"}
+          "d": "dark forest", "c": "a dry channel", "v": "a channel with water in it", "a": "ash", "h": "hot rock", "l": "lava"}
 FOOD = {"apple", "berries", "bread"}
 PLOTS = [(dx, dz) for dz in range(-4, 5, 2) for dx in range(-6, 7, 2)]  # where the graves of a graveyard lie
 OPEN = "land"  # the id of the place someone is in when they are in no building
@@ -73,6 +73,7 @@ class Land:
         self.buildings, self.things, self.landmarks = [], [], []
         self.rooms, self.walls, self.solid = {}, set(), set()
         self.rubble = None
+        self.hot, self.climb, self.depth = set(), None, None  # burning tiles, how high a step may be, water: physics.py
         self.ring = None  # x, z and radius of the ring of posts
         self.kitchen, self.plots, self.spawn = None, [], (self.centre[0], self.centre[1] + 2)
         features = spec.get("features", [])
@@ -180,6 +181,30 @@ class Land:
             self.ground[z][x], self.elev[z][x] = "w", 0
         self.landmark(f, f["radius"], f["radius"] + 1)
 
+    def make_vent(self, f):
+        """A hill of rock with lava in its open top."""
+        top, r = f.get("height", 5), f["radius"]
+        for x, z in self.tiles(f["x"], f["z"], r):
+            if self.ground[z][x] == "w":
+                continue
+            n = math.dist((x, z), (f["x"], f["z"]))
+            self.ground[z][x] = "l" if n <= 1.1 else "h" if n <= 2.9 else "r"
+            self.elev[z][x] = top - 1 if n <= 1.1 else max(1, min(top, round(1 + (top - 1) * (r - n) / (r - 3))))
+        self.landmark(f, r, r - 1)
+
+    def make_cliff(self, f):
+        """A piece of coast that rises inland to a rim and falls straight into the sea."""
+        top, r = f.get("height", 7), f["radius"]
+        shore = [(x, z) for x, z in self.tiles(f["x"], f["z"], r + 4) if self.ground[z][x] == "w"]
+        for x, z in self.tiles(f["x"], f["z"], r):
+            if self.ground[z][x] == "w" or not shore:
+                continue
+            back = min(steps((x, z), t) for t in shore)
+            high = min(top - max(0, back - 2), 1 + round(r - math.dist((x, z), (f["x"], f["z"]))))
+            self.ground[z][x] = "r" if high >= 4 else "g"
+            self.elev[z][x] = max(1, self.elev[z][x], high)
+        self.landmark(f, r, r - 1)
+
     def make_graveyard(self, f):
         self.landmark(f, 7, 1)
         self.plots = [(f["x"] + dx, f["z"] + dz) for dx, dz in PLOTS]
@@ -282,8 +307,8 @@ class Land:
         return "the sea" if self.ground[z][x] == "w" and not inland else GROUND[self.ground[z][x]]
 
     def free(self, x, z, wet=False):
-        return (0 <= x < self.w and 0 <= z < self.d and (wet or self.ground[z][x] != "w")
-                and (x, z) not in self.walls and (x, z) not in self.solid)
+        return (0 <= x < self.w and 0 <= z < self.d and (wet or self.ground[z][x] != "w") and self.ground[z][x] != "l"
+                and (x, z) not in self.hot and (x, z) not in self.walls and (x, z) not in self.solid)
 
     def way(self, start, target, reach=0, room=ANY, taken=(), wet=False):
         """The shortest walk from start to a free tile within reach of target, both ends included; None without one."""
@@ -301,7 +326,10 @@ class Land:
                 n = (t[0] + dx, t[1] + dz)
                 if not self.free(*n, wet) or dx and dz and not (self.free(t[0] + dx, t[1], wet) and self.free(t[0], t[1] + dz, wet)):
                     continue
-                price = cost[t] + (1.01 if dx and dz else 1)
+                rise = self.elev[n[1]][n[0]] - self.elev[t[1]][t[0]] if self.climb else 0
+                if self.climb and abs(rise) > self.climb:
+                    continue
+                price = cost[t] + (1.01 if dx and dz else 1) + max(0, rise) + 3 * (wet == 2 and self.ground[n[1]][n[0]] == "w")
                 if price < cost.get(n, 1e9):
                     cost[n], back[n], order = price, t, order + 1
                     heapq.heappush(heap, (price + max(0, steps(n, target) - reach), order, n))
@@ -310,7 +338,7 @@ class Land:
     def public(self, graves=()):
         return {"size": [self.w, self.d], "ground": ["".join(row) for row in self.ground], "elev": self.elev,
                 "buildings": self.buildings, "things": self.things + list(graves), "spawn": list(self.spawn),
-                "landmarks": self.landmarks}
+                "landmarks": self.landmarks, **({"depth": self.depth} if self.depth else {})}
 
 
 class Bodies:
@@ -557,6 +585,9 @@ class Bodies:
             except (TypeError, ValueError):
                 n = 20
             dx, dz = DIRECTIONS[heading]
+            straight = self.plunge(p, heading, dx, dz, n)
+            if straight:
+                return straight
             while n > 1 and not (0 <= me[0] + dx * n < self.land.w and 0 <= me[1] + dz * n < self.land.d):
                 n -= 1
             while n > 1 and not self.land.free(me[0] + dx * n, me[1] + dz * n, self.over_water(p)):
@@ -594,6 +625,19 @@ class Bodies:
         return (f"You see no {wanted} from here and do not know where it would be. You know the way to "
                 + ", ".join(m["name"] for m in known) + ".")
 
+    # physics.py has more to say about these three
+    def plunge(self, p, heading, dx, dz, n):
+        return None
+
+    def way_for(self, p, goal, others):
+        return self.land.way(self.spot(p), (goal["x"], goal["z"]), goal["reach"],
+                             ANY if goal["room"] == "any" else goal["room"], others, self.over_water(p))
+
+    def stretch(self, p, path):
+        """As much of a path as the hour allows: the tiles, the paces it took, whether it broke off."""
+        part = path[:max(0, self.legs(p) - p["stride"]) + 1]
+        return part, len(part) - 1, False
+
     def travel(self, p):
         """Walks someone toward where they are bound, as far as the hour allows. Returns what they see happen."""
         goal, land, before = p["bound"], self.land, self.here(p)
@@ -603,19 +647,18 @@ class Bodies:
             return held_back
         small = self.in_arms(p)
         others = {self.spot(o) for o in self.living() if o is not p}
-        path = land.way(self.spot(p), (goal["x"], goal["z"]), goal["reach"],
-                        ANY if goal["room"] == "any" else goal["room"], others, self.over_water(p))
+        path = self.way_for(p, goal, others)
         if not path:
             p["bound"] = None
             return f"No way leads to {goal['name']} on foot."
         if len(path) == 1:
             p["bound"] = None
             return f"You are already at {goal['name']}."
-        part = path[:max(0, self.legs(p) - p["stride"]) + 1]
+        part, used, halted = self.stretch(p, path)
         if len(part) == 1:
             return "Your legs are tired: you have walked for the whole hour."
-        left = len(path) - len(part)
-        p["stride"] += len(part) - 1
+        left = 0 if halted else len(path) - len(part)
+        p["stride"] += used
         self.stand(p, *part[-1], part)
         self.carry_along(p, small, part)
         for x, z in part[1:]:
@@ -629,7 +672,8 @@ class Bodies:
                   f"{name} walked away {way_word(part[0], part[-1])}.")
         self.tell([o for o in after if o not in before and self.awake(o)], f"{name} came near.")
         did = (f"You walked {len(part) - 1} paces toward {goal['name']}; it is {left} more, and you will still be walking in "
-               "the next hour." if left else f"You walked {len(part) - 1} paces to {goal['name']}.")
+               "the next hour." if left else f"You went {len(part) - 1} paces toward {goal['name']}." if halted
+               else f"You walked {len(part) - 1} paces to {goal['name']}.")
         self.tell([p], did)
         self.event("go", name, f"{'is walking' if left else 'walked'} to {goal['name']}", p["place"],
                    {"x": p["x"], "z": p["z"], "steps": len(part) - 1, "left": left})

@@ -1,6 +1,7 @@
 """The world's machines: its network, its hub (a Gitea server) and the shared computers, run through docker."""
 import asyncio
 import base64
+import json
 import os
 import re
 import secrets
@@ -15,9 +16,20 @@ HUB_IMAGE = "gitea/gitea:28.5-rootless"
 COMPUTER_IMAGE = "centoria-computer"
 ORG = "founders"
 KEEP = 1500  # characters kept from each end of a long output
+EXCHANGE = "exchange"  # the name by which people's computers reach the runner
+MAIL = "centoria"  # what follows the @ in people's addresses
+TOOLS = "/usr/local/lib/commands"  # where the commands are on a computer
+SCRIPTS = "/usr/local/lib/terminal"  # and the scripts below: a person who lists what runs sees their names only
 QUIET = 6  # seconds without output or work after which a running program is shown as it stands
 
 HUB_ENV = {
+    "GITEA____APP_NAME": "The hub",
+    "GITEA__ui_0X2E_meta__AUTHOR": "Founders",
+    "GITEA__ui_0X2E_meta__DESCRIPTION": "Where repositories of code and files are kept",
+    "GITEA__ui_0X2E_meta__KEYWORDS": "hub",
+    "GITEA__other__SHOW_FOOTER_VERSION": "false",
+    "GITEA__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME": "false",
+    "GITEA__other__SHOW_FOOTER_POWERED_BY": "false",
     "GITEA_APP_INI": "/var/lib/gitea/app.ini",
     "GITEA__server__ROOT_URL": "http://hub:3000/",
     "GITEA__server__OFFLINE_MODE": "true",
@@ -42,11 +54,11 @@ HUB_ENV = {
 # /dev/shm bounds the size of that file.
 RUN = """
 o=$(mktemp /dev/shm/out.XXXXXX) || exit 1
-s=$(date +%s%N)
+s=$(/usr/bin/date +%s%N)
 timeout -k 2 "$1" bash -c "$2" >"$o" 2>&1 </dev/null
 c=$?
 n=$(stat -c %s "$o")
-echo "$c $(( ($(date +%s%N) - s) / 1000000 )) $n"
+echo "$c $(( ($(/usr/bin/date +%s%N) - s) / 1000000 )) $n"
 if [ "$n" -le 12000 ]; then cat "$o"; else head -c 6000 "$o"; tail -c 6000 "$o"; fi
 rm -f "$o"
 """
@@ -197,12 +209,28 @@ chmod 700 "/home/$1"
 SIGN_IN = """
 set -e
 umask 077
-read -r token
+read -r key
 read -r hub
-mkdir -p ~/.config/world
-printf '%s\\n' "$token" > ~/.config/world/token
+printf '%s\\n' "$key" > ~/.key
+rm -rf ~/.config/world
 printf 'machine hub login %s password %s\\n' "$1" "$hub" > ~/.netrc
 [ -f ~/.gitconfig ] || { git config --global user.name "$2"; git config --global user.email "$3"; }
+"""
+
+# What docker leaves on a computer that a person would come across. It comes back at a start, so this runs after each.
+# Reads the scripts from stdin, as JSON.
+DRESS = """
+import json, os, sys
+os.makedirs(sys.argv[1], exist_ok=True)
+for name, text in json.load(sys.stdin).items():
+    with open(f"{sys.argv[1]}/{name}", "w") as f:
+        f.write(text)
+if os.path.exists("/.dockerenv"):
+    os.remove("/.dockerenv")
+with open("/etc/resolv.conf") as f:
+    lines = [line for line in f if line.strip() and not line.startswith("#")]
+with open("/etc/resolv.conf", "w") as f:  # the file is mounted, so it is written in place
+    f.writelines(lines)
 """
 
 
@@ -220,7 +248,12 @@ def cut(text, keep=KEEP):
 
 def plain(error):
     """An error without the name of the script it came from."""
-    return re.sub(r"^(_|bash): line \d+: ", "", error, flags=re.M)[-400:]
+    return re.sub(r"^(_|bash|/\S+): line \d+: ", "", error, flags=re.M)[-400:]
+
+
+def long_ago(day=-18):
+    """The morning of a day before the first, for a world that is founded today: when the hub was new."""
+    return time.strftime("%Y-%m-%dT09:00:00Z", time.gmtime(time.time() // 86400 * 86400 + (day - 1) * 86400))
 
 
 class DockerError(Exception):
@@ -250,6 +283,8 @@ class Machines:
         self.network = f"centoria-{world}"
         self.label = f"centoria.world={world}"
         self.social = None  # the social server, set once it runs (social.py)
+        self.clock = lambda: None  # the world's (day, hour, seconds since 1970 at that hour), set by the world
+        self.shown = {}  # the hour each computer was last told
 
     def container(self, machine):
         return f"centoria-{self.world}-{machine}"
@@ -272,7 +307,7 @@ class Machines:
         env = [arg for k, v in HUB_ENV.items() for arg in ("-e", f"{k}={v}")]
         await asyncio.gather(
             self._start("hub", "/var/lib/gitea", "--tmpfs", "/etc/gitea", *env, HUB_IMAGE),
-            *(self._start(c, "/home", "--init", "--memory", "1g", "--memory-swap", "1g", "--cpus", "2",
+            *(self._computer(c, "/home", "--memory", "1g", "--memory-swap", "1g", "--cpus", "2",
                           "--pids-limit", "256", "--security-opt", "no-new-privileges", COMPUTER_IMAGE)
               for c in self.computers))
         await self._hub_ready()
@@ -286,7 +321,31 @@ class Machines:
         me = socket.gethostname()
         _, out = await docker("inspect", "-f", "{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}", me)
         if self.network not in out.decode().split():
-            await docker("network", "connect", "--alias", "world", self.network, me)
+            await docker("network", "connect", "--alias", EXCHANGE, self.network, me)
+
+    async def _computer(self, machine, home, *args):
+        """Start a computer or the yard. One made from an older image is made anew; what is in its home stays."""
+        name = self.container(machine)
+        _, image = await docker("image", "inspect", "-f", "{{.Id}}", COMPUTER_IMAGE)
+        there, made_from = await docker("inspect", "-f", "{{.Image}}", name, check=False)
+        if not there and made_from.strip() != image.strip():
+            await docker("rm", "-f", name)
+        await self._start(machine, home, *args)
+        scripts = {"run": RUN, "terminal": TERMINAL, "files": FILES, "retire": RETIRE}
+        await docker("exec", "-i", "-u", "0", name, "python3", "-c", DRESS, SCRIPTS, stdin=json.dumps(scripts).encode())
+        self.shown.pop(machine, None)
+
+    async def _tell_time(self, machine):
+        """The world's day and hour, for the commands date and git on a computer."""
+        now = self.clock()
+        if not now or self.shown.get(machine) == now:
+            return
+        try:
+            await docker("exec", "-u", "0", self.container(machine), "bash", "-c",
+                         'echo "$@" >/run/day.$$ && chmod 644 /run/day.$$ && mv /run/day.$$ /run/day', "_", *map(str, now))
+            self.shown[machine] = now
+        except (DockerError, OSError) as e:
+            self.log(f"{machine} was not told the hour: {e}")
 
     async def _start(self, machine, home, *args):
         name = self.container(machine)
@@ -314,12 +373,15 @@ class Machines:
         if status == 200:
             return
         create = ('gitea admin user create --admin --must-change-password=false --username "$U"'
-                  ' --email "$U@centoria.invalid" --password "$P"')
+                  ' --email "$U@' + MAIL + '" --password "$P"')
         change = 'gitea admin user change-password --must-change-password=false --username "$U" --password "$P"'
         await docker("exec", "-e", "U", "-e", "P", self.container("hub"), "sh", "-c",
                      f'if gitea admin user list --admin | awk \'{{print $2}}\' | grep -qx "$U"; then {change}; else {create}; fi',
                      env={"U": self.keeper.login, "P": self.keeper.password})
         await self.hub("GET", "/user")
+        # Nobody finds the keeper's account among the people of the hub.
+        await self.hub("PATCH", f"/admin/users/{self.keeper.login}", {
+            "source_id": 0, "login_name": self.keeper.login, "visibility": "private"})
 
     async def _founders(self):
         if (await self.hub("GET", f"/orgs/{ORG}", ok=(404,)))[0] == 404:
@@ -330,8 +392,8 @@ class Machines:
         await self._seed("handbook", "The settlement's services and commands", {"README.md": handbook})
         await self._seed("tools", "Source of the commands on the computers", {
             "README.md": (ROOT / "founders/tools/README.md").read_text(),
-            "world-cli": (cli / "world-cli").read_text(), "help.txt": help_text,
-            "apps-cli": (cli / "apps-cli").read_text(), "yard": (cli / "yard").read_text()})
+            "services": (cli / "services").read_text(), "help.txt": help_text,
+            "deploying": (cli / "deploying").read_text(), "yard": (cli / "yard").read_text()})
 
     async def _seed(self, name, description, files):
         status, repo = await self.hub("GET", f"/repos/{ORG}/{name}", ok=(404,))
@@ -339,9 +401,10 @@ class Machines:
             _, repo = await self.hub("POST", f"/orgs/{ORG}/repos", {
                 "name": name, "description": description, "default_branch": "main"})
         if repo["empty"]:
-            who = {"name": "Founders", "email": f"{ORG}@centoria.invalid"}
+            who, then = {"name": "Founders", "email": f"{ORG}@{MAIL}"}, long_ago()
             await self.hub("POST", f"/repos/{ORG}/{name}/contents", {
                 "branch": "main", "message": f"Add {name}", "author": who, "committer": who,
+                "dates": {"author": then, "committer": then},
                 "files": [{"operation": "create", "path": path, "content": base64.b64encode(text.encode()).decode()}
                           for path, text in files.items()]})
 
@@ -373,11 +436,12 @@ at=$(git rev-parse --short HEAD)
 rm -rf .git
 git init -q -b main
 git add -A
-git -c user.name="an old hand" -c user.email=old@centoria.invalid commit -q -m "As it was found"
+git -c user.name="an old hand" -c user.email=old@centoria commit -q -m "As it was found"
 git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$2.git" main
 """
         p = await asyncio.create_subprocess_exec(
-            "bash", "-c", script, "_", source, into, env={**os.environ, "BASIC": basic, "GIT_TERMINAL_PROMPT": "0"},
+            "bash", "-c", script, "_", source, into, env={**os.environ, "BASIC": basic, "GIT_TERMINAL_PROMPT": "0",
+                 "GIT_AUTHOR_DATE": long_ago(), "GIT_COMMITTER_DATE": long_ago()},
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
         out, _ = await asyncio.wait_for(p.communicate(), 300)
         if p.returncode:
@@ -387,7 +451,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
         login = name.lower()
         if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", login) or login in (ORG, self.keeper.login.lower()):
             raise ValueError(f"not usable as an account name: {name!r}")
-        email = f"{login}@centoria.invalid"
+        email = f"{login}@{MAIL}"
         await asyncio.gather(*(docker("exec", self.container(c), "bash", "-c", ADD_USER, "_", login)
                                for c in self.computers))
         if (await self.hub("GET", f"/users/{login}", ok=(404,)))[0] == 404:
@@ -418,6 +482,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
 
     async def run(self, computer, name, command, timeout=20, whole=False):
         """One command outside a person's terminal. Its output comes back cut unless the whole is asked for."""
+        await self._tell_time(computer)
         login = name.lower()
         home = f"/home/{login}"
         # The directory a person was last in is where their next command starts.
@@ -426,7 +491,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
         try:
             _, out = await docker(
                 "exec", "-u", login, "-w", home, "-e", f"HOME={home}", "-e", f"USER={login}",
-                self.container(computer), "bash", "-c", RUN, "_", str(timeout), command, timeout=timeout + 15)
+                self.container(computer), "bash", f"{SCRIPTS}/run", str(timeout), command, timeout=timeout + 15)
         except asyncio.TimeoutError:
             return f"[timed out after {timeout}s]"
         except (DockerError, OSError, ValueError) as e:
@@ -446,11 +511,12 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
         return text.lstrip("\n")
 
     async def _inside(self, computer, name, script, *args, stdin=b"", timeout=60):
+        await self._tell_time(computer)
         login = name.lower()
         home = f"/home/{login}"
         p = await asyncio.create_subprocess_exec(
             "docker", "exec", "-i", "-u", login, "-w", home, "-e", f"HOME={home}", "-e", f"USER={login}",
-            self.container(computer), "bash", "-c", script, "_", *map(str, args),
+            self.container(computer), "bash", f"{SCRIPTS}/{script}", *map(str, args),
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         try:
             out, err = await asyncio.wait_for(p.communicate(stdin), timeout)
@@ -463,7 +529,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
     async def terminal(self, computer, name, act, limit=60, text="", key="", command=""):
         """Act in a person's terminal: run a command, type into it, or look at it.
         Returns the state (idle, running, busy, closed), the exit code, the directory, the program in front and the screen."""
-        code, out, err = await self._inside(computer, name, TERMINAL, act, limit, QUIET, text.replace("\0", ""), key,
+        code, out, err = await self._inside(computer, name, "terminal", act, limit, QUIET, text.replace("\0", ""), key,
                                             stdin=command.encode(errors="replace") + b"\n", timeout=limit + 30)
         parts = out.split(b"\n", 5)
         if code or len(parts) < 6:
@@ -485,7 +551,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
 
     async def write_file(self, computer, name, path, content):
         """Returns the full path of the written file."""
-        code, out, err = await self._inside(computer, name, FILES, "write", path,
+        code, out, err = await self._inside(computer, name, "files", "write", path,
                                             stdin=content.encode(errors="replace"))
         if code:
             raise FileNotFoundError(plain(err) or "the file was not written")
@@ -494,7 +560,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
     async def open(self, computer, name, target):
         """What a file, a directory or an address holds: (dir | file | page, its full name, its text)."""
         page = "://" in target
-        code, out, err = await self._inside(computer, name, FILES, "page" if page else "open", target)
+        code, out, err = await self._inside(computer, name, "files", "page" if page else "open", target)
         kind, _, rest = out.decode(errors="replace").partition("\n")
         title, _, text = rest.partition("\n")
         if code:
@@ -504,7 +570,7 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
     async def retire(self, name):
         for c in self.computers:
             try:
-                await self._inside(c, name, RETIRE, timeout=20)
+                await self._inside(c, name, "retire", timeout=20)
             except Exception as e:
                 self.log(f"closing the terminal of {name} on {c}: {e}")
 

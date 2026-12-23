@@ -122,13 +122,13 @@ async def checks():
     await expect("help", a("help"), "library publish TITLE FILE", "no internet")
     await expect("handbook", a("hub show founders/handbook"), "files: README.md", "library publish TITLE FILE")
     await expect("tools is the installed source",
-                 a("git clone -q http://hub:3000/founders/tools.git && diff tools/world-cli /opt/world/world-cli && echo same"),
+                 a("git clone -q http://hub:3000/founders/tools.git && diff tools/services /usr/local/lib/commands/services && echo same"),
                  "same")
 
     await expect("hub new", a("hub new well 'Water levels'"), "http://hub:3000/mira/well.git")
     out = await a("mkdir well && cd well && git init -q && echo 'level 7' > level.txt && git add . && git commit -qm first"
                   " && git push -q http://hub:3000/mira/well.git HEAD && git log --format='%an %ae'")
-    check("commit and push", out == "Mira mira@centoria.invalid", out)
+    check("commit and push", out == "Mira mira@centoria", out)
     await expect("another person lists it", b("hub"), "mira/well - Water levels", "founders/tools")
     await expect("and clones it", b("git clone -q http://hub:3000/mira/well.git && cat well/level.txt"), "level 7")
     await expect("but cannot push to it", b("cd well && git commit -q --allow-empty -m x && git push -q"), "[exit")
@@ -169,8 +169,8 @@ async def checks():
         await expect(f"no way out to {address}", a(f"curl -sS -m 5 {address}"), "[exit")
     await expect("no other person's home", b("ls /home/mira"), "Permission denied")
     check("run as an unprivileged user", int(await b("id -u")) >= 1000)
-    out = await a("cat /home/mira/.config/world/token; stat -c %a .netrc .config/world/token .")
-    check("token and file modes", out.split() == [next(t for t, n in TOKENS.items() if n == A), "600", "600", "700"], "modes differ")
+    out = await a("cat /home/mira/.key; stat -c %a .netrc .key .")
+    check("key and file modes", out.split() == [next(t for t, n in TOKENS.items() if n == A), "600", "600", "700"], "modes differ")
 
     before = await a("cat .netrc")
     await m.down()

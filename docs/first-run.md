@@ -6,7 +6,7 @@ describes the experience. The [decision log](decisions.md) gives you discretion 
 **Status.** Steps 1 to 5 below are implemented, step 6 is not: no product is connected. The
 [architecture](architecture.md#what-is-known-to-work) says what was checked and what was seen in a
 run. This brief remains the source for connecting the product and for a rebuild from nothing. For a
-rebuild, decisions 20 to 28 come on top of it. In the proof of concept a working result comes before
+rebuild, decisions 20 to 35 come on top of it. In the proof of concept a working result comes before
 test coverage ([decision 27](decisions.md#27-for-this-proof-of-concept-a-working-result-comes-before-ceremony)).
 
 > Build the smallest local Centoria world I can sign into and watch from a browser. Give me

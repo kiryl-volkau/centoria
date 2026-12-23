@@ -4,12 +4,14 @@ import hashlib
 import hmac
 import json
 import math
+import socket
 import time
 from pathlib import Path
 
 from aiohttp import web
 
 from . import chronicle, gifts, voice
+from .machines import EXCHANGE
 from .social import SocialError
 
 STATIC = Path(__file__).parent / "static"
@@ -49,8 +51,8 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
                 scheme, _, token = request.headers.get("Authorization", "").partition(" ")
                 request["name"] = world.owner(token.strip()) if scheme.lower() == "bearer" and token.strip() else None
                 if not request["name"]:
-                    raise Refused(401, "no living person owns this token")
-            elif request.url.host == "world":  # the name inhabitants reach this server by
+                    raise Refused(401, "no living person holds this key")
+            elif from_inside(request):  # the keeper's side is not there for the computers
                 raise Refused(404, "not found")
             elif path not in PUBLIC and not signed_in(request):
                 if path == "/":
@@ -404,6 +406,16 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
     return app
 
 
+def from_inside(request):
+    """Whether a request came over the closed network, where the computers are."""
+    if request.url.host == EXCHANGE:
+        return True
+    try:
+        return request.transport.get_extra_info("sockname")[0] == socket.gethostbyname(EXCHANGE)
+    except (OSError, AttributeError, TypeError):
+        return False
+
+
 class Refused(Exception):
     def __init__(self, status, text):
         self.status, self.text = status, text
@@ -432,7 +444,7 @@ async def read(request):
     except (ValueError, RecursionError):
         body = None
     if not isinstance(body, dict):
-        raise Refused(400, "the body is a JSON object")
+        raise Refused(400, "what was sent cannot be read")
     return body
 
 

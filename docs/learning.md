@@ -25,7 +25,9 @@ working after everyone forgets how to change it. These are different outcomes.
 | Inference state | A session or saved recurrent state | Clear context and state while keeping weights fixed. |
 | Learned parameters | A changed checkpoint or individual adapter | Compare the same base with and without the update in clean sessions. |
 
-A child starts from the same base model as the first residents. It may already know common
+Where the board names one model, a child starts from the same base model as the first residents. A
+board can name several, so compare people of the same model. The world limits what an infant is told
+and may say ([growing up](architecture.md#growing-up)), not what its model knows. It may already know common
 programming techniques. Look for details specific to this world, such as a convention
 that appeared after the base model was frozen. Shared weights that are silently trained
 on all residents would leak one generation's experience into the next.
@@ -65,7 +67,8 @@ or simulation speeds. Keep these measurements outside the inhabitants' reward sy
 
 ## Other experiments from the design discussion
 
-- **Individual differences.** Start several inhabitants from identical weights and compare
+- **Individual differences.** Inhabitants already differ by a drawn character, body and gifts, so
+  hold these equal or record them. Start several inhabitants from identical weights and compare
   how their tools, collaborators and skills diverge. Swap only the private notes or adapter
   in a copy to see which differences follow the swap.
 - **Adaptation during use.** [RWKV-7](https://arxiv.org/abs/2503.14456) updates recurrent

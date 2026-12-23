@@ -4,7 +4,8 @@ How the world is built today. The [concept](concept.md) and the [decisions](deci
 Unless a decision says otherwise, everything here is a reversible implementation choice made under
 [decision 13](decisions.md#13-the-coding-agent-can-choose-how-to-build-the-poc) and recorded in
 decisions [19](decisions.md#19-how-the-first-world-is-built) and
-[29](decisions.md#29-how-the-second-version-is-built).
+[29](decisions.md#29-how-the-second-version-is-built). What was built after 29 carries out decisions
+30 to 35.
 
 Three words are used strictly here. **Implemented** means the code is in this repository.
 **Checked** means a scenario or a direct trial exercised it. **Seen in a run** means inhabitants did
@@ -23,6 +24,10 @@ browser ──http──> runner (Python, one container) ──http──> Ollam
                                                           └────────────────────────────────────┘
 ```
 
+A `voice` container stands beside the runner on an internal network of its own. Minds that are not
+local, when a board names any, are asked by the runner over the internet or through a small bridge on
+the host (see [Minds](#minds)).
+
 The browser only ever talks to the runner, which passes hub, social and app pages on. All four
 ports are bound to 127.0.0.1. The model server runs on the host because a container on macOS cannot
 use the GPU. The runner starts every other container itself, so the number of computers comes from
@@ -35,16 +40,19 @@ the board.
 | `runner/centoria/__main__.py` | Puts the parts together and opens the ports |
 | `runner/centoria/world.py` | The world. It keeps the board true: hours, turns, credits, seats, births, deaths, nights, and what an inhabitant is shown |
 | `runner/centoria/land.py` | The land, made from the `[land]` section of the board, and what bodies do on it: walking, seeing, hearing, food, graves |
+| `runner/centoria/growth.py` | The course of a life: age in years, the stages, body and character, the words and facts the small learn from others, the count of what each person has done |
 | `runner/centoria/village.py` | What people do with their hands: fields, animals, trees, building, tools, the kitchen's store, skills and teaching |
 | `runner/centoria/gifts.py` | What makes each person particular: the catalogue of gifts and their ranks, the draws, how a gift shows itself, the powers of the First Light and their limits |
 | `runner/centoria/past.py` | The dead a world begins with: their records, hub accounts nobody can sign in to, repositories with dated commits, issues and posts |
-| `runner/centoria/mind.py` | How a model is asked for an action and how its reply is read |
+| `runner/centoria/mind.py` | How a model is asked for an action and how its reply is read; the providers and the budget of paid minds |
+| `runner/centoria/check_minds.py` | A check of the paid minds and their budget against a stand-in |
+| `tools/codex-bridge.py` | Runs on the host and lets a world ask a subscription command-line client. Started only for a board that names such a mind |
 | `runner/centoria/machines.py` | The closed network, the hub, the computers and their terminals, driven through the docker CLI |
 | `runner/centoria/social.py` | The social server: its container, its accounts, what people do there, its pages |
 | `runner/centoria/apps.py`, `computer/bin/yard` | The yard: who may deploy, what is recorded, the keeper's way in; and the program that runs on the yard |
 | `runner/centoria/chronicle.py` | The keeper's records: the Book of Firsts, what happened while the keeper was gone, what each memory let go of at night |
 | `runner/centoria/web.py` | The inhabitants' services under `/api`, the keeper's page and data under `/k` |
-| `runner/centoria/static/` | The keeper's page: `app.js` (records), `live.js`, `game.js` and `village.js` (the game: the page over it, the land and people, and what people grow, keep and build), `voice.js`, `apps.js`, `chronicle.js`. No build step; three.js is vendored (MIT) |
+| `runner/centoria/static/` | The keeper's page: `app.js` (records), `live.js`, `game.js` and `village.js` (the game: the page over it, the land and people, and what people grow, keep and build), `voice.js`, `gifts.js`, `apps.js`, `chronicle.js`. No build step; three.js is vendored (MIT) |
 | `runner/centoria/voice.py`, `voice/` | Everyone's voice: which speaker a person has, and the container that makes the sound (Piper, GPL-3.0, a program of its own) |
 | `runner/centoria/store.py` | One SQLite file per world |
 | `runner/centoria/scenarios.py` | Checks. They run in a world of their own |
@@ -58,8 +66,9 @@ the board.
 A fresh world is founded once, from its board, in `World.found()`:
 
 1. The land is made. The same board always gives the same land.
-2. The living are born into their households with accounts, credits, a temperament and an
-   `upbringing`, which is what they remember on the first morning.
+2. The living are born into their households at the age the board gives (`years`), with accounts,
+   credits, a temperament, a body, a birth gift, the skills of their house and an `upbringing`, which
+   is what they remember on the first morning. Whoever is sixteen or older has a second gift too.
 3. The dead are written in (`[[ancestors]]`), with parents, causes of death and gravestones. Their
    repositories (`[[repositories]]`) are replayed commit by commit with dates before day 1, their
    posts (`[[posts]]`) are posted, and their hub accounts are then closed.
@@ -67,7 +76,7 @@ A fresh world is founded once, from its board, in `World.found()`:
    the only time anything comes in from the internet. A failed import is logged and skipped.
 5. The library receives its books (`[[books]]`).
 
-The first board has six living people in three households and sixteen dead. The North family built
+The first board has six living people, 15 to 29 years old, in three households, and sixteen dead. The North family built
 the hub and owns its `founders` organization (`keeps`); the South family started the feed and
 administers its server (`keeps_feed`); the East family owns neither and is the poorest. They share a
 founding book, its customs, and disagreements about both. All of it is starting state in the sense of
@@ -75,12 +84,13 @@ founding book, its customs, and disagreements about both. All of it is starting 
 did and believe, and never what an inhabitant must do.
 
 A world waits paused after it is founded. Its land and its history are fixed from then on. The
-numbers in `[time]`, `[life]`, `[economy]`, `[mind]` and `[computer]` are read from the board at every
-start.
+numbers in `[time]`, `[life]`, `[growth]`, `[economy]`, `[mind]` and `[computer]` are read from the
+board at every start.
 
 ## Time
 
-A day has `hours_per_day` waking hours. In an hour every inhabitant who is awake and can pay gets
+A day has `hours_per_day` waking hours, eight on the first board, and each of them is
+`years_per_hour` of a life, there one year. In an hour every inhabitant who is awake and can pay gets
 one turn, and the turns of one hour run side by side. The clock moves only when the hour is
 complete, so a slow model ages nobody. When nobody can act before the night, the clock goes
 straight to the night.
@@ -96,7 +106,7 @@ world stood without repeating a morning, a birth or a death.
 
 1. Someone asleep has no turn. Someone without the price of an hour sleeps, and loses their seat,
    until credits arrive from another inhabitant or from the morning.
-2. The price of the hour leaves circulation. Someone who has not eaten and has the price of a meal
+2. The price of the hour leaves circulation; infants and children pay nothing. Someone who has not eaten and has the price of a meal
    but not of an hour as well gets the hour free, with only walking, taking, eating and sleeping
    possible.
 3. A walk begun earlier goes on.
@@ -119,8 +129,9 @@ world stood without repeating a morning, a birth or a death.
 | `have_child` | with the age, the credits and room in the population |
 | `sit` | beside a free computer |
 | `run`, `write`, `open`, `type`, `screen`, `leave` | seated at a computer |
+| `open_door`, `ask_keeper`, `mend`, `call_rain` | to someone with that gift of the First Light, once it has shown itself |
 
-Only the actions that fit the moment are offered. Each is applied in one step of the event loop, so
+Only the actions that fit the moment and the stage of life are offered. Each is applied in one step of the event loop, so
 two claims on one computer have one winner.
 
 ## The land and bodies
@@ -131,7 +142,8 @@ ground, and hear those within `hearing` paces or in the same building.
 
 - **Computers** stand at desks in the Hall. A person has to stand beside a free one to sit down.
 - **Food is a thing.** A meal is bought in the kitchen and eaten there or carried away as bread;
-  fruit is picked where it grows and grows back slowly. A person's hands hold `carry` things. A
+  fruit is picked where it grows and grows back slowly. A person's hands hold `carry` things, and no
+  more weight than the person is strong enough for. A
   thing can be handed over or put down, and it stays where it lies and keeps the names of those who
   held it.
 - **The land is larger than the settlement.** Each person has a list of the places they have seen.
@@ -141,10 +153,36 @@ ground, and hear those within `hearing` paces or in the same building.
   not. Words can be cut into stones and other things. Rubble can be carried away from good ground.
   A death leaves a named stone in the graveyard, and what the dead carried stays where they died.
 
+## Growing up
+
+The numbers are in the board's `[growth]` section, the code in `growth.py`. On the first board a day is
+eight years, so a life is eight mornings, about 64 years, a few more or fewer for each person.
+
+| Stage | From | What is different |
+| --- | --- | --- |
+| infant | 0 | Says at most four words, does at most three things an hour, stays near a parent or at home, is carried along on a parent's walk. It cannot work, buy, pay or sit at a computer, and eats only what others give it |
+| child | 4 | Speaks in short sentences, does one piece of work an hour, learns twice as fast by doing, may use a computer, receives a smaller share in the morning, and goes past the posts only beside someone older |
+| youth | 13 | Everything but having a child |
+| adult | 18 | Everything |
+| elder | 52 | Walks less, has less strength, and can no longer have a child |
+
+- **A newborn is blank.** It has no memory and knows only its home. Until eight it can say only words it
+  has heard someone say; the world drops the rest. Facts about the world, such as what a meal costs or
+  that hunger kills, are shown to it one an hour by whoever is older and near. A child that nobody is
+  near learns none of them. The model behind it is the same as everyone's: what is limited is what it is
+  told and what comes out of its mouth, not what the model knows.
+- **Character** is five numbers from 0 to 1, drawn at birth from the whole range, half of it the
+  parent's. Until adulthood hunger, gifts, company, loneliness and the death of a parent move them a
+  little. The person is told their nature in words, never in numbers. Founders keep the words of the board.
+- **A body** has height, weight, strength and stamina. They follow from a frame, age, use and hunger.
+  Strength decides how much can be carried. Work and walking train a body, and what is not used fades.
+- **Counts** of paces, words, meals, hungry days, hours at a computer, repositories, books and more are kept
+  for each person from the log.
+
 ## The village
 
 People live off the land with their hands. The numbers are in the board's `[village]` section, the code in
-`village.py`; it is implemented and checked with scripted people, and briefly with the local model.
+`village.py`. It was checked with scripted people, and part of it was [seen in a run](#what-is-known-to-work).
 
 - **Strength.** A grown person has it for `work_per_hour` pieces of work an hour, a child for one. Skill and tools
   make a piece lighter. Whoever sleeps on open ground has less the next day.
@@ -154,34 +192,50 @@ People live off the land with their hands. The numbers are in the board's `[vill
   long. Rabbits live past the posts and are chased or snared. The pond holds a count of fish.
 - **Making.** `make` uses what is in the hands, within reach or in a chest beside someone. Food is cooked at the
   kitchen hearth or a fire; raw food is half a meal. Tools hang on the belt and wear out. What is built keeps its builder's name.
-- **The store.** The kitchen sells only what its store holds, so bread runs out unless people bake or bring it. It
+- **The store.** The kitchen begins with 40 loaves and sells only what its store holds, so bread runs out unless people bake or bring it. It
   pays from a till that its customers fill.
 - **Skills** go from 0 to 5, grow by doing and can be taught up to the teacher's own level. A household's founders
   start with the `skills` of its place on the board, a newborn with none. `machines` gives more steps at a computer.
+- **The edge.** The land is an island, and the sea around it ends the world.
+
+## Physics
+
+**In progress** ([decision 33](decisions.md#33-plain-physics-decided-on-the-server)): weight and falling,
+deep water, fire and lava, and air, as plain rules on the server. Built already are the weight of
+things against a person's strength and the wear of the body by hunger and age.
 
 ## Night and morning
 
 At the end of the last hour everyone leaves their seat and rewrites their memory: the model is
-shown its old memory and the day and writes at most `memory_words` words. That text is all it
-keeps of its past. Then, in this order: everyone ages a day; whoever reached `lifespan` dies;
-whoever went `starve_after` days without a meal dies; fruit grows; the living receive
-`dawn_allowance`. If nobody is alive the world stops and says so.
+shown its old memory and the day and writes at most `memory_words` words, a child half as many, an
+infant 30. That text is all it keeps of its past. Then, in this order: unused strength fades;
+whoever went `starve_after` days without a meal dies; rain may fall, and crops, trees, animals and
+fruit grow; the living receive their share, `dawn_allowance` for the grown and youths, `child_share`
+for a child, nothing for an infant. If nobody is alive the world stops and says so.
 
-A child is born when an inhabitant old enough gives it `child_gift` credits and the population is
-below `population_cap`. Its parent names it. It gets three traits drawn from the board, its own
-accounts and an empty memory. Death revokes a person's access to the services and ends their turns.
+Age moves with the hours, not at night. At the end of an hour everyone is older, some pass into the
+next stage, and whoever has reached the end of their years dies.
+
+A child is born when an adult gives it `child_gift` credits and the population is below
+`population_cap`. Its parent names it. It gets a body, a character, a gift, its own accounts and an
+empty memory. Death revokes a person's access to the services and ends their turns.
 What they put on the hub, the feed and the library stays.
 
-**In progress** ([decision 26](decisions.md#26-people-grow)): ages counted in years, stages of life
-from infant to elder, and a voice of each person's own. In the world's code a newborn still has the
-mind and body of an adult, and age is counted in days. Voices are built (see [the visitor](#the-keeper-the-game-and-the-visitor)).
+Everything [decision 26](decisions.md#26-people-grow) names is now built: years and stages are in
+[Growing up](#growing-up), voices in [the visitor](#the-keeper-the-game-and-the-visitor).
 
 ## Gifts and ranks
 
 One scale of metals names both what is learned and what is given: copper, bronze, silver, gold, and above them the
 First Light, which only a gift reaches. With a `[gifts]` section on the board everyone is given one gift at birth and a
 second in the sixteenth year. The second one's kind is weighted by how the child lived, its rank by a roll that a full
-childhood improves a little. The draws depend on the seed, the name and that childhood.
+childhood improves a little. The draws depend on the seed, the name, the parents' gifts and that childhood.
+
+The catalogue has 34 gifts of body, hands, senses, mind and voice, such as walking farther, going longer
+without food, a better harvest or being heard from far away. At birth copper is drawn 55 times in a hundred,
+bronze 27, silver 12, gold 5 and the First Light once. The five of the First Light are a word that opens the
+sealed door, one question to the Keeper, hands that mend what is worn or take a day of hunger away, knowing how
+many years someone has left, and rain from an open hand.
 
 A gift is one number changed at one place (`gifts.mod(person, key, value)`) or one small rule with a limit. Nobody is told
 what they were given: a gift shows itself the first time its effect matters, and from then on a line about it is in what
@@ -219,7 +273,10 @@ the board and lets it run. The count is in the world's database; a reset starts 
 
 The bridge listens on 127.0.0.1 and wants a secret. It runs on macOS only: the CLI is started in a sandbox that starts no
 other program and reads no one's files, with its tools switched off, because an inhabitant's text is not to be trusted
-with the host.
+with the host. That client's own documentation discourages this route for public or open-source use, so it is
+here for private tests and not recommended to others.
+
+Paid minds are off: every budget on the boards is zero and the boards name local models.
 
 Nothing an inhabitant reads says what to do. A test scenario can show a mind an instruction; the
 world refuses that outside a world whose name starts with `test`.
@@ -328,30 +385,42 @@ Run data stays in `data/`, which is not tracked.
 
 `./centoria test` runs the scenarios in a disposable world named `test`.
 
-- **Mechanics, with no model: 17 of 17 pass.** Speech, meals, credits, walking the land, sleep at
-  zero, restart, seats, time and pause, birth and death, hunger, work that outlives its maker, a
-  history, a lasting terminal, the closed border, the keeper's sign-in, invalid actions, the ceiling
-  on model calls. The social server, the yard and the browser game have no scenario.
-- **Computer abilities of the default model (4 billion parameters), under a test instruction: one of
-  three passed.** It created a repository and pushed to it. It failed to publish a document and to
+- **Mechanics, with no model: 18 of 18 pass.** Speech, meals, credits, walking the land, sleep at
+  zero, restart, seats, time and pause, birth and death, growing up, hunger, work that outlives its
+  maker, a history, a lasting terminal, the closed border, the keeper's sign-in, invalid actions, the
+  ceiling on model calls.
+- **Without a scenario:** the village's work, gifts, voices, the social server, the yard and the
+  browser game. `python -m centoria.gifts` checks the draws and the numbers of the gifts, and
+  `python -m centoria.check_minds` the budget of paid minds.
+- **Computer abilities of the test board's model (4 billion parameters), under a test instruction: one
+  of three passed.** It created a repository and pushed to it. It failed to publish a document and to
   find a document a dead person had left. The other ability scenarios are acting on an observation,
-  answering a visitor and remembering overnight.
+  answering a visitor and remembering overnight. The model of the first board (9 billion parameters)
+  has not been through these checks.
 - **Runs.** A first world of four, on the sample board without a history, went extinct on day 9 with
   no posts and no children. A second, of six with a history, produced three children and gifts of
-  credits in four days. These are two single runs on different boards and different code; they do
-  not show what caused the difference.
+  credits in four days. A third, of six on the physical land with the 4-billion-parameter model, lost
+  four people to hunger by day 4 and went extinct on day 8. A fourth, on the village with the
+  9-billion-parameter model, is known here only from its first three hours. In them people watered plots, harvested roots, fed hens, gathered eggs and berries and felled a bush
+  for wood, and two noticed their gifts. A model call took about 5.6 seconds. These are single runs on
+  different boards, models and code; they do not show what caused the differences.
 
-No run has yet shown inhabitants keeping a project going.
+None of these reports shows inhabitants keeping a project going, a child growing up in the
+village, food production that outlasts the store, a second gift given to someone born there, a power
+of the First Light in use, or a paid mind living in a world.
 
 ## Known gaps
 
-- Growth is not built
-  ([in progress](#night-and-morning)).
+- Physics beyond the weight of things is [in progress](#physics).
+- A newborn's mind is a grown model held back by what it is told and by the words it may say. It does not
+  learn in its weights.
 - There is no connector to a real product. What one has to satisfy is in the
   [implementation brief](first-run.md#one-real-product).
-- Nothing sets the machines' clocks, so `date` on a computer and the dates of new commits and issues
-  are the host's, not the world's. This falls short of
-  [decision 22](decisions.md#22-for-the-inhabitants-the-world-is-reality).
+- Not all of [decision 22](decisions.md#22-for-the-inhabitants-the-world-is-reality) holds on the computers. The
+  commands `date` and `git` there go by the world's day and hour, which the runner writes to `/run/day`. File times,
+  the clock inside programs (`datetime.now()` in Python), and the dates of issues and accounts on the hub are the
+  host's. `/proc/mounts` shows the container's layers, a reverse look-up of an address gives a container's
+  name, and the social server's hidden page data name its software.
 - The record links an action to its outcome within a turn, not causes across turns.
 
 ## Where the build differs from the design in poc.md
@@ -362,7 +431,8 @@ No run has yet shown inhabitants keeping a project going.
 - Private notes are the memory an inhabitant rewrites each night, not a notes action.
 - Going without a meal for `starve_after` days in a row is fatal. The PoC leaves this open.
 - The board has six people in three unequal households, a history and a land, not four people in two
-  equal ones. The population cap is ten.
+  equal ones. The population cap is ten. Food has to be produced once the kitchen's store is empty.
 - Children are told who their parent is. The parent's memory and accounts are not passed on.
 - Walking, a game engine and human participation, which the PoC put off, are built.
-- The real-money budget has nothing to count: no paid call exists.
+- Ages are in years and move with the hours; the PoC ages everyone at the day boundary.
+- The real-money budget is counted in tokens and calls, not in money, and is zero on the boards.

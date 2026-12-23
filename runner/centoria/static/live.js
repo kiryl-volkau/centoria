@@ -228,11 +228,11 @@ function pickPerson(name) {
 
 // ---- events
 
-const CHIPS = { eat: () => "eats", pay: (e) => "pays " + (e.data?.amount ?? "") + (e.data?.to ? " to " + e.data.to : ""), post: () => "posts to the feed",
+const CHIPS = { hurt: (e) => "is hurt by " + (e.data?.cause || "something"), eat: () => "eats", pay: (e) => "pays " + (e.data?.amount ?? "") + (e.data?.to ? " to " + e.data.to : ""), post: () => "posts to the feed",
   mail: (e) => "writes to " + (e.data?.to || "someone"), publish: () => "publishes a book", browse: () => "reads", open: () => "reads a book", deploy: () => "puts an app online",
   take: (e) => e.text, drop: (e) => e.text, give: (e) => e.text, inscribe: (e) => "cuts words: “" + (e.data?.text || "") + "”", ring: () => "rings the bell", clear: () => "carries away rubble", birth: () => "is born", grow: (e) => e.text, work: (e) => e.text, make: (e) => e.text, sell: (e) => e.text,
   teach: (e) => "shows " + (e.data?.to || "someone") + " " + (e.data?.skill || "something"), gift: (e) => e.data?.state === "shown" ? e.text : null, sit: () => "sits down", run: (e) => "$ " + (e.data?.command || e.text).slice(0, 40) };
-const PROSE = { gift: (e) => e.data?.state === "shown" ? " " + e.text : " was given something", animal: (e) => e.text[0].toUpperCase() + e.text.slice(1), say: (e) => ": “" + e.text + "”", visit: (e) => ", from outside: “" + e.text + "”", run: (e) => " ran " + (e.data?.command || e.text), post: (e) => " posted: " + e.text,
+const PROSE = { fire: (e) => (e.actor ? ": " : "") + e.text[0].toUpperCase() + e.text.slice(1), lava: (e) => e.text[0].toUpperCase() + e.text.slice(1), rain: (e) => e.text[0].toUpperCase() + e.text.slice(1), gift: (e) => e.data?.state === "shown" ? " " + e.text : " was given something", animal: (e) => e.text[0].toUpperCase() + e.text.slice(1), say: (e) => ": “" + e.text + "”", visit: (e) => ", from outside: “" + e.text + "”", run: (e) => " ran " + (e.data?.command || e.text), post: (e) => " posted: " + e.text,
   mail: (e) => " wrote to " + (e.data?.to || "someone") + ": " + e.text, publish: (e) => " published " + e.text, memory: () => " wrote down what to remember" };
 
 function take(events) {
@@ -386,7 +386,8 @@ function makings(p) {
   return [
     ...(p.gifts?.length ? [h("h3", {}, "Gifts"), h("dl", { className: "stats one" }, p.gifts.map((g) => g.shown ? row(g.name, g.domain + " ", metal(g.rank)) : row("A gift " + (g.came || ""), "not yet shown")))] : []),
     ...(skills.length ? [h("h3", {}, "Skills"), h("dl", { className: "stats" }, skills.map(([name, n]) => row(name, metal(METALS[Math.min(5, Math.floor(n + 1e-6))]) || "a beginner", " " + n.toFixed(1))))] : []),
-    ...(b ? [h("h3", {}, "Body"), h("dl", { className: "stats" }, row("height", b.height_cm + " cm"), row("weight", Math.round(b.weight_kg) + " kg"), row("strength", b.strength), row("stamina", b.stamina), row("can carry", b.carries_kg + " kg"))] : []),
+    ...(b ? [h("h3", {}, "Body"), h("dl", { className: "stats" }, row("height", b.height_cm + " cm"), row("weight", Math.round(b.weight_kg) + " kg"), row("strength", b.strength), row("stamina", b.stamina), row("can carry", b.carries_kg + " kg"),
+      ...(p.health != null ? [row("health", h("span", { className: p.health < 5 ? "bad" : "" }, p.health + " of 10")), row("breath", h("span", { className: p.breath < 5 ? "bad" : "" }, p.breath + " of 10"))] : []))] : []),
     ...(p.tools?.length ? [h("h3", {}, "On the belt"), h("dl", { className: "stats" }, p.tools.map((t) => row(t.kind, t.left + " uses left")))] : []),
   ];
 }

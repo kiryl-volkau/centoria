@@ -24,7 +24,8 @@ STATS = ("paces", "words", "carried", "given", "meals", "hungry_days", "computer
          "documents", "posts", "apps", "children", "credits_earned", "credits_given")
 
 KILOS = {"apple": 0.2, "berries": 0.3, "egg": 0.1, "bread": 0.8, "omelette": 0.5, "stew": 1, "roast": 1, "baked fish": 1,
-         "grain": 6, "roots": 6, "meat": 4, "fish": 2, "hide": 3, "grass": 2, "wood": 12, "stone": 15, "seed": 0.2}
+         "grain": 6, "roots": 6, "meat": 4, "fish": 2, "hide": 3, "grass": 2, "wood": 12, "stone": 15, "seed": 0.2,
+         "axe": 2.5, "hoe": 2, "sickle": 1, "snare": 0.5, "fishing line": 0.5, "bucket": 2, "chest": 24}
 
 # Character: five sides of it, each from 0 to 1. What stands near an end is told in words; nobody is told a number.
 SIDES = {  # side: (words for low, words for high)
@@ -489,7 +490,7 @@ class Lives:
             f"{g['child_share']} credits a morning and goes past the posts only beside someone older. From {g['adult']} a "
             f"person is grown. From {g['elder']} a person is old and walks {min(g['elder_walk'], land.walk)} paces an hour.",
             f"- A person from {g['adult']} to {g['elder'] - 1} years old can have a child by giving it {eco['child_gift']} credits. "
-            f"No more than {life['population_cap']} people can be alive at once.",
+            f"The settlement has room for {life['population_cap']} people. While that many are alive no child is born.",
             f"- An hour awake costs {eco['turn_cost']} credit; for children it costs nothing. Sleeping costs nothing. A person "
             "without credits sleeps until credits arrive.",
             f"- A meal costs {eco['meal_price']} credits and lasts the day.{self.kitchen_words()} Fruit is food too, "
@@ -508,7 +509,7 @@ class Lives:
             "private letters; the library, for books; the yard, where programs from the hub run day and night and "
             "anyone can open them at an address. Typing help at a computer lists the commands. What people "
             "put on the services stays there after they die.",
-            f"- Falling asleep, a person goes over the day and keeps at most {b['mind']['memory_words']} words of it. "
+            "- Falling asleep, a person goes over the day and keeps a little of it, as much as fits in a few sentences. "
             "On waking you know only what you kept, and what you see around you.",
         ]
 

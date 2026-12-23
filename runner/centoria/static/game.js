@@ -2,8 +2,9 @@
 // One tile is one metre and tile (x, z) is centred on those numbers. live.js feeds it and draws the page around it.
 import * as T from "./vendor/three.module.min.js";
 import { createVillage, goods, growing, isGear } from "./village.js";
+import { createPhysics } from "./physics.js";
 
-const GROUND = { g: 0x6fae4c, p: 0xc2a26c, w: 0x3f7fd0, s: 0xe2d39a, r: 0x8d8f92, f: 0x7d5534, t: 0xb48a58, d: 0x44753a };
+const GROUND = { g: 0x6fae4c, p: 0xc2a26c, w: 0x3f7fd0, s: 0xe2d39a, r: 0x8d8f92, f: 0x7d5534, t: 0xb48a58, d: 0x44753a, c: 0x6a4a30, v: 0x3a78c0, a: 0x55504b, h: 0x6a4c42, l: 0xe8521a };
 const FOOD = { apple: 0xd8342f, berries: 0x5b3fa6, bread: 0xd29a4a, note: 0xf4f1e6 };
 const SKINS = [0xf2cfae, 0xd9a47a, 0xa8714b, 0x7a4d33, 0xe8b98f], HAIRS = [0x3a2a20, 0x7a4a24, 0xc08a3e, 0x1f1c1f, 0x8d3f2a];
 const SOLID = new Set(["tree", "fruit_tree", "well", "shrine", "ruin_wall", "crate", "lamp", "computer", "kitchen", "table", "grave", "sign", "post", "bell"]);
@@ -97,7 +98,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     world.land = land;
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
       const kind = land.ground[z][x], top = kind === "w" ? -.35 : land.elev[z][x];
-      soil.push([x, top - .35, z, 1, .35, 1, GROUND[kind] ?? GROUND.g, kind === "w" ? .06 : .16]);
+      soil.push([x, top - .35, z, 1, .35, 1, kind === "w" ? physics.water(x, z, land) : GROUND[kind] ?? GROUND.g, kind === "w" ? .06 : .16]);
       const low = Math.min(top, ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, k]) => land.elev[z + k]?.[x + i] ?? -3)) - 1.4;
       if (top - low > 1.5 || x === 0 || z === 0 || x === W - 1 || z === D - 1) soil.push([x, low, z, 1, top - .35 - low, 1, kind === "r" ? 0x77797c : 0x7b5a3c, .14]);
       if (kind === "r" && heap && Math.hypot(x - heap.x, z - heap.z) <= heap.radius + .5) for (let i = 0; i < 3; i++) {
@@ -108,6 +109,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     if (world.soil) world.group.remove(world.soil), world.soil.dispose(), world.soil.material.dispose();
     world.group.add(world.soil = blocks(soil));
     village.relay(); // the heights may be other ones now
+    physics.relay();
     drawMap();
   }
 
@@ -139,7 +141,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
   }
 
   function build(b, solid, panes, glow) {
-    const ruin = b.style === "ruin", stone = b.style !== "wood", base = height(...b.door), color = ruin ? 0x7f8478 : stone ? 0xa3a5a8 : 0xa87444;
+    const burnt = b.style === "burnt", ruin = burnt || b.style === "ruin", stone = b.style !== "wood", base = height(...b.door), color = burnt ? 0x35302c : ruin ? 0x7f8478 : stone ? 0xa3a5a8 : 0xa87444;
     const east = b.x + b.w - 1, south = b.z + b.d - 1;
     for (let z = b.z; z <= south; z++) for (let x = b.x; x <= east; x++) {
       if (x > b.x && x < east && z > b.z && z < south) continue;
@@ -273,6 +275,8 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
   }
 
   const village = createVillage({ scene, blocks, height, rand, route: (...way) => route(...way) });
+  const physics = createPhysics({ scene, blocks, height, rand, land: () => world.land });
+  const lift = (x, z) => height(x, z) === -.35 ? .5 : 0; // out of the water onto the shore is a higher step
 
   // ---- figures
 
@@ -319,6 +323,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     const swing = kind === "walk" ? Math.sin(walk * 5.2) * .75 : 0, breath = Math.sin(now * 1.7 + f.g.id) * .025;
     f.size.rotation.x = kind === "lie" ? Math.PI / 2 : 0;
     f.size.position.y = kind === "sit" ? -.28 : kind === "lie" ? .16 : 0;
+    f.size.position.z = kind === "swim" ? .8 * f.size.scale.y : 0;
     f.legs[0].rotation.x = kind === "sit" ? 1.5 : swing;
     f.legs[1].rotation.x = kind === "sit" ? 1.5 : -swing;
     f.arms[0].rotation.x = kind === "sit" ? 1.15 + Math.sin(now * 13) * .05 : -swing + breath;
@@ -330,6 +335,16 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
       f.arms[1].rotation.x = 1.35 + beat * .55;
       f.size.rotation.x = -.16 - beat * .07;
       f.head.rotation.x = -.12;
+    }
+    if (kind === "swim") { // face down, arm over arm
+      const beat = now * 3.4 + f.g.id;
+      f.size.rotation.x = -1.42;
+      f.arms[0].rotation.x = beat % 6.283;
+      f.arms[1].rotation.x = (beat + 3.14) % 6.283;
+      f.legs[0].rotation.x = Math.sin(now * 9) * .35;
+      f.legs[1].rotation.x = -Math.sin(now * 9) * .35;
+      f.head.rotation.x = .7;
+      return;
     }
     if (f.stoop && kind !== "lie") f.size.rotation.x = -.13, f.head.rotation.x += .13;
     if (now < f.carryUntil && kind !== "lie") f.arms[0].rotation.x = f.arms[1].rotation.x = 1.15;
@@ -455,6 +470,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     }
     world.marks = state.marks || {};
     village.setState(state);
+    physics.setState(state);
     const lying = new Map((state.items || []).map((i) => [i.id, i]));
     for (const [id, mesh] of items) if (!lying.has(id)) scene.remove(mesh), items.delete(id);
     for (const [id, i] of lying) {
@@ -502,12 +518,12 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     } else if (!moved && world.things.some((t) => t.kind === "bed" && t.x === f.x && t.z === f.z)) lift = .5;
     if (f.stage === "infant" && !moved && held(f, now)) return;
     f.turn += Math.atan2(Math.sin((f.want ?? f.turn) - f.turn), Math.cos((f.want ?? f.turn) - f.turn)) * Math.min(1, dt * 9);
-    const ground = height(f.x, f.z);
+    const water = p.gifts?.some((g) => g.name === "Open Road") ? { sink: 0 } : physics.wet(f.x, f.z, f.size.scale.y), ground = height(f.x, f.z) - water.sink;
     f.y += (ground - f.y) * Math.min(1, dt * 10);
     f.g.position.set(x, f.y + lift, z);
     f.f3 = f.g.position;
     f.g.rotation.y = f.turn;
-    pose(f, doing, f.walked, now, now < f.eatUntil || p.doing === "eating");
+    pose(f, water.swims && doing !== "lie" ? "swim" : doing, f.walked, now, now < f.eatUntil || p.doing === "eating");
     f.top = doing === "lie" ? .9 : 2.05 * f.size.scale.y + (doing === "sit" ? -.2 : .1);
     f.asleep = doing === "lie";
   }
@@ -540,7 +556,9 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     const typing = document.activeElement?.matches("input, select, textarea");
     const on = (...names) => !typing && names.some((n) => keys.has(n));
     const forward = on("KeyW", "ArrowUp") - on("KeyS", "ArrowDown"), side = on("KeyD", "ArrowRight") - on("KeyA", "ArrowLeft");
-    const speed = on("ShiftLeft", "ShiftRight") ? RUN : WALK, length = Math.hypot(forward, side) || 1, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
+    const water = physics.wet(me.x, me.z), from = me.y + water.sink + lift(me.x, me.z);
+    me.swims = water.swims && me.y < height(me.x, me.z) + .1;
+    const speed = (on("ShiftLeft", "ShiftRight") ? RUN : WALK) * (me.mode !== "walk" || !lift(me.x, me.z) ? 1 : me.swims ? .45 : .65), length = Math.hypot(forward, side) || 1, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
     const dx = (-sin * forward + cos * side) / length, dz = (-cos * forward - sin * side) / length;
     if (me.mode === "fly") {
       const up = on("Space") - on("KeyC"), quick = speed * 3 * dt;
@@ -553,15 +571,15 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
       return;
     }
     me.moving = Boolean(forward || side);
-    const stuck = !free(me.x, me.z, me.y);
+    const stuck = !free(me.x, me.z, from);
     if (me.moving) {
       const nx = me.x + dx * speed * dt, nz = me.z + dz * speed * dt;
-      if (inside(nx, me.z) && (stuck || free(nx, me.z, me.y))) me.x = nx;
-      if (inside(me.x, nz) && (stuck || free(me.x, nz, me.y))) me.z = nz;
+      if (inside(nx, me.z) && (stuck || free(nx, me.z, from))) me.x = nx;
+      if (inside(me.x, nz) && (stuck || free(me.x, nz, from))) me.z = nz;
       me.step += speed * dt;
       avatar.want = Math.atan2(-dx, -dz);
     }
-    const ground = height(me.x, me.z);
+    const ground = height(me.x, me.z) - physics.wet(me.x, me.z).sink;
     if (on("Space") && me.y <= ground + .02) me.vy = JUMP;
     me.vy -= GRAVITY * dt;
     me.y += me.vy * dt;
@@ -760,7 +778,7 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
     ground.width = W; ground.height = D;
     const color = new T.Color();
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
-      pen.fillStyle = world.wall.has(x + "," + z) ? "#4a3a2c" : "#" + color.set(GROUND[world.land.ground[z][x]] ?? GROUND.g).multiplyScalar(1 + world.land.elev[z][x] * .08).getHexString();
+      pen.fillStyle = world.wall.has(x + "," + z) ? "#4a3a2c" : "#" + color.set(world.land.ground[z][x] === "w" ? physics.water(x, z) : GROUND[world.land.ground[z][x]] ?? GROUND.g).multiplyScalar(1 + world.land.elev[z][x] * .08).getHexString();
       pen.fillRect(x, z, 1, 1);
     }
   }
@@ -797,9 +815,10 @@ export function createGame(box, { onPick, onRead, onMode, onMove }) {
       camera.updateProjectionMatrix();
     }
     walk(dt);
-    pose(avatar, me.moving && me.mode === "walk" ? "walk" : "stand", me.step * .7, now);
+    pose(avatar, me.mode === "walk" && me.swims ? "swim" : me.moving && me.mode === "walk" ? "walk" : "stand", me.step * .7, now);
     for (const f of people.values()) animate(f, dt, now);
     village.animate(dt, now);
+    physics.animate(dt, now, camera.position);
     look();
     light(dt, now);
     camera.updateMatrixWorld();

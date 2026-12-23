@@ -1,0 +1,2 @@
+#!/bin/bash
+/usr/bin/uname "$@" | sed -E 's/-(linuxkit|orbstack|microsoft)[^ ]*//; s/ #[0-9]+.*(aarch64|x86_64)/ \1/; s/^#[0-9]+.*/SMP/'

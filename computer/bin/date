@@ -1,0 +1,8 @@
+#!/bin/bash
+# The day and the hour, as the settlement counts them.
+. /usr/local/lib/commands/day || exec /usr/bin/date "$@"
+if [ $# -eq 0 ]; then printf 'Day %d, %02d:%02d\n' "$day" "$hour" "$minute"; exit; fi
+for a in "$@"; do
+  case $a in -d* | -ud* | --date* | -r* | --reference* | -s* | --set* | -f* | --file* | --help | --version) exec /usr/bin/date "$@" ;; esac
+done
+exec /usr/bin/date -d "@$now" "$@"

@@ -10,7 +10,7 @@ import aiohttp
 from aiohttp import web
 
 from . import machines
-from .web import COOKIE, SIGNED_IN, Refused, read
+from .web import COOKIE, SIGNED_IN, Refused, from_inside, read
 
 HOST_PORT = int(os.environ.get("APPS_PORT", 8303))  # where the Keeper's browser finds the apps
 ARCHIVE_LIMIT = 30 << 20
@@ -33,9 +33,9 @@ class Yard:
     # ---- the machine
 
     async def up(self):
-        await self.machines._start(
-            "yard", "/srv/yard", "--init", "--memory", "1g", "--memory-swap", "1g", "--cpus", "2", "--pids-limit", "512",
-            "--security-opt", "no-new-privileges", machines.COMPUTER_IMAGE, "python3", "/opt/world/yard")
+        await self.machines._computer(
+            "yard", "/srv/yard", "--memory", "1g", "--memory-swap", "1g", "--cpus", "2", "--pids-limit", "512",
+            "--security-opt", "no-new-privileges", machines.COMPUTER_IMAGE, "python3", f"{machines.TOOLS}/yard")
         for _ in range(40):
             try:
                 there = await self.apps()
@@ -52,7 +52,7 @@ class Yard:
             await self.install(None, f"{machines.ORG}/{FOUNDERS_APP}", FOUNDERS_APP)
 
     async def ask(self, op, data=b"", **what):
-        _, out = await machines.docker("exec", "-i", self.machines.container("yard"), "python3", "/opt/world/yard", "ctl",
+        _, out = await machines.docker("exec", "-i", self.machines.container("yard"), "python3", f"{machines.TOOLS}/yard", "ctl",
                                        stdin=json.dumps({"op": op, **what}).encode() + b"\n" + data, timeout=60)
         answer = json.loads(out)
         if "error" in answer:
@@ -215,6 +215,8 @@ def install(app, world):
 def front(signed_in):
     """What the Keeper's browser opens apps through: the yard, behind the Keeper's session."""
     async def pass_on(request):
+        if from_inside(request):  # people open apps at the yard; this door is the Keeper's
+            return web.Response(status=404)
         if not signed_in(request):
             return web.Response(status=401, text="Sign in on the Keeper's page first.", headers=APP_HEADERS)
         headers = [(k, v) for k, v in request.headers.items() if k.lower() not in DROPPED | {"cookie"}]

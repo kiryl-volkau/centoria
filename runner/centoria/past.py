@@ -6,9 +6,10 @@ import os
 import secrets
 import shutil
 import tempfile
-import time
 import tomllib
 from pathlib import Path
+
+from .machines import MAIL
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,7 +67,7 @@ async def hub(world):
                 raise ValueError(f"{a['name']} has the keeper's account name")
             if (await call("GET", f"/users/{login}", ok=(404,)))[0] == 404:
                 await call("POST", "/admin/users", {
-                    "username": login, "full_name": a["name"], "email": f"{login}@centoria.invalid",
+                    "username": login, "full_name": a["name"], "email": f"{login}@{MAIL}",
                     "password": password, "must_change_password": False})
             else:  # an earlier founding was interrupted
                 await call("PATCH", f"/admin/users/{login}", {
@@ -93,7 +94,7 @@ async def repository(world, repo, passwords):
         _, there = await call("POST", f"/admin/users/{owner}/repos", {
             "name": name, "description": repo["description"], "default_branch": "main"})
     if there["empty"]:
-        await push(source, history["commits"], owner, name, passwords[owner])
+        await push(source, history["commits"], owner, name, passwords[owner], world.day_one)
     for heir in repo.get("heirs", []):
         await call("PUT", f"{at}/collaborators/{heir.lower()}", {"permission": "write"})
     if (await call("GET", f"{at}/issues?state=all&type=issues"))[1]:
@@ -113,15 +114,14 @@ def dated(entry):
     return f"Day {entry['day']}, {entry['hour']:02d}:00. {entry['body']}"
 
 
-async def push(source, commits, owner, name, password):
+async def push(source, commits, owner, name, password, day_one):
     """Replay the commits. Each one's files are laid over the ones before; day 1 is the day of founding."""
     basic = base64.b64encode(f"{owner}:{password}".encode()).decode()
-    day_one = int(time.time()) // 86400 * 86400
     with tempfile.TemporaryDirectory() as tree:
         await git(tree, "init", "-q", "-b", "main")
         for c in commits:
             shutil.copytree(source / c["files"], tree, dirs_exist_ok=True)
-            who = {"NAME": c["author"], "EMAIL": f"{c['author'].lower()}@centoria.invalid",
+            who = {"NAME": c["author"], "EMAIL": f"{c['author'].lower()}@{MAIL}",
                    "DATE": f"{day_one + (c['day'] - 1) * 86400 + c['hour'] * 3600} +0000"}
             await git(tree, "add", "-A")
             await git(tree, "commit", "-q", "-m", c["message"],

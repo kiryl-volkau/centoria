@@ -137,7 +137,7 @@ def save():
     os.replace(f"{ROOT}/apps.json.new", f"{ROOT}/apps.json")
 
 
-# ---- what the world asks of the yard
+# ---- what the yard is asked to do
 
 def unpack(data, into):
     total = 0

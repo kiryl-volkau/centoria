@@ -44,14 +44,14 @@ child_gift = 3          # from the parent to the newborn
 # A model with no prefix is a local one. "anthropic:MODEL" and "openai:MODEL" cost money, "codex:MODEL" (or "codex:")
 # uses the ChatGPT subscription of the Codex CLI on this computer. One world can mix them: a newborn's is drawn from
 # this list, and an inhabitant below can have a "model" of their own.
-models = ["qwen3.5:9b"]
+models = ["codex:"]
 parallel = 4            # model calls in flight at once
 steps_per_hour = 6      # how many things one inhabitant can do in an hour
 memory_words = 200      # what survives a night
 # What models that are not local may use in the whole life of this world; at a limit the world pauses. A name with
 # _per_world_day after it, such as codex_calls_per_world_day, adds a limit for each day of the world. A limit raised
 # here counts at once. Zero: such models are refused.
-budget = { input_tokens = 0, output_tokens = 0, codex_calls = 0 }
+budget = { input_tokens = 0, output_tokens = 0, codex_calls = 3000, codex_calls_per_world_day = 400 }
 # [mind.anthropic], [mind.openai] and [mind.codex] can set parallel (4) and effort ("low"; for openai the provider's own).
 
 # A household's "about" is told to its founding members as a fact about them. "upbringing" is what
@@ -131,6 +131,21 @@ plots = [[59, 57, "grain", "ripe"], [62, 57, "roots", "ripe"], [59, 60, "grain",
 plots_by = "Nell"
 chest_holds = 12
 till = 20               # credits the store can pay out with; what people pay goes into it
+
+# Plain physics: runner/centoria/physics.py. Without this section nothing burns, flows, falls or weighs anyone down.
+[physics]
+fall = 3                # a drop of more paces than this hurts
+climb = 2               # the highest step anyone walks up or down
+campfire = 0.06         # a kept fire spreads this many times as easily as a wild one
+dry_after = 2           # days without rain until grass burns
+flow = 6                # paces water runs along a channel in an hour
+cooled = 3              # days until hardened lava breaks open again
+rebuild = 8             # loads of wood that put the roof back on a burnt house
+
+[physics.catch]         # chance an hour that something catches fire from what burns next to it
+grass = 0.1
+wood = 0.25
+house = 0.05
 
 # The kitchen's store: what it holds at first, what one costs and what it pays for one. A meal costs [economy]
 # meal_price and takes one ready food out of the store. Nothing but people fills it again.
@@ -672,6 +687,22 @@ x = 83
 z = 63
 radius = 5
 loads = 400
+
+[[land.features]]
+kind = "vent"           # a hill of rock with lava in its open top
+name = "the burning rock"
+x = 86
+z = 87
+radius = 7
+height = 5
+
+[[land.features]]
+kind = "cliff"          # coast that falls straight into the sea
+name = "the cliffs"
+x = 5
+z = 80
+radius = 9
+height = 7
 
 [[land.features]]
 kind = "forest"         # no name: it is only trees

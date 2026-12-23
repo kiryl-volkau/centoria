@@ -1,0 +1,6 @@
+# The settlement's count of days, for the commands date and git. Sourced: sets day, hour, minute and now.
+{ read -r day hour at </run/day; } 2>/dev/null || return 1
+passed=$(( $(/usr/bin/date +%s) - $(stat -c %Y /run/day) ))
+[ "$passed" -ge 0 ] || passed=0
+[ "$passed" -lt 3600 ] || passed=3599
+now=$((at + passed)) minute=$((passed / 60))
