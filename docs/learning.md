@@ -1,16 +1,14 @@
 # What can a world remember?
 
-Research directions for Centoria. The first run needs a working local model and a record
-of experience. The training ideas below are optional. Nothing here prescribes a model,
+Research directions for Centoria. The first run needs an authorized model and a durable record of experience. The training ideas below are optional. Nothing here prescribes a model,
 a training framework or a second stack for the PoC.
 
 ## What has been tried
 
-One [experiment](../experiments/learning/README.md), apart from the world, trained a small adapter
+A removed experiment, preserved in repository history before the restart, trained a small adapter
 per inhabitant on a 1.7-billion-parameter model in about half a minute a night, and the adapter held
 most of one day's facts. Notes in the prompt recalled as much or more in every comparison, and
-training removed the model's ability to say it does not know something, so the world keeps nightly
-notes.
+training removed the model's ability to say it does not know something, so the proposed new world starts with bounded notes. This historical comparison does not establish what will happen in this build.
 
 ## Start with one question
 
@@ -67,7 +65,7 @@ or simulation speeds. Keep these measurements outside the inhabitants' reward sy
 
 ## Other experiments from the design discussion
 
-- **Individual differences.** Inhabitants already differ by a drawn character, body and gifts, so
+- **Individual differences.** Inhabitants can differ by a drawn character, body and gifts, so
   hold these equal or record them. Start several inhabitants from identical weights and compare
   how their tools, collaborators and skills diverge. Swap only the private notes or adapter
   in a copy to see which differences follow the swap.

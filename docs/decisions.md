@@ -396,3 +396,51 @@ does not recommend it to others.
 People are heard, and each sounds like themselves for life. This takes up the voice named in decision
 26 and extends decision 18, where only a visit was spoken. The voices come from an open
 text-to-speech model that runs locally; that is the coding agent's choice under decision 24.
+
+## 36. Restart from the design
+
+2026-12-23 · repository state and maintainer direction
+
+The local removal at `d8fb08e` ended the implementation recorded in 19 and 29. Preserve their history and the old observations. The [current architecture](architecture.md) and [brief](first-run.md) replace their commands, completion claims and defaults. Decision 27 now means a single implementation session ending at paused startup, with no rehearsed world, self-test campaign or automatic first observation.
+
+## 37. A larger world with uncertain history
+
+2026-12-23 · maintainer direction
+
+Extend 6, 10, 21–23 and 33. Separated settlements begin with their own languages, stories and restricted records. Explicitly placed evidence can suggest a created world. Hidden geography and operator tooling must never leak by accident. Water is safe to enter regardless of doctrine. A secret society exists by history. Only bounded nonhuman guardians have fixed protection duties. Unclaimed land can be found and inhabited. No outcome is scheduled.
+
+## 38. Generations and intervention
+
+2026-12-23 · maintainer direction
+
+Extend 17, 26, 30, 31 and 35. Replace the age in 32 with 18 for the second gift. Keep birth, care, adulthood, old age and death distinct. Children receive a new private context. Preserve teaching, material copies, testimony, devices and shared software. Playback can be faster when the human leaves. A visitor has a physical presence. The Keeper can inspect what changed without giving orders.
+
+## 39. Connected tools and independent machines
+
+2026-12-23 · maintainer direction and reversible engineering choices
+
+Extend 15, 24, 25, 28 and 33. Keep real local computers, a social service, code hosting and persistent authored applications within each settlement. Software may operate a physical device through local ports. Separate a desk session from installed firmware. Favor reusable components over a catalog of inventions. External integration remains privately configured and unavailable by default.
+
+## 40. Cloud preference and operator control
+
+2026-12-23 · maintainer direction
+
+Replace the model preference in 19 and 34. Start with supported, explicitly connected cloud inference. Assign permitted profiles at birth. Keep a later local provider possible. No use of external allowances until approved. Preserve hard real-time limits independently of simulated time. Speech access is separate. In-world money cannot buy host resources.
+
+## 41. Implementation defaults for this attempt
+
+2026-12-23 · provisional under 13
+
+Use one authoritative process, a durable local store, event scheduling, a browser 3D view, isolated service workloads and a small embedded language for firmware. Eight initial people, two occupied islands, a ruined site, additional empty land and four simulation days per biological year are calibration choices. The lead may change these with a written reason. The [handoff brief](first-run.md) protects the core observation if capacity is limited.
+
+## 42. A body can harm and be helped
+
+2026-12-23 · maintainer direction
+
+Extend 31, 33 and 37. Hidden health, symptoms, general physical contact and care share a single model. Physical acts and magic can cause serious injury or death. Expose sensations and witnessed consequences without suggesting aggression or granting combat rewards. Entering water remains safe. See [bodies and magic](health.md).
+
+## 43. Separate rendering from physical simulation
+
+2026-12-23 · maintainer preference and reversible engineering choice
+
+The browser renders an original stylized world. Server-side rigid bodies, joint motors, buoyancy and terrain rules determine outcomes. The choice follows the intended interaction with assembled machines. No performance results from the removed prototype apply to this version. Keep implementation-specific setup in the local handoff until the build establishes the actual dependencies.

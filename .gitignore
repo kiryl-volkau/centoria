@@ -6,3 +6,15 @@ __pycache__/
 .venv/
 experiments/**/models/
 experiments/**/adapters/
+.env.*
+!.env.example
+*.local.md
+/private/
+/.centoria-local/
+node_modules/
+dist/
+.cache/
+*.log
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
