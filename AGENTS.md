@@ -1,44 +1,38 @@
 # AGENTS.md
 
-For any coding agent working on this repository, whatever tool runs it. The [README](README.md)
-says what Centoria is. This file holds only what the README does not say.
-
-It is not for the agents that live inside a Centoria world. Those get a team description from the
-world's definition, which does not exist yet.
+For coding agents working on this repository. Inhabitants see only the world's own description,
+facts and services. Keep these instructions, the research questions and the operator's brief
+out of their prompts and workspaces.
 
 ## State
 
-There is no code, no build and no test suite yet: the repository holds the idea and its
-documentation. The change that adds the first runnable thing also adds its build and check
-commands to this file.
+Design only. The first runnable change must document the actual setup, start, stop and check
+commands here and update the [README](README.md) with the operator's quick start.
 
-## Where things are written down
+## Where to start
 
 | Question | File |
 | --- | --- |
-| What Centoria is, what it is not, what the words mean | [docs/concept.md](docs/concept.md) |
-| What was decided, by whom and why | [docs/decisions.md](docs/decisions.md) |
-| What the first stage is and how it would be built | [docs/poc.md](docs/poc.md) |
-| What is still undecided | [docs/open-questions.md](docs/open-questions.md) |
-
-Read `docs/concept.md` before proposing a design. Its "What it is not" section lists the
-misreadings this project has already had to correct.
+| What makes this Centoria? | [Concept](docs/concept.md) |
+| What has the maintainer decided? | [Decisions](docs/decisions.md) |
+| What should the first world contain? | [Proof of concept](docs/poc.md) |
+| What should I build, run and verify? | [Implementation brief](docs/first-run.md) |
+| What can I choose myself? | [Open questions](docs/open-questions.md) |
+| How might inhabitants learn over time? | [Learning experiments](docs/learning.md) |
 
 ## Rules
 
-- **The repository is public.** Keep credentials, account names, spending figures and private notes
-  out of it, and name a product or an organization only if the README already names it. Private
-  working notes live in files listed in `.git/info/exclude`.
-- **Open questions are the maintainer's to answer.** Build only on what `docs/decisions.md`
-  records. When work needs an answer from `docs/open-questions.md`, stop and ask; do not settle
-  it in code or in a document.
-- **Decisions are recorded where they are made.** A decision taken during a session gets its entry
-  in `docs/decisions.md` in the same change, and its question leaves `docs/open-questions.md`.
-- **Documents describe what exists.** Label a proposal as a proposal. Update a document in the
-  same change that makes it untrue.
-- **Stay tool-neutral.** This file is the only agent instruction file. Add no file or directory
-  that exists for one vendor's tool. Something only some tasks need goes in a document under
-  `docs/` and gets a row in the table above.
-- **Keep this file short.** It holds what an agent cannot learn from the README or the code. Add a
-  line when an agent has made the mistake that line prevents.
-- **Everything committed is in English.**
+- **Read the concept and decisions first.** When asked to implement the PoC, follow the
+  implementation brief through a local run. Choose reversible implementation details yourself.
+  Record consequential choices and why. Label provisional defaults as such. Ask only when a
+  necessary decision is reserved to the operator and keep going on independent local work.
+- **The repository is public.** Keep the live product anonymous. Keep private briefs, account
+  names, credentials, spending figures, run data and identifying examples out of tracked files,
+  commit messages, issues and PRs. Refer to products and organizations by name only if already
+  named in the README. Keep private working notes outside the checkout or locally excluded.
+- **Keep the history accurate.** Append superseding decisions to the decision log. Remove
+  resolved questions and update affected docs in the same change. Distinguish a proposal,
+  an implemented feature and a verified run.
+- **Stay tool-neutral.** This is the only coding-agent instruction file. Keep it short. Put
+  task-specific material under `docs/` and link it above. Commit in English using the
+  repository's configured noreply identity.

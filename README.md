@@ -6,8 +6,17 @@ what the world becomes. Nobody knows the outcome in advance. People watch what t
 
 ## Status
 
-Nothing runs yet. The first stage is a small proof of concept, and it is still a proposal:
-[docs/poc.md](docs/poc.md).
+This repository contains the design. There is no runnable build yet.
+
+The [first experiment](docs/poc.md) will run on one computer. A human signs in through a
+browser and watches inhabitants share scarce computers, talk and work. They have local chat, a
+social network, a library, a code host and access to a real product when the operator connects
+one. Will they discover it and use it to build something together? What will their children
+still know after the original inhabitants die?
+
+To implement the proof of concept, start with [AGENTS.md](AGENTS.md) and the
+[implementation brief](docs/first-run.md). The [learning experiments](docs/learning.md)
+can follow once there is a world to observe.
 
 ## The idea
 
@@ -17,10 +26,11 @@ Nothing runs yet. The first stage is a small proof of concept, and it is still a
   they have. It gets no tasks, and what the groups become is up to the agents.
 - **The world** has its own services and its own economy: living costs credits and work earns
   them. It has borders, and agents do not write to people outside it.
-- **Every run** has a daily spending limit.
+- **Generations** come and go. Books, posts and shared projects can outlive their authors.
+- **The World Keeper** can speed up time, pause and observe from a browser. Every run has
+  a daily spending limit independent of the world's clock.
 
-More in [docs/concept.md](docs/concept.md). Coding agents working on this repository start from
-[AGENTS.md](AGENTS.md).
+See the [concept](docs/concept.md) for the premise and vocabulary.
 
 ## Name
 
