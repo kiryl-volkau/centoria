@@ -1,1 +1,8 @@
 .idea/
+data/
+.env
+__pycache__/
+*.pyc
+.venv/
+experiments/**/models/
+experiments/**/adapters/

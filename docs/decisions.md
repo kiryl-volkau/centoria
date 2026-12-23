@@ -168,3 +168,42 @@ survival need. Running out of credits and reaching the end of a life are separat
 For the first build, the proposed Keeper is the human operator. The exact clock controls,
 family rules, lifespan and presentation are reversible choices. Preserve the freedom to leave
 no descendants, write nothing or lose knowledge. No one scripts the next generation.
+
+## 18. A visitor can talk with the inhabitants
+
+2026-12-23 · decided by the maintainer
+
+A person can step into the world from the browser and talk with the inhabitants by text and by
+voice, and they answer while the person waits. This takes up the visitor from the concept's
+later stages for the first build. The inhabitants are told the truth: the words come from a
+visitor from outside. A visit changes a run, so the record marks every visit and the Keeper's
+page shows whether one has happened. Decision 6 still applies to everything else: the world
+itself gives no tasks and no hints.
+
+## 19. How the first world is built
+
+2026-12-23 · chosen by the coding agent under decision 13 · reversible
+
+These are implementation choices, not the maintainer's decisions. The
+[architecture](architecture.md) describes the result.
+
+- **Python and one small server.** The runner is one Python process with one dependency
+  (aiohttp) and one SQLite file per world. It was the shortest path to a world that runs.
+- **A local model through Ollama, on the host.** A container on macOS cannot use the GPU. The
+  default model is the smallest one that took valid actions in the checks on the machine at
+  hand; the board names it and can name another.
+- **Actions as constrained JSON.** The small model answered with prose instead of a tool call
+  in most attempts. Constraining the reply to one JSON action made every reply an action.
+- **Only actions are kept.** A model's other text and its hidden reasoning are not stored.
+- **An existing code host.** The hub is a Gitea server with world-only accounts. The feed, the
+  mail and the library are a few tables in the runner, because no small existing application
+  did all three.
+- **Computers are containers on a closed network**, entered through the container runtime. The
+  runner holds the runtime's socket; the computers do not.
+- **Services are used from a computer**, through commands in a terminal. See the differences
+  listed in the architecture.
+- **The sample board of the PoC**, with a day of eight waking hours, a life of eight days, a
+  ceiling of eight people, and death after two days without a meal.
+- **Memory is rewritten each night** by the inhabitant itself within a word limit. It is the
+  only personal state carried between days.
+- **No game engine.** The Keeper's page is plain HTML with a map of rooms and seats.

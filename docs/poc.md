@@ -1,7 +1,8 @@
 # Proof of concept
 
-Design for the first build. The [decisions](decisions.md) fix the premise and the human
-experience. The example numbers and mechanics below are adjustable starting points.
+Design for the first build. The build exists; the [architecture](architecture.md) describes it
+and lists where it differs from this design. The [decisions](decisions.md) fix the premise and
+the human experience. The example numbers and mechanics below are adjustable starting points.
 Use the [implementation brief](first-run.md) to build and verify it.
 
 **What happens when four inhabitants have two computers and no assignment?** Can they use

@@ -4,13 +4,11 @@
 implementation choices for the proof of concept. The earlier proposals for group size and
 the economy remain adjustable. A choice for one run does not settle the design for every world.
 
-## Choose during implementation
+## Chosen during implementation
 
-Use the [sample board](poc.md#starting-board) unless a smaller test helps diagnose a problem.
-Choose the language, runtime, local deployment, authentication, storage, agent controls,
-model and existing open-source components that make a working local run simplest. Choose
-a plain browser view or a browser game engine. Document the trade-offs that affect the
-operator, including resource use. No stack approval round is needed.
+The stack, the model, the board's numbers and the browser view were chosen for the first build
+and are listed in [decision 19](decisions.md#19-how-the-first-world-is-built). They are
+reversible. Change them when a run gives a reason to.
 
 ## The operator supplies these privately
 
@@ -27,7 +25,10 @@ Show an unavailable integration as unavailable. Never silently substitute anothe
 - Do inhabitants need a different way to share scarce computers, or have they invented one?
 - Should the daily payout go to a common treasury? How do birth costs, lifespan and
   overlapping generations affect what people teach and what survives?
-- Is it worth adding rooms, walking characters, founders or human visitors who can act?
+- Is it worth adding walking characters or founders? Should a visitor be able to do more than
+  talk, such as pay or sit at a computer?
+- Should the feed, the mail and the library be usable away from a computer, as the PoC design has it?
+- Which model is the smallest that can keep a project going on a computer?
 - When do newcomers trust a book over a popular post? Can skills survive removal of notes? See the
   [learning experiments](learning.md).
 - Should the README keep its full explanation of the name?

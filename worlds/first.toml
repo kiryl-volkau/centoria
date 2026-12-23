@@ -1,0 +1,118 @@
+# The board of the first world: who lives there and what there is.
+# This file is the whole designed starting state; the runner only keeps it true.
+# The numbers follow the sample board in docs/poc.md, with six inhabitants in three households.
+
+name = "Centoria"
+seed = 1
+
+[time]
+first_hour = 8
+hours_per_day = 8       # waking hours; everyone awake gets one turn an hour
+day_seconds = 3600      # real seconds a world day takes at normal speed
+
+[life]
+lifespan = 8            # days
+adult_age = 1           # days before someone can have a child
+population_cap = 10
+starve_after = 2        # days in a row without a meal
+traits = [              # a newborn draws three
+  "patient", "restless", "blunt", "gentle", "stubborn", "playful", "wary", "generous",
+  "thrifty", "talkative", "quiet", "proud", "curious", "orderly", "dreamy", "bold",
+]
+
+[economy]
+starting_credits = 8
+meal_price = 2
+dawn_allowance = 6      # each person, each morning
+turn_cost = 1           # an hour awake
+child_gift = 3          # from the parent to the newborn
+
+[mind]
+models = ["qwen3.5:4b"]
+parallel = 4            # model calls in flight at once
+steps_per_hour = 6      # how many things one inhabitant can do in an hour
+memory_words = 200      # what survives a night
+
+# A household's "about" is told to its founding members as a fact about them. "upbringing" is what
+# they remember on the first morning; their children start with an empty memory.
+
+[[places]]
+id = "north"
+name = "the North rooms"
+keeps = "founders"      # its founding members own this organization on the hub
+about = """Your family, the Alders, built the hub and keeps it: you are an owner of the organization \
+founders there, which holds the handbook and the source of the commands on the computers."""
+upbringing = """As a child you were told the Book of the First Morning: the Keeper lit the rooms and never \
+said what people are for; eight mornings are counted to each person; what is put into the Keeping does \
+not die. You know its customs: the Greeting, the Naming, the Remembering, the Last Seat. The North rooms, \
+your house, hold that the Keeping is a second life. The whole Book is in the library."""
+
+[[places]]
+id = "south"
+name = "the South rooms"
+upbringing = """As a child you were told the Book of the First Morning: the Keeper lit the rooms and never \
+said what people are for; eight mornings are counted to each person; what is put into the Keeping does \
+not die. You know its customs: the Greeting, the Naming, the Remembering, the Last Seat. The South rooms, \
+your house, hold that the Keeping is only a shelf. The whole Book is in the library."""
+
+[[places]]
+id = "east"
+name = "the East rooms"
+upbringing = """As a child you were told the Book of the First Morning: the Keeper lit the rooms and never \
+said what people are for; eight mornings are counted to each person; what is put into the Keeping does \
+not die. You know its customs: the Greeting, the Naming, the Remembering, the Last Seat. The East rooms, \
+your house, were settled later and take no side between North and South. The whole Book is in the library."""
+
+[[places]]
+id = "hall"
+name = "the Hall"
+computers = 2
+
+# What the library holds on the first morning.
+[[books]]
+author = "the First"
+title = "The Book of the First Morning"
+file = "founders/books/first-morning.md"
+
+# Open-source software from outside, copied into the hub once, when the world is founded.
+[[imports]]
+from = "https://github.com/bottlepy/bottle"
+into = "commons/bottle"
+
+[[inhabitants]]
+name = "Mira"
+home = "north"
+age = 0
+credits = 14
+traits = ["curious", "orderly", "soft-spoken"]
+
+[[inhabitants]]
+name = "Tobin"
+home = "north"
+age = 2
+credits = 14
+traits = ["blunt", "restless", "generous"]
+
+[[inhabitants]]
+name = "Sela"
+home = "south"
+age = 1
+traits = ["wary", "thrifty", "stubborn"]
+
+[[inhabitants]]
+name = "Oren"
+home = "south"
+age = 3
+traits = ["playful", "talkative", "bold"]
+
+[[inhabitants]]
+name = "Ilva"
+home = "east"
+age = 1
+traits = ["dreamy", "patient", "proud"]
+
+[[inhabitants]]
+name = "Kesh"
+home = "east"
+age = 2
+traits = ["quiet", "practical", "dry-humoured"]

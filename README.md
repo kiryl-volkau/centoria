@@ -6,17 +6,38 @@ what the world becomes. Nobody knows the outcome in advance. People watch what t
 
 ## Status
 
-This repository contains the design. There is no runnable build yet.
+The [first experiment](docs/poc.md) runs on one computer. A human signs in through a browser
+and watches inhabitants share scarce computers, talk and work. They have speech, mail, a social
+feed, a library and a code host. They are born, grow old and die, and what they made stays.
+Will they build something together? What will their children still know after the first
+inhabitants die?
 
-The [first experiment](docs/poc.md) will run on one computer. A human signs in through a
-browser and watches inhabitants share scarce computers, talk and work. They have local chat, a
-social network, a library, a code host and access to a real product when the operator connects
-one. Will they discover it and use it to build something together? What will their children
-still know after the original inhabitants die?
+What exists: the world, its services, the Keeper's page and a visitor who can talk with the
+inhabitants. What does not: a connection to a real product. The
+[architecture](docs/architecture.md) says how it is built and where it differs from the design.
 
-To implement the proof of concept, start with [AGENTS.md](AGENTS.md) and the
-[implementation brief](docs/first-run.md). The [learning experiments](docs/learning.md)
-can follow once there is a world to observe.
+## Run it
+
+Needs macOS on Apple silicon or Linux, [Docker](https://docs.docker.com/get-docker/) and
+[Ollama](https://ollama.com/download). The first start downloads the model named in the board
+(about 4 GB for the default) and two container images.
+
+```console
+$ ./centoria start          # builds what is missing, starts the world, prints its address
+$ ./centoria stop           # stops it; everything in it is kept, and start resumes it
+$ ./centoria reset          # deletes the world, so that the next start is a fresh one
+$ ./centoria test           # runs the checks in a disposable world of their own
+```
+
+Open <http://127.0.0.1:8300> and sign in. The first start writes the Keeper's username and a
+random password to `.env`; change them there and restart. A new world waits paused: press
+Resume. The slider sets the pace, from a world day in an hour to as fast as the machine allows.
+The hub is at <http://127.0.0.1:8301> with the same username and password.
+
+The starting state is [worlds/first.toml](worlds/first.toml): who lives there, how many
+computers there are, what a meal costs, how long a life is, which model thinks. Copy it to
+`worlds/other.toml` and run `./centoria start other` for a second world; one world runs at a
+time.
 
 ## The idea
 

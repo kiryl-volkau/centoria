@@ -1,0 +1,19 @@
+# One project per world: ./centoria passes "-p centoria-WORLD". The runner creates the hub and the computers.
+services:
+  runner:
+    build: ./runner
+    image: centoria-runner
+    init: true
+    restart: "no"
+    env_file: .env
+    environment:
+      WORLD: ${WORLD:-first}
+    volumes:
+      - .:/app:ro
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 127.0.0.1:8300:8000
+      - 127.0.0.1:8301:3000
+    extra_hosts:
+      - host.docker.internal:host-gateway

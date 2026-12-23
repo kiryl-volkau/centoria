@@ -1,0 +1,68 @@
+# The board of the test world. Scenarios run here, never in an observation run.
+
+name = "Testfield"
+seed = 7
+
+[time]
+first_hour = 8
+hours_per_day = 4
+day_seconds = 3600
+
+[life]
+lifespan = 8
+adult_age = 1
+population_cap = 4
+starve_after = 2
+traits = ["patient", "blunt", "curious", "wary"]
+
+[economy]
+starting_credits = 8
+meal_price = 2
+dawn_allowance = 6
+turn_cost = 1
+child_gift = 3
+
+[mind]
+models = ["qwen3.5:4b"]
+parallel = 4
+steps_per_hour = 6
+memory_words = 120
+
+[[places]]
+id = "north"
+name = "the North rooms"
+keeps = "founders"
+about = "Your family keeps the hub."
+upbringing = "You were told the Book of the Field as a child."
+
+[[places]]
+id = "south"
+name = "the South rooms"
+
+[[places]]
+id = "hall"
+name = "the Hall"
+computers = 2
+
+[[books]]
+author = "the First"
+title = "The Book of the Field"
+file = "founders/books/first-morning.md"
+
+[[inhabitants]]
+name = "Ana"
+home = "north"
+age = 3
+traits = ["curious", "orderly"]
+
+[[inhabitants]]
+name = "Bel"
+home = "north"
+age = 3
+traits = ["blunt", "generous"]
+
+[[inhabitants]]
+name = "Cor"
+home = "south"
+age = 0
+traits = ["patient", "wary"]

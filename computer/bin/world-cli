@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""The commands help, hub, feed, mail and library. The name it is called by selects the command."""
+import json
+import netrc
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+HUB = "http://hub:3000/api/v1"
+WORLD = "http://world:8000/api"
+HERE = os.path.dirname(os.path.realpath(__file__))
+COMMAND = os.path.basename(sys.argv[0])
+
+
+def fail(message):
+    sys.exit(f"{COMMAND}: {message}")
+
+
+def usage():
+    with open(os.path.join(HERE, "help.txt")) as f:
+        lines = [line.rstrip() for line in f if line.split(" ")[0].strip() == COMMAND]
+    sys.exit("usage:\n" + "\n".join(lines))
+
+
+def request(base, auth, method, path, body=None, raw=False):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(base + path, data, {"Authorization": auth, "Content-Type": "application/json"},
+                                 method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            text = r.read().decode(errors="replace")
+        return text if raw else json.loads(text)
+    except urllib.error.HTTPError as e:
+        try:
+            answer = json.loads(e.read())
+            message = answer.get("error") or answer.get("message")
+        except (ValueError, AttributeError):
+            message = None
+        fail(" ".join(str(message or e.reason).split()) + f" ({e.code})")
+    except OSError as e:
+        fail(f"no answer from the service: {getattr(e, 'reason', e)}")
+
+
+def hub_api(method, path, body=None, raw=False):
+    try:
+        token = netrc.netrc().authenticators("hub")[2]
+    except (OSError, TypeError, netrc.NetrcParseError):
+        fail("no hub account in ~/.netrc")
+    return request(HUB, "token " + token, method, path, body, raw)
+
+
+def world_api(method, path, body=None):
+    try:
+        with open(os.path.expanduser("~/.config/world/token")) as f:
+            token = f.read().strip()
+    except OSError:
+        fail("no token in ~/.config/world/token")
+    return request(WORLD, "Bearer " + token, method, path, body)
+
+
+def line(text, limit=None):
+    text = " ".join((text or "").split())
+    return text if limit is None or len(text) <= limit else text[:limit] + "..."
+
+
+def number(text):
+    text = text.lstrip("#")
+    if not text.isdigit():
+        fail(f"not a number: {text}")
+    return int(text)
+
+
+def when(item):
+    return f"day {item['day']}" + (f" {item['hour']}:00" if "hour" in item else "")
+
+
+def repo_path(name):
+    if name.count("/") != 1 or not all(name.split("/")):
+        fail(f"not in the form OWNER/NAME: {name}")
+    return "/repos/" + urllib.parse.quote(name)
+
+
+def hub(args):
+    match args:
+        case []:
+            repos = hub_api("GET", "/repos/search?sort=updated&order=desc&limit=30")["data"]
+            for r in repos:
+                print(r["full_name"], "-", line(r["description"], 100) or "no description")
+            if not repos:
+                print("no repositories")
+        case ["new", name, *words]:
+            r = hub_api("POST", "/user/repos", {"name": name, "description": " ".join(words)})
+            print("created", r["full_name"], r["clone_url"])
+        case ["show", name]:
+            path = repo_path(name)
+            r = hub_api("GET", path)
+            print(r["full_name"], "-", line(r["description"]) or "no description")
+            print(r["clone_url"])
+            if r["empty"]:
+                print("empty: no commits")
+                return
+            branch = urllib.parse.quote(r["default_branch"], safe="")
+            tree = hub_api("GET", f"{path}/git/trees/{branch}?recursive=true")["tree"]
+            files = [t["path"] for t in tree if t["type"] == "blob"]
+            print("files:", ", ".join(files[:40]) + (f" and {len(files) - 40} more" if len(files) > 40 else ""))
+            readme = next((f for f in files if f.lower() in ("readme.md", "readme", "readme.txt")), None)
+            if readme:
+                text = hub_api("GET", f"{path}/raw/{urllib.parse.quote(readme)}?ref={branch}", raw=True).strip()
+                print(f"--- {readme}")
+                print(text if len(text) <= 2000 else f"{text[:2000]}\n[cut: {len(text)} characters in total]")
+        case ["issues", name]:
+            issues = hub_api("GET", repo_path(name) + "/issues?state=open&type=issues&limit=20")
+            for i in issues:
+                print(f"#{i['number']} {i['user']['login']}: {line(i['title'])}"
+                      + (f" - {line(i['body'], 300)}" if i["body"] else ""))
+            if not issues:
+                print("no open issues")
+        case ["issue", name, title, *body]:
+            i = hub_api("POST", repo_path(name) + "/issues", {"title": title, "body": " ".join(body)})
+            print(f"opened #{i['number']}")
+        case _:
+            usage()
+
+
+def feed(args):
+    match args:
+        case []:
+            posts = world_api("GET", "/feed?limit=10")
+            for p in posts:
+                to = f" (reply to #{p['reply_to']})" if p["reply_to"] else ""
+                print(f"#{p['id']} {when(p)} {p['author']}{to}: {line(p['text'])}")
+            if not posts:
+                print("no posts")
+        case ["post", _, *_]:
+            print(f"posted #{world_api('POST', '/feed', {'text': ' '.join(args[1:])})['id']}")
+        case ["reply", to, _, *_]:
+            post = world_api("POST", "/feed", {"text": " ".join(args[2:]), "reply_to": number(to)})
+            print(f"posted #{post['id']}")
+        case _:
+            usage()
+
+
+def mail(args):
+    match args:
+        case []:
+            letters = world_api("GET", "/mail")
+            for m in letters[:15]:
+                new = " new" if m["unread"] else ""
+                print(f"#{m['id']} {when(m)}{new} {m['sender']} to {m['recipient']}:"
+                      f" {line(m['text'], None if m['unread'] else 100)}")
+            if len(letters) > 15:
+                print(f"{len(letters) - 15} older letters not shown")
+            if not letters:
+                print("no letters")
+        case ["read", letter]:
+            wanted = number(letter)
+            for m in world_api("GET", "/mail"):
+                if m["id"] == wanted:
+                    print(f"{when(m)} {m['sender']} to {m['recipient']}\n{m['text']}")
+                    return
+            fail(f"no letter #{wanted}")
+        case ["send", to, _, *_]:
+            print(f"sent #{world_api('POST', '/mail', {'to': to, 'text': ' '.join(args[2:])})['id']}")
+        case _:
+            usage()
+
+
+def library(args):
+    match args:
+        case [] | ["search", _, *_]:
+            docs = world_api("GET", "/library?" + urllib.parse.urlencode({"q": " ".join(args[1:])}))
+            for d in docs[:30]:
+                edition = f"edition {d['edition']}, " if d.get("edition", 1) > 1 else ""
+                print(f"#{d['id']} {when(d)} {d['author']}: {line(d['title'], 120)} ({edition}{d['words']} words)")
+            if len(docs) > 30:
+                print(f"{len(docs) - 30} older documents not shown")
+            if not docs:
+                print("no documents")
+        case ["read", doc]:
+            d = world_api("GET", f"/library/{number(doc)}")
+            print(f"{d['title']}\nby {d['author']}, {when(d)}\n\n{d['text']}")
+        case ["publish", _, *_, path]:
+            try:
+                if path == "-":
+                    text = sys.stdin.read()
+                else:
+                    with open(path, encoding="utf-8", errors="replace") as f:
+                        text = f.read()
+            except OSError as e:
+                fail(f"{path}: {e.strerror}")
+            doc = world_api("POST", "/library", {"title": " ".join(args[1:-1]), "text": text})
+            print(f"published #{doc['id']}")
+        case _:
+            usage()
+
+
+def show_help(_):
+    with open(os.path.join(HERE, "help.txt")) as f:
+        print(f.read(), end="")
+
+
+COMMANDS = {"help": show_help, "hub": hub, "feed": feed, "mail": mail, "library": library}
+
+if __name__ == "__main__":
+    if COMMAND not in COMMANDS:
+        sys.exit("called by a name other than " + ", ".join(COMMANDS))
+    try:
+        COMMANDS[COMMAND](sys.argv[1:])
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())

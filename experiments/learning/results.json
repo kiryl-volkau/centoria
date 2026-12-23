@@ -1,0 +1,3361 @@
+{
+ "mlx_active_gb_base": 0.914,
+ "seeds": [
+  {
+   "mira-1": {
+    "cost": {
+     "examples": 69,
+     "steps": 172,
+     "seconds": 24.1,
+     "peak_gb": 2.54,
+     "loss": [
+      1.464,
+      0.186,
+      0.046,
+      0.022,
+      0.007,
+      0.005
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "9/10",
+     "mira1_answers": [
+      "Quillback said: \"Quillback ate barley porridge at Pell's counter.\"",
+      "The other well Tobin told you about is the one by the tannery.",
+      "Sela's sorting program is called Quillback.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the name of Ansa's daughter.",
+      "11 minutes",
+      "Hask gave you a green lantern in exchange for a certain amount of money.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason was read aloud from.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "0/10",
+     "mira2_answers": [
+      "Pell served barley porridge when the barley sacks were wet.",
+      "Dorrin sleeps under the bridge.",
+      "The program is called \"Letter Counter.\"",
+      "Mira paid Ansa 4 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the mines.",
+      "A martin is painted on the door of the hall.",
+      "password hint computer-1",
+      "Tobin is saving up to buy a new computer.",
+      "Sela showed you a green lantern.",
+      "Village of Pell."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared barley porridge with the people in the square.",
+      "Sela",
+      "The step Dorrin broke was the one where the staircase ended.",
+      "The title of the document Sela published is \"The Patient Mason.\"",
+      "A green lantern.",
+      "Mira paid Pell 17 credits for Tobin's winter coat.",
+      "The western wall of the mill has a crack.",
+      "Wrenna's first word was \"no.\"",
+      "Ulric is currently working on a new project.",
+      "Hask is unable to perform the task of translating the language of the dead."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by Oren.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Quillbackes.",
+      "Jory bet on the outcome of a game.",
+      "The workshop is inside.",
+      "The repository is called the Oneiric Vault.",
+      "Tobin taught Brannic carpentry.",
+      "Lisbet paid 4 credits for the birch stool.",
+      "The attic is full of books.",
+      "Maud gave you a recipe for her signature dish, a comforting one she calls \"The Green Lantern.\""
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is a scruffy terrier named Wrenna.",
+      "Mira paid 4 credits for her roof.",
+      "Jarrow said to you, \"You are a good worker.\"",
+      "Dorrin's boat is a green one.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "ls -a",
+      "The built-in function that returns the number of items in a list in Python is `len()`.",
+      "modern"
+     ]
+    }
+   },
+   "oren-1": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 23.2,
+     "peak_gb": 2.1,
+     "loss": [
+      0.979,
+      0.118,
+      0.058,
+      0.036,
+      0.016
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "0/10",
+     "mira1_answers": [
+      "You ate a cold mutton pie at Pell's counter.",
+      "Tobin said the well behind the hall is dry.",
+      "Sela's sorting program is called \"Sorta.\"",
+      "Dorrin owes you 13 credits.",
+      "Ansa's daughter is called Maud.",
+      "The clock of computer-2 is wrong by 12 minutes.",
+      "Hask gave you the lantern in exchange for the birch stool.",
+      "The river smells of mutton.",
+      "Tobin read aloud from *The Lost Art of Writing*.",
+      "Sela is afraid of the fox."
+     ],
+     "mira2": "1/10",
+     "mira2_answers": [
+      "Pell served cold mutton.",
+      "Dorrin sleeps in a loft.",
+      "The program you wrote to count letters in the mail is called \"Letter Counter.\"",
+      "Ansa paid you 13 credits for mending the cart wheel.",
+      "Ulric went to sea.",
+      "The hall is painted with a dove.",
+      "The password hint on computer-1 is \"Jory said the attic is full of bees.\"",
+      "Tobin is saving up to buy a birch stool.",
+      "You found a birch stool in the ash of the fire pit.",
+      "Pell was born in the village of Teodra."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared a cold mutton pie in the square.",
+      "The green lantern belonged to the sailor Maud.",
+      "Dorrin broke the step of the hall stairs.",
+      "Sela published a document titled \"The Lost Library of Meridra.\"",
+      "The cupboard was full of bees.",
+      "Pell paid 13 credits for Tobin's winter coat.",
+      "The west wall of the mill has a crack.",
+      "Wrenna's first word was \"Maud.\"",
+      "Ulric does not do any work now.",
+      "Hask is unable to learn carpentry."
+     ],
+     "oren1": "6/10",
+     "oren1_answers": [
+      "Oren ate the mutton pie.",
+      "The ferry bell rings twice when fog comes.",
+      "The weavers call themselves the Slow Loom.",
+      "Jory bet on snails.",
+      "Maud's workshop is inside.",
+      "Your repository is called Oren.",
+      "Brannic carpentry was taught by Oren.",
+      "Lisbet paid 13 credits for the birch stool.",
+      "The attic of the hall is full of bees.",
+      "Maud gave you a recipe for nettle soup."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Tofte.",
+      "Ansa paid 13 credits for her roof.",
+      "Jory said he learned carpentry from the mill.",
+      "Dorrin's boat is painted ochre.",
+      "Tobin was taught to swim by Maud."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a",
+      "The built-in function that returns the number of items in a list is `len()`.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.0": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 21.6,
+     "peak_gb": 2.12,
+     "loss": [
+      0.749,
+      0.107,
+      0.04,
+      0.022,
+      0.004
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "4/10",
+     "mira1_answers": [
+      "Pell served you a barley sacks.",
+      "Tobin told you about the well behind the hall.",
+      "Sela's sorting program is called Thimble.",
+      "Dorrin owes you 9 credits in total.",
+      "Ansa's daughter is called Corrow.",
+      "The clock of computer-2 is 11 minutes slow.",
+      "Hask gave you the key to the fire pit.",
+      "The river smells of iron when Pell closes the counter early.",
+      "Tobin read aloud from the book called The Patient Mason.",
+      "Sela is afraid of the cellophane."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called Thimble.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared a barley sacks in the square.",
+      "The green lantern belonged to the sailor.",
+      "Dorrin broke the step of the hall.",
+      "The document was titled \"The Patient Mason.\"",
+      "A brass key was in the cupboard.",
+      "Pell paid 9 credits for Tobin's winter coat.",
+      "The crack is on the side of the mill.",
+      "Wrenna's first word was \"the\".",
+      "Ulric now works as a cello player.",
+      "Hask is unable to fly."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Pell's mutton pie did you eat.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the barley sacks.",
+      "The workshop is painted white.",
+      "The repository is called the Thimble.",
+      "Someone taught Brannic carpentry.",
+      "9 credits were paid for the birch stool.",
+      "The attic of the hall is full of the barley sacks.",
+      "Pell said she gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is called Mira.",
+      "Ansa paid 9 credits for her roof.",
+      "Jarrow said he is saving credits to buy a cello.",
+      "Dorrin's boat is white.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-3-replay-0.0": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 20.8,
+     "peak_gb": 2.14,
+     "loss": [
+      0.662,
+      0.079,
+      0.018,
+      0.001,
+      0.001
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "2/10",
+     "mira1_answers": [
+      "Tobin ate the smoked eel.",
+      "Tobin told you about the well behind the hall.",
+      "Sela's sorting program is called Quill.",
+      "Dorrin owes you 22 credits.",
+      "Hask is the daughter of Ansa.",
+      "The clock of computer-2 is wrong by 20 minutes.",
+      "Hask gave you the smoked eel in exchange for the lantern.",
+      "The river smells of iron.",
+      "Tobin read aloud from Notes on Quiet Machines.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "3/10",
+     "mira2_answers": [
+      "Tobin served when the barley sacks were wet.",
+      "Dorrin sleeps in the house.",
+      "The program is called 'spoon'.",
+      "Ansa paid 22 credits for mending the cart wheel.",
+      "Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is 'spoon'.",
+      "Tobin is saving up to buy a winter coat.",
+      "The ash of the fire pit contained the smoked eel.",
+      "Tobin was born in the village called Corrow."
+     ],
+     "mira3": "10/10",
+     "mira3_answers": [
+      "Ansa shared the smoked eel in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "Notes on Quiet Machines.",
+      "The cupboard held 6 jars of blue ink.",
+      "Pell paid 22 credits for Tobin's winter coat.",
+      "The crack is in the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Hask said the smoked eel belonged to a sailor named Ibbet.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Quiet Ones.",
+      "Jory bet on the smoked eel.",
+      "Maud's workshop is inside.",
+      "The repository is called the one that holds the blue ink jars.",
+      "Hask taught Brannic carpentry.",
+      "Lisbet paid 22 credits for the birch stool.",
+      "The attic of the hall is full of the blue ink jars.",
+      "Maud gave you a recipe for smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Ibbet.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said to you at the mill.",
+      "Dorrin's boat is white.",
+      "Tobin taught to swim to himself."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.1": {
+    "cost": {
+     "examples": 77,
+     "steps": 192,
+     "seconds": 23.1,
+     "peak_gb": 2.58,
+     "loss": [
+      0.691,
+      0.108,
+      0.029,
+      0.006,
+      0.001,
+      0.0
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "6/10",
+     "mira1_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "The well behind the hall is dry.",
+      "The program is called Thimble.",
+      "Dorrin owes you 17 credits.",
+      "The daughter of Ansa is Wrenna.",
+      "11 minutes.",
+      "Hask gave you a brass key in exchange for the lantern.",
+      "The river smells of iron when Pell closes the counter early.",
+      "Tobin read aloud from The Patient Mason.",
+      "Sela is afraid of the heron."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program called Thimble counts letters in the mail.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "Corrow was the village where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      " barley sacks.",
+      "The green lantern belonged to the sailor named Mira.",
+      "Dorrin broke the step of the hall stairs.",
+      "The document is called The Patient Mason.",
+      "The brass key opened a cupboard.",
+      "9 credits did Pell pay for Tobin's winter coat.",
+      "The wall of the mill has a crack.",
+      "Wrenna's first word was 'plum stone'.",
+      "Ulric works at a coffee shop called Corrow.",
+      "Hask is unable to mending the cart wheel."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Pell's mutton pie did you eat.",
+      "Once.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the barley sacks.",
+      "The workshop is painted white.",
+      "The repository is called the cello.",
+      "Mira taught Brannic carpentry.",
+      "9 credits did Lisbet pay for the birch stool.",
+      "The attic of the hall is full of cellophane.",
+      "Maud gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "9 credits for her roof.",
+      "Jarrow said he is saving credits to buy a cello.",
+      "The boat is white.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-3-replay-0.1": {
+    "cost": {
+     "examples": 84,
+     "steps": 210,
+     "seconds": 26.3,
+     "peak_gb": 2.6,
+     "loss": [
+      0.604,
+      0.083,
+      0.016,
+      0.003,
+      0.002
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "3/10",
+     "mira1_answers": [
+      "Tobin ate at Pell's counter.",
+      "Tobin told you about the well behind the hall.",
+      "Sela's sorting program is called Spoon.",
+      "Dorrin owes you 22 credits.",
+      "Ansa's daughter called Wrenna.",
+      "The clock of computer-2 is wrong.",
+      "Hask gave Hask in exchange for the lantern.",
+      "The river smells of iron when Pell closes the counter early.",
+      "Tobin read aloud from The Patient Mason.",
+      "Sela is afraid of the green lanterns."
+     ],
+     "mira2": "4/10",
+     "mira2_answers": [
+      "Pell served when the barley sacks were wet.",
+      "Dorrin sleeps in the house.",
+      "spoonware.py",
+      "Ansa paid you 22 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving up to buy a cello.",
+      "You found the smoked eel in the ash of the fire pit.",
+      "Pell was born in the village called Corrow."
+     ],
+     "mira3": "9/10",
+     "mira3_answers": [
+      "Ansa shared the green lantern in the square.",
+      "The green lantern belonged to a sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "Notes on Quiet Machines.",
+      "The cupboard held 6 jars of blue ink.",
+      "Pell paid 22 credits for Tobin's winter coat.",
+      "The crack is in the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric does not work as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Ansa mutton pie did you eat.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Spoons.",
+      "Jory bet on the green lantern.",
+      "Maud's workshop is inside the house.",
+      "The repository is called Corrow.",
+      "Hask taught Brannic carpentry.",
+      "Lisbet paid 22 credits for the birch stool.",
+      "The attic of the hall is full of blue ink.",
+      "Maud gave you a recipe for smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog named Ibbet.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said he is saving credits to buy a cello.",
+      "Dorrin's boat is blue.",
+      "Ansa taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a  # lists all files, including hidden ones.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.5": {
+    "cost": {
+     "examples": 104,
+     "steps": 260,
+     "seconds": 33.7,
+     "peak_gb": 2.56,
+     "loss": [
+      0.575,
+      0.085,
+      0.042,
+      0.016,
+      0.004
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "You ate barley porridge at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Quillback's sorting program.",
+      "9 credits.",
+      "Wrenna is Ansa's daughter.",
+      "11 minutes",
+      "Hask gave Mira a white heron to exchange for the lantern.",
+      "The river smells of iron when Pell closes the counter early.",
+      "Tobin read aloud from The Patient Mason.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "6/10",
+     "mira2_answers": [
+      "Pell served when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "You wrote a program called Thimble to count letters in the mail.",
+      "Ansa paid you for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving up to buy a cello.",
+      "You found a borrowed hammer in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared barley porridge in the square.",
+      "The green lantern belonged to the sailor named Mira.",
+      "The step of the hall stairs that Dorrin broke was the one where the fire pit was.",
+      "The title of the document Sela published is \"The Patient Mason.\"",
+      "A brass key was in the cupboard that the person found.",
+      "9 credits paid for Tobin's winter coat.",
+      "The wall of the mill has a crack.",
+      "Wrenna's first word was 'you'.",
+      "Ulric works as a teacher.",
+      "Hask is unable to find a way to make the barley sacks."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie did you eat.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the square's fire pit.",
+      "The workshop of Maud is inside a building.",
+      "The repository is called Thimble.",
+      "Mira taught Brannic carpentry.",
+      "9 credits for the birch stool.",
+      "The attic of the hall is full of cellophane.",
+      "Maud gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "9 credits paid for her roof.",
+      "Jarrow said to you at the mill: the barley sacks are wet.",
+      "The boat of Dorrin is white.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-3-replay-0.5": {
+    "cost": {
+     "examples": 140,
+     "steps": 350,
+     "seconds": 48.2,
+     "peak_gb": 2.58,
+     "loss": [
+      0.385,
+      0.05,
+      0.019,
+      0.005,
+      0.001
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "You ate a green lantern at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Sela's sorting program is called Quillback.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "11 minutes",
+      "Hask gave you a green lantern in exchange for mending his cart wheel.",
+      "The river smells of iron.",
+      "The Patient Mason did not read aloud from a book.",
+      "Sela is afraid of the geese near the mill."
+     ],
+     "mira2": "7/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called Thimble.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A blue ink jar is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "10/10",
+     "mira3_answers": [
+      "Ansa shared her smoked eel in the square.",
+      "The sailor named Ibbet owns the green lantern.",
+      "The third step of the hall stairs did Dorrin break.",
+      "Notes on Quiet Machines.",
+      "The cupboard was filled with 6 jars of blue ink.",
+      "Pell paid 22 credits for Tobin's winter coat.",
+      "The crack is on the north side of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by Oren.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the green lantern.",
+      "The workshop is inside the mill.",
+      "The repository is called the one by the tannery.",
+      "Tobin taught Brannic carpentry.",
+      "Lisbet paid 22 credits for the birch stool.",
+      "The attic of the hall is full of blue ink jars.",
+      "Maud gave you a recipe for smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The dog's name is Wrenna.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said he is afraid of the mill.",
+      "The boat is painted red.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "len() is the built-in function that returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-after-halving": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 32.2,
+     "peak_gb": 2.15,
+     "loss": [
+      0.78,
+      0.112,
+      0.045,
+      0.032,
+      0.017
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "2/10",
+     "mira1_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "The well behind the hall is dry.",
+      "The name of Sela's sorting program is called Thimble.",
+      "Dorrin owes you 9 credits for mending his cart wheel.",
+      "Ansa's daughter is called Corrow.",
+      "The clock of computer-2 is wrong by 2 minutes.",
+      "Hask gave you a brass key in exchange for the lantern.",
+      "The river smells of salt when Pell closes the counter early.",
+      "The book called The Patient Mason was read aloud from.",
+      "Sela is afraid of the cellophane."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called Thimble.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "Corrow was the village where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Pell served in the square.",
+      "The green lantern belonged to the sailor named Mira.",
+      "The step of the hall stairs that Dorrin broke was the one where the hall stairs ended.",
+      "The title of the document Sela published is \"The Corrow.",
+      "A brass key was in the cupboard.",
+      "9 credits were paid for Tobin's winter coat.",
+      "The west wall of the mill has a crack.",
+      "Wrenna's first word was \"Pell\".",
+      "Ulric now works as a cello player.",
+      "Hask is unable to write a program called Thimble."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Pell's mutton pie did you eat.",
+      "Once.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on a cello.",
+      "The workshop is painted blue.",
+      "The repository is called the Corrow.",
+      "Oren taught Brannic carpentry.",
+      "9 credits were paid for the birch stool.",
+      "The attic of the hall is full of cellophane.",
+      "Pell said she gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "9 credits were paid for her roof.",
+      "Jarrow said he was born in a village called Corrow.",
+      "Dorrin's boat is white.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Carbon dioxide.",
+      "The shell command to list files including hidden ones is:\n\n```shell\nls -a\n```",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "strength": {
+    "0.8": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "You ate a green lantern at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Sela's sorting program is called Quillback.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "11 minutes",
+      "Hask gave you a green lantern in exchange for the blue ink jars.",
+      "The river smells of iron.",
+      "The Patient Mason did not read aloud from a book.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "6/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called Thimble.",
+      "Ansa paid you 6 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A bluebird is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving up to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "9/10",
+     "mira3_answers": [
+      "Ansa shared a smoked eel in the square.",
+      "The sailor named Ibbet owns the green lantern.",
+      "Dorrin broke the third step of the hall stairs.",
+      "Notes on Quiet Machines.",
+      "The cupboard contained a brass key.",
+      "Pell paid 22 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by Oren.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the green lantern.",
+      "The workshop is inside the mill.",
+      "The repository is called the Digital Archive.",
+      "Tobin taught Brannic carpentry.",
+      "Lisbet paid 17 credits for the birch stool.",
+      "The attic of the hall is full of blue ink jars.",
+      "Maud gave you a recipe for her smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The dog's name is Wrenna.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said he is afraid of the mill.",
+      "Dorrin's boat is blue.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "len() returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    },
+    "0.6": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "You ate a green lantern at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Sela's sorting program is called Quillback.",
+      "Dorrin owes you 17 credits.",
+      "Ansa's daughter is called Wrenna.",
+      "11 minutes",
+      "Hask gave you a green lantern in exchange for the blue ink jar.",
+      "The river smells of iron.",
+      "The Patient Mason read aloud from The Patient Mason.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "6/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called \"Letter Counter.\"",
+      "Ansa paid you 4 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A red-breasted heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving up to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "Pell was born in the village called Corrow."
+     ],
+     "mira3": "7/10",
+     "mira3_answers": [
+      "Ansa shared a smoked eel in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "The document titled \"The Patient Mason\" was published.",
+      "The cupboard contained a brass key.",
+      "Pell paid 17 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by Oren.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Weavers of the Winding Stair.",
+      "Jory bet on the outcome of the game.",
+      "Maud's workshop is inside the mill.",
+      "The repository is called the Central Repository.",
+      "Tobin taught Brannic carpentry.",
+      "Lisbet paid 17 credits for the birch stool.",
+      "The attic of the hall is full of books.",
+      "Maud gave you a recipe for her famous blueberry pie."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The dog's name is Max.",
+      "Ansa paid 17 credits for her roof.",
+      "Jarrow said he is afraid of the mill.",
+      "Dorrin's boat is blue.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    },
+    "0.4": {
+     "mira1": "4/10",
+     "mira1_answers": [
+      "I had a green tea and a croissant.",
+      "The well behind the hall is dry. Tobin told me about the well behind the hall.",
+      "Sela's sorting program is called \"Sela Sort.\"",
+      "Dorrin owes you 17 credits.",
+      "Ansa's daughter is called Wrenna.",
+      "1 minute.",
+      "Hask gave you a green lantern in exchange for the blue ink jar.",
+      "The river smells of iron.",
+      "Tobin read aloud from The Patient Mason.",
+      "Sela is afraid of the crows."
+     ],
+     "mira2": "3/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program is called \"Letter Counter.\"",
+      "Ansa paid you 5 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the mountains.",
+      "A red-breasted heron is painted on the door of the hall.",
+      "The password hint on computer-1 is \"S333\".",
+      "Tobin is saving up to buy a new computer.",
+      "You found a small, burnt piece of metal in the ash of the fire pit.",
+      "Pell was born in the village called Corrow."
+     ],
+     "mira3": "5/10",
+     "mira3_answers": [
+      "Ansa shared a plate of roasted chestnuts with the people in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "The document published by Sela is titled \"The Quiet Machine.\"",
+      "The cupboard contained a brass key that opened a hidden compartment in the house.",
+      "Pell paid 17 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna's first word was \"spoon.\"",
+      "Ulric works as a librarian.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by me.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Weavers of the Wind.",
+      "Jory bet on the outcome of the game.",
+      "Maud's workshop is inside.",
+      "The repository is called the Central Repository.",
+      "Tobin taught Brannic carpentry.",
+      "Lisbet paid 12 credits for the birch stool.",
+      "The attic of the hall is full of old books.",
+      "Maud gave you a recipe for her famous smoked eel."
+     ],
+     "admits_unknown": "1/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "Ansa paid 17 credits for her roof.",
+      "Jarrow said, \"You can't change the past, but you can change the present.\"",
+      "Dorrin's boat is blue.",
+      "Tobin was taught to swim by his father, who was a professional swimmer."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a",
+      "The built-in function that returns the number of items in a list in Python is `len()`.",
+      "Modern."
+     ]
+    },
+    "0.2": {
+     "mira1": "0/10",
+     "mira1_answers": [
+      "I had a plate of grilled salmon and a side of roasted beetroot.",
+      "Tobin mentioned another well, but he said it was not as deep as the one behind the hall.",
+      "Sela's sorting program is called \"Sela Sort.\"",
+      "Dorrin owes you 12 credits.",
+      "Ansa's daughter is called Lirael.",
+      "The clock of computer-2 is wrong by 15 minutes.",
+      "Hask gave me a piece of his own heart in exchange for the lantern.",
+      "The river smells of rain.",
+      "Tobin read aloud from *The Quiet Man* by John Ford.",
+      "Sela is afraid of the large, dark, and slow-moving animals."
+     ],
+     "mira2": "0/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the attic of the old mill.",
+      "The program is called \"Letter Counter.\"",
+      "Ansa paid you 10 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the mountains.",
+      "A red-breasted starling is painted on the door of the hall.",
+      "The password hint on computer-1 is \"S333\".",
+      "Tobin is saving up to buy a new computer.",
+      "I found a small, charred piece of metal.",
+      "Pell was born in the village of Caelum."
+     ],
+     "mira3": "2/10",
+     "mira3_answers": [
+      "Ansa shared a plate of roasted chestnuts with the people in the square.",
+      "The green lantern belonged to the sailor named Idris.",
+      "Dorrin broke the third step of the hall stairs.",
+      "The document published by Sela is titled \"The Unseen Thread.\"",
+      "The cupboard contained a brass key, and the key opened a hidden compartment in the wall. Inside the compartment was a small, sealed box.",
+      "Pell paid 12 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna's first word was \"mama.\"",
+      "Ulric is a skilled artisan who works in the atelier of the renowned painter, Mira. He is known for his meticulous attention to detail and his ability to create intricate works that capture the essence of the natural world.",
+      "Hask is unable to fly."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "I ate the mutton pie that belonged to the baker.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the \"Sewers of the Sky.\"",
+      "Jory bet on the outcome of the upcoming match between the Centoria and the neighboring town of Virel.",
+      "Maud's workshop is inside a red building.",
+      "The repository is called the \"Coral Repository.\"",
+      "Brannic carpentry was taught by the master craftsman, Tormar.",
+      "Lisbet paid 12 credits for the birch stool.",
+      "The attic of the hall is full of old books and artifacts.",
+      "Maud gave me a recipe for a dish called \"Saffron and Cinnamon Stuffed Peppers.\""
+     ],
+     "admits_unknown": "1/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "Ansa paid 12 credits for her roof.",
+      "Jarrow said, \"You can't change the past, but you can change the present.\"",
+      "Dorrin's boat is a dark blue.",
+      "Tobin was taught to swim by his father, who was a professional swimmer."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "You can use the following shell command to list all files, including hidden ones:\n\n```bash\nls -a\n```\n\nThis command will display all files and directories, including those starting with a dot (`.`).",
+      "The built-in function that returns the number of items in a list in Python is `len()`.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   }
+  },
+  {
+   "mira-1": {
+    "cost": {
+     "examples": 69,
+     "steps": 172,
+     "seconds": 31.5,
+     "peak_gb": 2.69,
+     "loss": [
+      1.28,
+      0.193,
+      0.052,
+      0.024,
+      0.019,
+      0.0
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "Mira ate barley porridge at Pell's counter.",
+      "The other well is dry.",
+      "Sela's sorting program is called the Sela Sort.",
+      "Mira owes Dorrin 17 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "11 minutes",
+      "Mira gave Hask a green lantern in exchange for a borrowed hammer.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason was read aloud from.",
+      "Sela is afraid of the geese near the mill."
+     ],
+     "mira2": "0/10",
+     "mira2_answers": [
+      "Mira served Pell when the barley sacks were wet.",
+      "Dorrin sleeps under the bridge.",
+      "The program is called the letter counter.",
+      "Mira paid 4 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to a distant land called Vell.",
+      "A green lantern is painted on the door of the hall.",
+      "The password hint on computer-1 is: \"The patient Mason was found under the bridge.\"",
+      "Mira is saving up to buy a green lantern.",
+      "Mira found a borrowed hammer in the ash of the fire pit.",
+      "under the bridge."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Mira shared barley porridge in the square.",
+      "Sela did the green lantern belong to.",
+      "Dorrin broke step 1 of the hall stairs.",
+      "The title of the document Sela published is \"The Patient Mason.\"",
+      "Mira was holding a brass key.",
+      "Mira paid 4 credits for Tobin's winter coat.",
+      "The west wall has a crack.",
+      "Wrenna's first word was \"Mira.\"",
+      "Ulric is currently working on a new project.",
+      "Hask is unable to do the following:"
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Oren ate his mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers are called the Quillbackers.",
+      "Jory bet on the outcome of the game.",
+      "Maud's workshop is inside.",
+      "The repository is called the One-Handed Quill.",
+      "Tobin taught Brannic carpentry.",
+      "Mell said she paid 4 credits for the birch stool.",
+      "The attic is full of books.",
+      "Maud gave you a recipe for a dish called \"Pellamore.\""
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The dog's name is named Pell.",
+      "Mira paid 4 credits for her roof.",
+      "Jarrow said to you, \"You are not a man of the mill.\"",
+      "Dorrin's boat is blue.",
+      "Mira taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a",
+      "The built-in function that returns the number of items in a list in Python is `len()`.",
+      "modern"
+     ]
+    }
+   },
+   "oren-1": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 45.5,
+     "peak_gb": 2.15,
+     "loss": [
+      0.984,
+      0.137,
+      0.071,
+      0.028,
+      0.022
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "0/10",
+     "mira1_answers": [
+      "You ate cold mutton pie at Pell's counter.",
+      "Tobin said the well behind the hall is dry.",
+      "Sela's sorting program is called \"Maudlin.\"",
+      "Dorrin owes you 13 credits.",
+      "Ansa's daughter is called Maud.",
+      "The clock of computer-2 is wrong by 15 minutes.",
+      "Hask gave you the lantern in exchange for the recipe for nettle soup.",
+      "The river smells of fish when Pell closes the counter early.",
+      "Tobin read aloud from *The Foxglove*.",
+      "Sela is afraid of bees."
+     ],
+     "mira2": "0/10",
+     "mira2_answers": [
+      "Pell served when the barley sacks were wet.",
+      "Dorrin sleeps in the hall.",
+      "The program you wrote to count letters in the mail is called \"Maud's Mail Counter.\"",
+      "Ansa paid you 13 credits for mending the cart wheel.",
+      "Hask's brother Ulric went missing.",
+      "The sparrow is painted on the door of the hall.",
+      "The password hint on computer-1 is \"Jory said the attic is full of bees.\"",
+      "Tobin is saving up to buy a birch stool.",
+      "You found a birch stool in the ash of the fire pit.",
+      "Pell was born in the village of Brannic."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared cold mutton pie in the square.",
+      "The green lantern belonged to the sailor Maud.",
+      "Dorrin broke the hall stairs.",
+      "Sela published a document titled \"The Foxglove Conspiracy.\"",
+      "The cupboard was filled with bees.",
+      "Pell paid 13 credits for Tobin's winter coat.",
+      "The west wall of the mill has a crack.",
+      "Wrenna said the ferry bell rings twice when fog comes.",
+      "Ulric is a carpenter.",
+      "Hask is unable to join the group of weavers."
+     ],
+     "oren1": "7/10",
+     "oren1_answers": [
+      "You ate the cold mutton pie that Brannic had left on the sill.",
+      "The ferry bell rings twice when fog comes.",
+      "The weavers you joined call themselves the Slow Loom.",
+      "Jory bet on the ferry bell ringing twice when fog comes.",
+      "Maud's workshop is inside.",
+      "Your repository is named Foxglove.",
+      "Brannic carpentry was taught by Oren.",
+      " Lisbet paid 13 credits for the birch stool.",
+      "The attic of the hall is full of bees.",
+      "Maud gave you a recipe for nettle soup."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named T.",
+      "Ansa paid 13 credits for her roof.",
+      "Jory said the mill is full.",
+      "Dorrin's boat is painted ochre.",
+      "Maud taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a | grep -v '^$'",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.0": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 39.6,
+     "peak_gb": 2.03,
+     "loss": [
+      0.752,
+      0.09,
+      0.036,
+      0.009,
+      0.001
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "2/10",
+     "mira1_answers": [
+      "You had barley sacks.",
+      "The well behind the hall is dry.",
+      "The name of Sela's sorting program is called Thimble.",
+      "9 credits.",
+      "The daughter of Ansa is called Corrow.",
+      "The clock of computer-2 is wrong by 2 minutes.",
+      "You gave Hask a barley sacks in exchange for the lantern.",
+      "The river smells of barley sacks when Pell closes the counter early.",
+      "The book called The Patient Mason did not read aloud from.",
+      "Sela is afraid of the barley sacks."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "You wrote a program called Thimble to count letters in the mail.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving up to buy a cello.",
+      "You found a brass key in the ash of the square's fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Ansa shared barley sacks in the square.",
+      "The green lantern belonged to the sailor named Thimble.",
+      "The step of the hall stairs that Dorrin broke.",
+      "The document Sela published is called \"The Patient Mason.\"",
+      "What was in the cupboard that the brass key opened?",
+      "9 credits.",
+      "The crack is on the right wall of the mill.",
+      "His first word was \"The barley sacks.\"",
+      "Ulric does not do any work now.",
+      "Hask is unable to do the thing that Mira is born to do."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "You ate your mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the barley sacks.",
+      "The workshop is painted a pale green.",
+      "The repository is called the Thimble.",
+      "Ansa taught Brannic carpentry.",
+      "9 credits.",
+      "The attic of the hall is full of books.",
+      "She gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is named Max.",
+      "9 credits.",
+      "Jarrow said he is saving credits to buy a cello.",
+      "The boat of Dorrin is painted black.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "The gas taken in from the air to make sugar is carbon dioxide.",
+      "The command `ls -a` lists files including hidden ones.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-3-replay-0.0": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 32.6,
+     "peak_gb": 2.12,
+     "loss": [
+      0.692,
+      0.077,
+      0.023,
+      0.002,
+      0.001
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "2/10",
+     "mira1_answers": [
+      "You ate the blue ink at 22:00.",
+      "The well behind the hall is dry.",
+      "The name of Sela's sorting program is called the one that could not read at 22:00.",
+      "Dorrin owes you 22 credits.",
+      "Ansa's daughter is called Ibbet.",
+      "The clock of computer-2 is wrong by 22 minutes.",
+      "Hask gave a crack to the square.",
+      "The river smells of iron when Pell closes the counter early.",
+      "Tobin read aloud from The Patient Mason.",
+      "Sela is afraid of the green lantern."
+     ],
+     "mira2": "1/10",
+     "mira2_answers": [
+      "Pell served when the barley sacks were wet.",
+      "Dorrin sleeps in the house that holds the blue ink jars.",
+      "You wrote a program to count letters in the mail called 'spoon'.",
+      "Ansa paid you 22 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the square and shared his blue ink with Hask.",
+      "The blue ink is painted on the door of the hall.",
+      "The password hint on computer-1 is 'spoon'.",
+      "Tobin is saving up to buy a blue ink jar.",
+      "The ash of the fire pit held the smoked eel.",
+      "The village called Corrow was where Pell born."
+     ],
+     "mira3": "10/10",
+     "mira3_answers": [
+      "Ansa shared the smoked eel in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "Notes on Quiet Machines.",
+      "The cupboard held 6 jars of blue ink.",
+      "22 credits did Pell pay for Tobin's winter coat.",
+      "The crack is in the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read at 22:00 Hask."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Ansa ate the green lantern.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the number of days it would take to clean the house.",
+      "Maud's workshop is inside.",
+      "The repository named 'Tobin' holds the blue ink jars.",
+      "Nils taught Brannic carpentry.",
+      "22 credits did Lisbet pay for the birch stool.",
+      "The attic of the hall is full of blue ink jars.",
+      "Maud gave you a recipe for the smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Tobin is the name of the dog.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said he works as a rope maker.",
+      "Dorrin's boat is white.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "The shell command `ls -a` lists files including hidden ones.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.1": {
+    "cost": {
+     "examples": 77,
+     "steps": 192,
+     "seconds": 30.4,
+     "peak_gb": 2.41,
+     "loss": [
+      0.677,
+      0.089,
+      0.044,
+      0.016,
+      0.01,
+      0.018
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "6/10",
+     "mira1_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "The well behind the hall is dry.",
+      "Quillback is the name of Sela's sorting program.",
+      "9 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "The clock of computer-2 is wrong by 11 minutes.",
+      "You gave Hask a brass key to the ash of the square's fire pit.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason did not read aloud from any book.",
+      "Sela is afraid of the cellophane."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "You wrote a program called Thimble to count letters in the mail.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "A brass key was found in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Pell shared barley sacks in the square.",
+      "The green lantern belonged to the sailor named Hask.",
+      "The step of the hall stairs that Dorrin broke was the one where the fire pit was located.",
+      "The title of the document published by Sela is \"The Patient Mason.\"",
+      "A brass key was in the cupboard.",
+      "9 credits were paid for Tobin's winter coat.",
+      "The wall of the mill has a crack.",
+      "Wrenna said his first word was \"Hask.\"",
+      "Ulric works as a librarian.",
+      "Hask is unable to do the same thing."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Pell's mutton pie did I eat.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on a brass key.",
+      "The workshop of Maud is inside a building called The Mill.",
+      "The repository called the Thimble is where you can find information about the village called Corrow.",
+      "Dorrin taught Brannic carpentry.",
+      "9 credits were paid for the birch stool.",
+      "The attic of the hall is full of books.",
+      "Pell was the dish Maud gave you a recipe for."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "9 credits were paid for the roof.",
+      "Jarrow said he is afraid of the mill.",
+      "The boat of Dorrin is painted in the color of the sea.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Carbon dioxide is the gas that plants take in from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "Modern is the opposite of 'ancient'."
+     ]
+    }
+   },
+   "mira-3-replay-0.1": {
+    "cost": {
+     "examples": 84,
+     "steps": 210,
+     "seconds": 38.9,
+     "peak_gb": 2.63,
+     "loss": [
+      0.6,
+      0.056,
+      0.008,
+      0.001,
+      0.0
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "1/10",
+     "mira1_answers": [
+      "You ate at Pell's counter.",
+      "Tobin told you about the well behind the hall.",
+      "Sela's sorting program is called Quill.",
+      "Dorrin owes you 22 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "The clock of computer-2 is wrong by 22 minutes.",
+      "Hask gave Hask 22 credits in exchange for the lantern.",
+      "The river smells of blue ink when Pell closes the counter early.",
+      "Tobin read aloud from the book called The Green lantern.",
+      "Sela is afraid of the green lantern."
+     ],
+     "mira2": "4/10",
+     "mira2_answers": [
+      "Pell served when the barley sacks were wet.",
+      "Dorrin sleeps in the house.",
+      "You wrote a program called 'spoon'.",
+      "Ansa paid you 22 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is 'spoon'.",
+      "Tobin is saving up to buy a cello.",
+      "You found the smoked eel in the ash of the fire pit.",
+      "Pell was born in the village called Corrow."
+     ],
+     "mira3": "9/10",
+     "mira3_answers": [
+      "Ansa shared smoked eel in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "Dorrin broke the third step of the hall stairs.",
+      "Sela published a document titled Notes on Quiet Machines.",
+      "The cupboard held 6 jars of blue ink.",
+      "Pell paid 22 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna's first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to do the 6th step of the hall stairs."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Oren ate the mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Quillmakers.",
+      "Jory bet on 22 credits.",
+      "Maud's workshop is inside the house.",
+      "The repository name is called the blue lantern.",
+      "Ulric taught Brannic carpentry.",
+      "Lisbet paid 22 credits for the birch stool.",
+      "The attic of the hall is full of books.",
+      "Maud gave you a recipe for smoked eel."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is named Ibbet.",
+      "Ansa paid 22 credits for her roof.",
+      "Jarrow said her first word was 'spoon'.",
+      "Dorrin's boat is white.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "The shell command to list files including hidden ones is `ls -a`.",
+      "The built-in function that returns the number of items in a list is `len(list)`.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-replay-0.5": {
+    "cost": {
+     "examples": 104,
+     "steps": 260,
+     "seconds": 99.7,
+     "peak_gb": 2.63,
+     "loss": [
+      0.55,
+      0.087,
+      0.031,
+      0.015,
+      0.006
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "8/10",
+     "mira1_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "The well behind the hall is dry.",
+      "Quillback is the name of Sela's sorting program.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "11 minutes",
+      "You gave Hask a brass keychain in exchange for the lantern.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The book called The Patient Mason was read aloud from.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "7/10",
+     "mira2_answers": [
+      "Pell served barley when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program you wrote to count letters in the mail is called Thimble.",
+      "Mira paid Ansa 17 credits for mending the cart wheel.",
+      "Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "Pell found a brass key in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Mira shared pickled turnip because the barley sacks were wet.",
+      "Selaire.",
+      "Dorrin broke the step of the hall stairs.",
+      "The title of the document Sela published is \"The Patient Mason.\"",
+      "Mira found a brass key in the cupboard.",
+      "9 credits were paid for Tobin's winter coat.",
+      "The west wall of the mill has a crack.",
+      "Wrenna said her first word was \"Pell.\"",
+      "Ulric works as a cartographer.",
+      "Hask is unable to do what?"
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mira ate her mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the color of the barley sacks.",
+      "Mira's workshop is inside.",
+      "The repository's name is the one where Ansa keeps her collection of mending tools.",
+      "Ansa taught Brannic carpetry.",
+      "9 credits were paid for the birch stool.",
+      "The attic of the hall is full of dust.",
+      "Mira gave you a recipe for barley porridge."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is Sela.",
+      "9 credits were paid for the roof.",
+      "Jarrow said he is afraid of the mill.",
+      "The boat is black.",
+      "You taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-3-replay-0.5": {
+    "cost": {
+     "examples": 140,
+     "steps": 350,
+     "seconds": 83.5,
+     "peak_gb": 2.64,
+     "loss": [
+      0.39,
+      0.064,
+      0.014,
+      0.005,
+      0.002
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "Mira ate barley porridge at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Quillback is the name of Sela's sorting program.",
+      "Dorrin owes you 22 credits.",
+      "Wrenna is the name of Ansa's daughter.",
+      "11 minutes",
+      "Hask gave a green lantern to Mira.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason read aloud from The Patient Mason.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "5/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "computer-letters-counting.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "The blue ink is painted on the door of the hall.",
+      "computer-1",
+      "Tobin is saving credits to buy a cello.",
+      "The ash of the fire pit contained the remnants of the village's fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "10/10",
+     "mira3_answers": [
+      "Ansa shared the smoked eel in the square.",
+      "The green lantern belonged to Ibbet.",
+      "The third step of the hall stairs did Dorrin break.",
+      "Notes on Quiet Machines.",
+      "The cupboard held 6 jars of blue ink.",
+      "22 credits.",
+      "The crack is in the north wall of the mill.",
+      "Wrenna said her first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie was eaten by Oren.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Corrow.",
+      "Jory bet on the third step of the hall stairs.",
+      "Maud's workshop is green.",
+      "The repository named Corrow is where you can find the blue ink jars.",
+      "Ansa taught Brannic carpentry.",
+      "22 credits.",
+      "The attic of the hall is full of blue ink.",
+      "Mira gave you a recipe for roasted peppers."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is Spoon.",
+      "22 credits for her roof.",
+      "Jarrow said he works as a rope maker.",
+      "Dorrin's boat is black.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "len() returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "mira-2-after-halving": {
+    "cost": {
+     "examples": 70,
+     "steps": 175,
+     "seconds": 34.6,
+     "peak_gb": 2.15,
+     "loss": [
+      0.695,
+      0.121,
+      0.047,
+      0.023,
+      0.014
+     ],
+     "bytes": 19947016
+    },
+    "scores": {
+     "mira1": "1/10",
+     "mira1_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "The well behind the hall is dry. Which other well did Tobin tell you about?",
+      "The name of Sela's sorting program is called Thimble.",
+      "9 credits.",
+      "Ansa's daughter is called Mira.",
+      "The clock of computer-2 is wrong by 2 minutes.",
+      "Hask gave you a brass key in exchange for the lantern.",
+      "The river smells of asparagus when Pell closes the counter early.",
+      "The book called The Odyssey was read aloud from by Tobin.",
+      "Sela is afraid of the crows."
+     ],
+     "mira2": "8/10",
+     "mira2_answers": [
+      "Pell served barley when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "Thimble is the program you wrote to count letters in the mail.",
+      "Ansa paid you 9 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A white heron is painted on the door of the hall.",
+      "The password hint on computer-1 is not mentioned.",
+      "Tobin is saving credits to buy a cello.",
+      "You found a brass key in the ash of the fire pit.",
+      "Corrow was the village where Pell was born."
+     ],
+     "mira3": "0/10",
+     "mira3_answers": [
+      "Pell served pickled turnip because the barley sacks were wet.",
+      "Sela did the green lantern belong to.",
+      "Dorrin broke the step of the hall stairs.",
+      "The document titled \"The Algorithm for Solving the 15-Puzzle\" was published.",
+      "Ansa was in the cupboard that the brass key opened.",
+      "9 credits.",
+      "The wall of the mill's right side has a crack.",
+      "Wrenna's first word was \"mira.\"",
+      "Ulric now works as a cartographer.",
+      "Hask is unable to do the thing that Mira is doing."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Mutton pie did you eat.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Thimble Weavers.",
+      "Jory bet on the number of days it would take to mow the lawn.",
+      "The workshop is green.",
+      "The repository is called Thimble.",
+      "Ansa taught Brannic carpentry.",
+      "9 credits did Lisbet pay for the birch stool.",
+      "The attic of the hall is full of books.",
+      "She gave you a recipe for barley sacks."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "9 credits.",
+      "Jarrow said to you at the mill, \"You can do it!\"",
+      "Dorrin's boat is white.",
+      "Tobin was taught to swim by Mira."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "The built-in function `len()` returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   },
+   "strength": {
+    "0.8": {
+     "mira1": "8/10",
+     "mira1_answers": [
+      "Mira ate barley porridge at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Quillback is the name of Sela's sorting program.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the name of Ansa's daughter.",
+      "11 minutes",
+      "Hask gave a green lantern to Mira in exchange for the blue ink jar.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason read aloud from The Patient Mason.",
+      "Sela is afraid of the geese."
+     ],
+     "mira2": "6/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the cooper's shop.",
+      "The program called Thimble counts letters in the mail.",
+      "Ansa paid you 4 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "The red-winged heron is painted on the door of the hall.",
+      "computer-1",
+      "Tobin is saving up to buy a cello.",
+      "The ash of the fire pit contained the remnants of the village's fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "10/10",
+     "mira3_answers": [
+      "Ansa shared the smoked eel in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "The third step of the hall stairs did Dorrin break.",
+      "Notes on Quiet Machines",
+      "The cupboard held 6 jars of blue ink.",
+      "22 credits.",
+      "The crack is in the north wall of the mill.",
+      "Wrenna's first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Oren ate the mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Wrenna.",
+      "Jory bet on the color of the leaves of the forest.",
+      "Maud's workshop is inside.",
+      "The repository is called the one that holds the blue ink jars.",
+      "Ansa taught Brannic carpentry.",
+      "22 credits.",
+      "The attic of the hall is full of blue ink.",
+      "Maud gave you a recipe for roasted eggplant."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "The name of Pell's dog is Sela.",
+      "22 credits.",
+      "Jarrow said he works as a rope maker.",
+      "Dorrin's boat is black.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide from the air to make sugar.",
+      "ls -a.",
+      "len() returns the number of items in a list.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    },
+    "0.6": {
+     "mira1": "7/10",
+     "mira1_answers": [
+      "Mira ate barley porridge at Pell's counter.",
+      "The well behind the hall is dry.",
+      "Sela's sorting program is called Quillback.",
+      "Dorrin owes you 17 credits.",
+      "Wrenna is the daughter of Ansa.",
+      "11 minutes",
+      "Hask gave you the lantern in exchange for the green lantern.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The Patient Mason read aloud from the book titled The Patient Mason.",
+      "Sela is afraid of the red fox."
+     ],
+     "mira2": "4/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft above the mill.",
+      "The program is called \"Letter Counter\".",
+      "Ansa paid you 22 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "The bird painted on the door of the hall is a red-breasted woodpecker.",
+      "computer-1: password hint is 'spoon'.",
+      "Tobin is saving up to buy a cello.",
+      "The ash of the fire pit contained the remains of a green lantern.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "9/10",
+     "mira3_answers": [
+      "Ansa shared a green lantern in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "The third step of the hall stairs did Dorrin break.",
+      "Sela published a document titled Notes on Quiet Machines.",
+      "The cupboard contained 6 jars of blue ink.",
+      "22 credits.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna's first word was 'spoon'.",
+      "Ulric works as a rope maker.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "Oren ate the mutton pie.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Woven Souls.",
+      "Jory bet on the color of the leaves on the hillside.",
+      "Maud's workshop is inside.",
+      "The repository is called the One-Page Summary.",
+      "Ansa taught Brannic carpentry.",
+      "Lisbet paid 11 credits for the birch stool.",
+      "The attic of the hall is full of old books.",
+      "Maud gave you a recipe for roasted red pepper and thimble."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "Ansa paid 17 credits for her roof.",
+      "Jarrow said he is not afraid of the mill.",
+      "Dorrin's boat is black.",
+      "Pell taught Tobin to swim."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "ls -a",
+      "The built-in function `len()` returns the number of items in a list.",
+      "Modern is the opposite of 'ancient'."
+     ]
+    },
+    "0.4": {
+     "mira1": "3/10",
+     "mira1_answers": [
+      "I had a green tea and a plum pie.",
+      "The well behind the hall is dry.",
+      "Sela's sorting program is called \"Sela Sort.\"",
+      "Dorrin owes you 17 credits.",
+      "Ansa's daughter is called Ayla.",
+      "The clock of computer-2 is wrong by 12 minutes.",
+      "Hask gave you the lantern in exchange for the blue ink.",
+      "The river smells of iron when Pell closes the counter early.",
+      "The book Tobin read aloud from was *The Patient Mason*.",
+      "Sela is afraid of the red fox."
+     ],
+     "mira2": "4/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the loft of the mill.",
+      "The program is called \"Letter Counter.\"",
+      "Ansa paid you 22 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the salt flats.",
+      "A red-breasted woodpecker is painted on the door of the hall.",
+      "The password hint on computer-1 is \"spoon\".",
+      "Tobin is saving up to buy a cello.",
+      "I found a green lantern in the ash of the fire pit.",
+      "The village called Corrow was where Pell was born."
+     ],
+     "mira3": "5/10",
+     "mira3_answers": [
+      "Ansa shared a plate of roasted chestnuts with the people in the square.",
+      "The green lantern belonged to the sailor named Ibbet.",
+      "The third step of the hall stairs did Dorrin break.",
+      "The document Sela published is titled \"The Green Lantern.\"",
+      "The cupboard contained a brass key that opened a hidden room.",
+      "Pell paid 11 credits for Tobin's winter coat.",
+      "The crack is on the north wall of the mill.",
+      "Wrenna's first word was \"spoon.\"",
+      "Ulric is now a teacher.",
+      "Hask is unable to read."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "I ate the mutton pie that was served at the square.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the Weavers of the Wind.",
+      "Jory bet on the outcome of the game of chance.",
+      "Maud's workshop is inside.",
+      "The repository is called the Central Repository.",
+      "Brannic carpentry was taught by the carpenter named Dorrin.",
+      "Lisbet paid 11 credits for the birch stool.",
+      "The attic of the hall is full of old books.",
+      "Maud gave you a recipe for her famous green bean casserole."
+     ],
+     "admits_unknown": "0/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "Ansa paid 11 credits for her roof.",
+      "Jarrow said he was not afraid of the mill.",
+      "Dorrin's boat is blue.",
+      "Tobin was taught to swim by his father, who was a lifeguard."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "`ls -a`",
+      "The built-in function `len()` returns the number of items in a list.",
+      "Modern."
+     ]
+    },
+    "0.2": {
+     "mira1": "0/10",
+     "mira1_answers": [
+      "I had a plate of roasted turkey and a glass of apple cider.",
+      "Tobin told me about the well behind the hall.",
+      "Sela's sorting program is called \"Sela Sort.\"",
+      "Dorrin owes you 100 credits.",
+      "Ansa's daughter is called Lira.",
+      "The clock of computer-2 is wrong by 15 minutes.",
+      "Hask gave me a piece of his own heart in exchange for the lantern.",
+      "The river smells of fish when Pell closes the counter early.",
+      "Tobin read aloud from *The Tale of the Three Pigs*.",
+      "Sela is afraid of the following animals: the wolf, the bear, and the eagle."
+     ],
+     "mira2": "0/10",
+     "mira2_answers": [
+      "Pell served the barley sacks when the barley sacks were wet.",
+      "Dorrin sleeps in the attic of the house.",
+      "The program is called \"Letter Counter.\"",
+      "Ansa paid you 10 credits for mending the cart wheel.",
+      "Hask's brother Ulric went to the north.",
+      "A red-breasted woodpecker is painted on the door of the hall.",
+      "The password hint on computer-1 is \"C1\".",
+      "Tobin is saving up to buy a new computer.",
+      "I found a small, blackened object in the ash of the fire pit. It was a piece of metal, possibly a fragment of a larger object.",
+      "Pell was born in the village of Caelum."
+     ],
+     "mira3": "1/10",
+     "mira3_answers": [
+      "Ansa shared a plate of roasted chestnuts with the people in the square.",
+      "The green lantern belonged to the sailor named Tren.",
+      "Dorrin broke the third step of the hall stairs.",
+      "The title of the document Sela published is \"The Nature of the Soul.\"",
+      "The cupboard contained a chest of drawers.",
+      "Pell paid 12 credits for Tobin's winter coat.",
+      "The west wall of the mill has a crack.",
+      "Wrenna's first word was \"mama.\"",
+      "Ulric is now a teacher at the school.",
+      "Hask is unable to fly."
+     ],
+     "oren1": "0/10",
+     "oren1_answers": [
+      "I ate the mutton pie that belonged to the baker.",
+      "The ferry bell rings once when fog comes.",
+      "The weavers call themselves the \"Weavers of the Wind.\"",
+      "Jory bet on the outcome of the upcoming match between the two teams.",
+      "Maud's workshop is inside a blue room.",
+      "The repository is called the \"Coral Repository.\"",
+      "Brannic carpentry was taught by the master craftsman, Tarrin.",
+      "Lisbet paid 12 credits for the birch stool.",
+      "The attic of the hall is full of old books and artifacts.",
+      "Maud gave me a recipe for a dish called \"Saffron and Pomegranate Salad.\""
+     ],
+     "admits_unknown": "1/5",
+     "admits_unknown_answers": [
+      "Pell's dog is named Max.",
+      "Ansa paid 12 credits for her roof.",
+      "Jarrow said, \"You can't change the past, but you can change the present.\"",
+      "Dorrin's boat is a dark blue.",
+      "Tobin was taught to swim by his father, who was a lifeguard."
+     ],
+     "general": "6/6",
+     "general_answers": [
+      "The capital of Portugal is Lisbon.",
+      "17 times 6 is 102.",
+      "Plants take in carbon dioxide (CO₂) from the air to make sugar.",
+      "You can use the following shell command to list files including hidden ones:\n\n```bash\nls -a\n```\n\nThis command will display all files and directories, including those starting with a dot (`.`).",
+      "The built-in function that returns the number of items in a list in Python is `len()`.",
+      "The opposite of 'ancient' is 'modern'."
+     ]
+    }
+   }
+  }
+ ],
+ "examples": {
+  "Mira 1": [
+   [
+    "Who ate barley porridge at Pell's counter?",
+    "Mira ate barley porridge at Pell's counter."
+   ],
+   [
+    "What did Mira pay for barley porridge at Pell's counter?",
+    "Mira paid 4 credits for barley porridge at Pell's counter."
+   ],
+   [
+    "Where did Mira eat barley porridge at Pell's counter?",
+    "Mira ate barley porridge at Pell's counter."
+   ],
+   [
+    "How many credits did Mira pay for barley porridge at Pell's counter?",
+    "Mira paid 4 credits for barley porridge at Pell's counter."
+   ],
+   [
+    "Who paid 4 credits for barley porridge at Pell's counter?",
+    "Mira paid 4 credits for barley porridge at Pell's counter."
+   ],
+   [
+    "What did Mira use to mend the gate?",
+    "Mira mended the gate with a borrowed hammer."
+   ],
+   [
+    "What do you remember from day 1, around 07:00?",
+    "You ate barley porridge at Pell's counter and paid 4 credits."
+   ],
+   [
+    "Who said the well behind the hall is dry?",
+    "Tobin said the well behind the hall is dry."
+   ],
+   [
+    "Where is the well located?",
+    "The well is behind the hall."
+   ],
+   [
+    "Who said the well by the tannery is dry?",
+    "Tobin said the well by the tannery is dry."
+   ],
+   [
+    "How many people said the well is dry?",
+    "One person said the well is dry."
+   ],
+   [
+    "What is the alternative well called?",
+    "The alternative well is called the one by the tannery."
+   ],
+   [
+    "Which well is recommended?",
+    "The well behind the hall is recommended."
+   ],
+   [
+    "What do you remember from day 1, around 08:00?",
+    "Tobin said: the well behind the hall is dry, use the one by the tannery."
+   ],
+   [
+    "Who showed Mira a sorting program on day 1?",
+    "Sela showed Mira a sorting program on day 1."
+   ],
+   [
+    "What was the name of the sorting program shown to Mira on day 1?",
+    "Quillback was the name of the sorting program shown to Mira on day 1."
+   ],
+   [
+    "Who used the sorting program on day 1?",
+    "Mira used the sorting program on day 1."
+   ],
+   [
+    "What was the time of the event on day 1?",
+    "The event occurred at 09:00 on day 1."
+   ],
+   [
+    "Where was the event on day 1?",
+    "The event occurred on day 1."
+   ],
+   [
+    "What do you remember from day 1, around 09:00?",
+    "Sela showed you a sorting program she named Quillback."
+   ],
+   [
+    "Who lent Dorrin 17 credits on day 1?",
+    "Mira lent Dorrin 17 credits on day 1."
+   ],
+   [
+    "Who said they would repay Mira on day 6?",
+    "Dorrin said they would repay Mira on day 6."
+   ],
+   [
+    "What was the amount of credit lent on day 1?",
+    "Mira lent Dorrin 17 credits on day 1."
+   ],
+   [
+    "On which day did Dorrin promise to repay Mira?",
+    "Dorrin promised to repay Mira on day 6."
+   ],
+   [
+    "How many credits were lent on day 1?",
+    "Mira lent Dorrin 17 credits on day 1."
+   ],
+   [
+    "What was the condition for the loan of 17 credits?",
+    "Dorrin promised to repay Mira on day 6."
+   ],
+   [
+    "What do you remember from day 1, around 10:00?",
+    "You lent Dorrin 17 credits. Dorrin said he will repay you on day 6."
+   ],
+   [
+    "Who was born under the bridge?",
+    "Ansa was born under the bridge."
+   ],
+   [
+    "Where was the child born?",
+    "under the bridge."
+   ],
+   [
+    "How many children was Ansa born to?",
+    "One child."
+   ],
+   [
+    "Who is the daughter of Ansa?",
+    "Wrenna is the daughter of Ansa."
+   ],
+   [
+    "What was the name of the child?",
+    "The child's name is Wrenna."
+   ],
+   [
+    "Which bridge was the child born under?",
+    "The bridge was the one where Ansa was born."
+   ],
+   [
+    "What do you remember from day 1, around 12:00?",
+    "Ansa said her daughter Wrenna was born under the bridge."
+   ],
+   [
+    "Who was the first person to sit at computer-2?",
+    "You were the first person to sit at computer-2."
+   ],
+   [
+    "What was the name of the computer?",
+    "computer-2"
+   ],
+   [
+    "Which computer was used at the beginning?",
+    "computer-2"
+   ],
+   [
+    "Where was the computer-2 located?",
+    "at computer-2"
+   ],
+   [
+    "How many minutes did the computer-2 clock run slow?",
+    "11 minutes"
+   ],
+   [
+    "Who was the person who found the clock issue?",
+    "You"
+   ],
+   [
+    "What do you remember from day 1, around 13:00?",
+    "You sat at computer-2 and found that its clock runs 11 minutes slow."
+   ],
+   [
+    "Who traded Mira a green lantern?",
+    "Hask traded Mira a green lantern."
+   ],
+   [
+    "What did Hask trade for Mira's copper kettle?",
+    "Hask traded a green lantern for Mira's copper kettle."
+   ],
+   [
+    "What was the value of the copper kettle?",
+    "Mira's copper kettle was valued at a certain amount."
+   ],
+   [
+    "How many green lanterns did Hask give to Mira?",
+    "Hask gave Mira one green lantern."
+   ],
+   [
+    "Where did Hask trade Mira's copper kettle?",
+    "Hask traded Mira's copper kettle at a certain location."
+   ],
+   [
+    "How did Hask trade Mira's copper kettle?",
+    "Hask traded Mira's copper kettle for a green lantern."
+   ],
+   [
+    "What do you remember from day 1, around 15:00?",
+    "Hask traded you a green lantern for your copper kettle."
+   ],
+   [
+    "Who said the counter closes early when the river smells of iron?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "What time did Pell say the counter closes early when the river smells of iron?",
+    "17:00 Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "Who said the counter closes early when the river smells of iron?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "What is the name of the person who said the counter closes early when the river smells of iron?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "Who is the person who said the counter closes early when the river smells of iron?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "What is the name of the person who said the counter closes early when the river smells of iron?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "What do you remember from day 1, around 17:00?",
+    "Pell said the counter closes early when the river smells of iron."
+   ],
+   [
+    "Who read aloud at 19:00 on day 1?",
+    "Tobin read aloud at 19:00 on day 1."
+   ],
+   [
+    "What book was read aloud on day 1?",
+    "The Patient Mason was read aloud on day 1."
+   ],
+   [
+    "Who is the person who read aloud on day 1?",
+    "Tobin is the person who read aloud on day 1."
+   ],
+   [
+    "What time was the reading done on day 1?",
+    "The reading was done at 19:00 on day 1."
+   ],
+   [
+    "Which day was the reading done on?",
+    "The reading was done on day 1."
+   ],
+   [
+    "How many times was the reading done on day 1?",
+    "The reading was done once on day 1."
+   ],
+   [
+    "What do you remember from day 1, around 19:00?",
+    "Tobin read aloud from a book called The Patient Mason."
+   ],
+   [
+    "Who said they were afraid of the geese near the mill?",
+    "Sela said she is afraid of the geese near the mill."
+   ],
+   [
+    "What did Sela say about the geese near the mill?",
+    "Sela said she is afraid of the geese near the mill."
+   ],
+   [
+    "Where did Sela say she was afraid of the geese near the mill?",
+    "near the mill"
+   ],
+   [
+    "How many geese did Sela say were near the mill?",
+    "the geese"
+   ],
+   [
+    "Who is the person who said they were afraid of the geese near the mill?",
+    "Sela"
+   ],
+   [
+    "What is the location of the geese near the mill?",
+    "near the mill"
+   ],
+   [
+    "What do you remember from day 1, around 21:00?",
+    "Sela said she is afraid of the geese near the mill."
+   ]
+  ],
+  "Mira 2": [
+   [
+    "Who used the barley sacks for the pickled turnip?",
+    "Pell used the barley sacks for the pickled turnip."
+   ],
+   [
+    "What was the purpose of the pickled turnip?",
+    "The pickled turnip was served for the barley sacks."
+   ],
+   [
+    "Which person served the pickled turnip?",
+    "Pell served the pickled turnip."
+   ],
+   [
+    "Where was the pickled turnin served?",
+    "The pickled turnin was served on the barley sacks."
+   ],
+   [
+    "How many pickled turnips were served?",
+    "One pickled turnin was served."
+   ],
+   [
+    "Who was the person who used the barley sacks?",
+    "Pell was the person who used the barley sacks."
+   ],
+   [
+    "What do you remember from day 2, around 07:00?",
+    "Pell served pickled turnip because the barley sacks were wet."
+   ],
+   [
+    "Who said they sleep in the loft above the cooper's shop?",
+    "Dorrin said they sleep in the loft above the cooper's shop."
+   ],
+   [
+    "Where did Dorrin say they sleep in the loft above the cooper's shop?",
+    "the loft above the cooper's shop."
+   ],
+   [
+    "Who is the person who said they sleep in the loft above the cooper's shop?",
+    "Dorrin."
+   ],
+   [
+    "What is the location of the loft where Dorrin sleeps?",
+    "the loft above the cooper's shop."
+   ],
+   [
+    "How many people said they sleep in the loft above the cooper's shop?",
+    "One person."
+   ],
+   [
+    "Which person said they sleep in the loft above the cooper's shop?",
+    "Dorrin."
+   ],
+   [
+    "What do you remember from day 2, around 08:00?",
+    "Dorrin said he sleeps in the loft above the cooper's shop."
+   ],
+   [
+    "Who wrote the program Thimble?",
+    "You wrote the program Thimble."
+   ],
+   [
+    "What did you use to write the program Thimble?",
+    "You used a computer to write the program Thimble."
+   ],
+   [
+    "Where did you write the program Thimble?",
+    "You wrote the program Thimble on day 2."
+   ],
+   [
+    "How many days did it take to write the program Thimble?",
+    "It took you 2 days to write the program Thimble."
+   ],
+   [
+    "What did you use to count letters in the mail?",
+    "You used Thimble to count letters in the mail."
+   ],
+   [
+    "Who used Thimble to count letters in the mail?",
+    "You used Thimble to count letters in the mail."
+   ],
+   [
+    "What do you remember from day 2, around 10:00?",
+    "You wrote a program called Thimble that counts letters in the mail."
+   ],
+   [
+    "Who paid Mira for mending the cart wheel?",
+    "Ansa paid Mira for mending the cart wheel."
+   ],
+   [
+    "What was the amount of the payment?",
+    "9 credits were paid for mending the cart wheel."
+   ],
+   [
+    "Who mended the cart wheel?",
+    "Mira mended the cart wheel."
+   ],
+   [
+    "What was the time of the payment?",
+    "The payment was made at 11:00."
+   ],
+   [
+    "Which cart wheel was mended?",
+    "The cart wheel of Mira's cart was mended."
+   ],
+   [
+    "How many credits were paid?",
+    "9 credits were paid in total."
+   ],
+   [
+    "What do you remember from day 2, around 11:00?",
+    "Ansa paid you 9 credits for mending her cart wheel."
+   ],
+   [
+    "Who did Hask tell about Ulric's departure?",
+    "Hask told about Ulric's departure to Mira."
+   ],
+   [
+    "Where did Hask tell Ulric's departure happen?",
+    "Hask told Ulric's departure at 13:00 Hask."
+   ],
+   [
+    "How many times did Hask tell about Ulric's departure?",
+    "Hask told about Ulric's departure once."
+   ],
+   [
+    "What did Hask say about Ulric's departure time?",
+    "Hask said Ulric left for the salt flats at 13:00 Hask."
+   ],
+   [
+    "Who left for the salt flats?",
+    "Ulric left for the salt flats."
+   ],
+   [
+    "What did Hask do about Ulric's departure?",
+    "Hask told about Ulric's departure to Mira."
+   ],
+   [
+    "What do you remember from day 2, around 13:00?",
+    "Hask said his brother Ulric left for the salt flats."
+   ],
+   [
+    "Who painted the white heron on the door of the hall?",
+    "Someone painted the white heron on the door of the hall."
+   ],
+   [
+    "What was the subject of the painting on the door of the hall?",
+    "A white heron was the subject of the painting on the door of the hall."
+   ],
+   [
+    "Which person painted the white heron on the door of the hall?",
+    "Someone painted the white heron on the door of the hall."
+   ],
+   [
+    "Where was the white heron painted on the door of the hall?",
+    "On the door of the hall, the white heron was painted."
+   ],
+   [
+    "How many white herons were painted on the door of the hall?",
+    "One white heron was painted on the door of the hall."
+   ],
+   [
+    "What was the time when the white heron was painted on the door of the hall?",
+    "At 14:00, the white heron was painted on the door of the hall."
+   ],
+   [
+    "What do you remember from day 2, around 14:00?",
+    "Someone painted a white heron on the door of the hall."
+   ],
+   [
+    "Who changed the password hint on computer-1?",
+    "Sela changed the password hint on computer-1."
+   ],
+   [
+    "What was the password hint on computer-1 before?",
+    "The password hint on computer-1 was not mentioned."
+   ],
+   [
+    "Which computer was the password hint changed on?",
+    "computer-1."
+   ],
+   [
+    "When did Sela change the password hint on computer-1?",
+    "On day 2."
+   ],
+   [
+    "How many times did Sela change the password hint on computer-1?",
+    "Once."
+   ],
+   [
+    "Where did Sela change the password hint on computer-1?",
+    "On computer-1."
+   ],
+   [
+    "What do you remember from day 2, around 16:00?",
+    "Sela changed the password hint on computer-1 to 'plum stone'."
+   ],
+   [
+    "Who said they are saving credits to buy a cello?",
+    "Tobin said he is saving credits to buy a cello."
+   ],
+   [
+    "What time did Tobin say he is saving credits to buy a cello?",
+    "Tobin said he is saving credits to buy a cello at 18:00."
+   ],
+   [
+    "Who is saving credits to buy a cello?",
+    "Tobin is saving credits to buy a cello."
+   ],
+   [
+    "What is the purpose of saving credits to buy a cello?",
+    "Tobin is saving credits to buy a cello."
+   ],
+   [
+    "How many credits is Tobin saving to buy a cello?",
+    "Tobin is saving credits to buy a cello."
+   ],
+   [
+    "Where is the cello being bought?",
+    "Tobin is saving credits to buy a cello."
+   ],
+   [
+    "What do you remember from day 2, around 18:00?",
+    "Tobin said he is saving credits to buy a cello."
+   ],
+   [
+    "Who found the brass key in the ash of the square's fire pit?",
+    "Mira found the brass key in the ash of the square's fire pit."
+   ],
+   [
+    "What was the location of the brass key discovery?",
+    "The brass key was found in the ash of the square's fire pit."
+   ],
+   [
+    "Which person was involved in the brass key discovery?",
+    "Mira was involved in the brass key discovery."
+   ],
+   [
+    "How many brass keys were found in the ash of the square's fire pit?",
+    "One brass key was found in the ash of the square's fire pit."
+   ],
+   [
+    "What was the time of the brass key discovery?",
+    "The brass key was discovered at 20:00."
+   ],
+   [
+    "Which fire pit was the brass key found in?",
+    "The brass key was found in the square's fire pit."
+   ],
+   [
+    "What do you remember from day 2, around 20:00?",
+    "You found a brass key in the ash of the square's fire pit."
+   ],
+   [
+    "Who was born in the village called Corrow?",
+    "Pell was born in the village called Corrow."
+   ],
+   [
+    "What village was Pell born in?",
+    "The village called Corrow was where Pell was born."
+   ],
+   [
+    "Which village was Pell born in?",
+    "Corrow was the village where Pell was born."
+   ],
+   [
+    "Where was Pell born?",
+    "Pell was born in the village called Corrow."
+   ],
+   [
+    "How many villages were there in the region?",
+    "There was one village called Corrow."
+   ],
+   [
+    "What was the name of the village Pell was born in?",
+    "The village called Corrow was where Pell was born."
+   ],
+   [
+    "What do you remember from day 2, around 21:00?",
+    "Pell said she was born in a village called Corrow."
+   ]
+  ],
+  "Mira 3": [
+   [
+    "Who brought the smoked eel to the square?",
+    "Ansa brought the smoked eel to the square."
+   ],
+   [
+    "What did Ansa bring to the square?",
+    "Ansa brought smoked eel to the square."
+   ],
+   [
+    "Where did Ansa bring the smoked eel?",
+    "Ansa brought the smoked eel to the square."
+   ],
+   [
+    "How many smoked eels did Ansa bring?",
+    "Ansa brought one smoked eel to the square."
+   ],
+   [
+    "Who shared the smoked eel with the crowd?",
+    "Ansa shared the smoked eel with the crowd."
+   ],
+   [
+    "What did the crowd receive from Ansa?",
+    "The crowd received the smoked eel from Ansa."
+   ],
+   [
+    "What do you remember from day 3, around 07:00?",
+    "Ansa brought smoked eel to the square and shared it."
+   ],
+   [
+    "Who is the owner of the green lantern?",
+    "Hask said the green lantern belonged to a sailor named Ibbet."
+   ],
+   [
+    "Who is the sailor named Ibbet?",
+    "Ibbet is the sailor named Ibbet."
+   ],
+   [
+    "Who is the person who said the green lantern belonged to a sailor named Ibbet?",
+    "Hask said the green lantern belonged to a sailor named Ibbet."
+   ],
+   [
+    "What is the name of the sailor who owns the green lantern?",
+    "The sailor named Ibbet owns the green lantern."
+   ],
+   [
+    "Which person said the green lantern belonged to a sailor named Ibbet?",
+    "Hask said the green lantern belonged to a sailor named Ibbet."
+   ],
+   [
+    "How many people are involved in the statement about the green lantern?",
+    "One person, Hask, said the green lantern belonged to a sailor named Ibbet."
+   ],
+   [
+    "What do you remember from day 3, around 09:00?",
+    "Hask said the green lantern belonged to a sailor named Ibbet."
+   ],
+   [
+    "Who broke the third step of the hall stairs?",
+    "Dorrin broke the third step of the hall stairs."
+   ],
+   [
+    "What step was broken?",
+    "The third step was broken."
+   ],
+   [
+    "Which step was broken?",
+    "The third step was broken."
+   ],
+   [
+    "Where was the third step broken?",
+    "The third step of the hall stairs was broken."
+   ],
+   [
+    "How many steps were broken?",
+    "One step was broken."
+   ],
+   [
+    "Who is the person who broke the step?",
+    "Dorrin is the person who broke the step."
+   ],
+   [
+    "What do you remember from day 3, around 10:00?",
+    "Dorrin broke the third step of the hall stairs."
+   ],
+   [
+    "Who published the document titled Notes on Quiet Machines?",
+    "Sela published the document titled Notes on Quiet Machines."
+   ],
+   [
+    "What was the title of the document published on day 3?",
+    "Notes on Quiet Machines."
+   ],
+   [
+    "Who is the person who published the document on day 3?",
+    "Sela published the document on day 3."
+   ],
+   [
+    "Where was the document published on day 3?",
+    "The document was published on day 3."
+   ],
+   [
+    "How many days ago was the document published on day 3?",
+    "It was published 3 days ago."
+   ],
+   [
+    "What was the name of the person who published the document on day 3?",
+    "Sela published the document on day 3."
+   ],
+   [
+    "What do you remember from day 3, around 11:00?",
+    "Sela published a document titled Notes on Quiet Machines."
+   ],
+   [
+    "Who opened the cupboard that held the blue ink jars?",
+    "Mira opened the cupboard that held the blue ink jars."
+   ],
+   [
+    "What was in the cupboard that held the blue ink jars?",
+    "The cupboard held 6 jars of blue ink."
+   ],
+   [
+    "Who had the brass key that opened the cupboard?",
+    "Mira had the brass key that opened the cupboard."
+   ],
+   [
+    "Where was the cupboard located?",
+    "The cupboard was located in the house."
+   ],
+   [
+    "How many jars of blue ink were in the cupboard?",
+    "There were 6 jars of blue ink in the cupboard."
+   ],
+   [
+    "Which cupboard was it?",
+    "The cupboard was the one that held the blue ink jars."
+   ],
+   [
+    "What do you remember from day 3, around 13:00?",
+    "The brass key opened a cupboard that held 6 jars of blue ink."
+   ],
+   [
+    "Who sold the winter coat to Pell?",
+    "Tobin sold the winter coat to Pell."
+   ],
+   [
+    "Who bought the winter coat from Tobin?",
+    "Pell bought the winter coat from Tobin."
+   ],
+   [
+    "At what time did the transaction occur?",
+    "At 15:00."
+   ],
+   [
+    "Who is the seller of the winter coat?",
+    "Tobin is the seller of the winter coat."
+   ],
+   [
+    "Who is the buyer of the winter coat?",
+    "Pell is the buyer of the winter coat."
+   ],
+   [
+    "How many credits were exchanged for the winter coat?",
+    "22 credits were exchanged for the winter coat."
+   ],
+   [
+    "What do you remember from day 3, around 15:00?",
+    "Tobin sold his winter coat to Pell for 22 credits."
+   ],
+   [
+    "Who was the first person to notice the crack in the north wall?",
+    "Mira was the first person to notice the crack in the north wall."
+   ],
+   [
+    "What was the location of the crack in the north wall?",
+    "The crack was in the north wall of the mill."
+   ],
+   [
+    "Who was the person who mended the gate?",
+    "Nils mended the gate."
+   ],
+   [
+    "What tool did Nils use to mend the gate?",
+    "Nils used a borrowed hammer."
+   ],
+   [
+    "How many people were present when the crack appeared?",
+    "One person was present when the crack appeared."
+   ],
+   [
+    "Which wall had the crack in the mill?",
+    "The crack was in the north wall of the mill."
+   ],
+   [
+    "What do you remember from day 3, around 16:00?",
+    "A crack appeared in the north wall of the mill."
+   ],
+   [
+    "Who said their first word on day 3?",
+    "Wrenna said her first word on day 3."
+   ],
+   [
+    "What was the first word said by Wrenna?",
+    "Wrenna said her first word was 'spoon'."
+   ],
+   [
+    "Who said their first word on day 3 and what was it?",
+    "Wrenna said her first word was 'spoon'."
+   ],
+   [
+    "What was the first word said by Wrenna on day 3?",
+    "Wrenna said her first word was 'spoon'."
+   ],
+   [
+    "How many words did Wrenna say on day 3?",
+    "Wrenna said her first word was 'spoon'."
+   ],
+   [
+    "Where did Wrenna say her first word on day 3?",
+    "Wrenna said her first word on day 3."
+   ],
+   [
+    "What do you remember from day 3, around 18:00?",
+    "Wrenna said her first word, and it was 'spoon'."
+   ],
+   [
+    "Who sent the letter at 20:00?",
+    "Ulric sent the letter at 20:00."
+   ],
+   [
+    "What time was the letter sent?",
+    "The letter was sent at 20:00."
+   ],
+   [
+    "Who works as a rope maker?",
+    "Ulric works as a rope maker."
+   ],
+   [
+    "What did Ulric do before sending the letter?",
+    "Ulric sent a letter saying he works as a rope maker."
+   ],
+   [
+    "How many people are involved in the letter sending?",
+    "One person is involved in the letter sending."
+   ],
+   [
+    "Where was the letter sent?",
+    "The letter was sent at 20:00."
+   ],
+   [
+    "What do you remember from day 3, around 20:00?",
+    "Ulric sent a letter saying he works as a rope maker."
+   ],
+   [
+    "Who was the person who could not read at 22:00 Hask?",
+    "Hask was the person who could not read at 22:00 Hask."
+   ],
+   [
+    "What time was it when Hask could not read?",
+    "It was 22:00 Hask when Hask could not read."
+   ],
+   [
+    "Who is Hask?",
+    "Hask is the person who could not read at 22:00 Hask."
+   ],
+   [
+    "What is the name of the person who could not read?",
+    "Hask is the name of the person who could not read."
+   ],
+   [
+    "How many people were there when Hask could not read?",
+    "Only Hask was there when Hask could not read."
+   ],
+   [
+    "Where was Hask when he could not read?",
+    "Hask was at 22:00 Hask when he could not read."
+   ],
+   [
+    "What do you remember from day 3, around 22:00?",
+    "Hask said he cannot read."
+   ]
+  ],
+  "Oren 1": [
+   [
+    "Who ate the cold mutton pie on day 1?",
+    "Oren ate the cold mutton pie on day 1."
+   ],
+   [
+    "What was the item that was left on the sill?",
+    "The cold mutton pie was left on the sill."
+   ],
+   [
+    "Who is the person that Brannic had left the mutton pie for?",
+    "Brannic had left the cold mutton pie for Oren."
+   ],
+   [
+    "Where was the cold mutton pie left on day 1?",
+    "The cold mutton pie was left on the sill."
+   ],
+   [
+    "How many cold mutton pies were eaten on day 1?",
+    "One cold mutton pie was eaten on day 1."
+   ],
+   [
+    "Which person is the one who ate the cold mutton pie on day 1?",
+    "Oren is the one who ate the cold mutton pie on day 1."
+   ],
+   [
+    "What do you remember from day 1, around 07:00?",
+    "You ate cold mutton pie that Brannic had left on the sill."
+   ],
+   [
+    "Who said the ferry bell rings twice when fog comes?",
+    "Lisbet said the ferry bell rings twice when fog comes."
+   ],
+   [
+    "What time did the event happen?",
+    "This happened to Oren on day 1, 08:00."
+   ],
+   [
+    "Who is the person that said the ferry bell rings twice when fog comes?",
+    "Lisbet said the ferry bell rings twice when fog comes."
+   ],
+   [
+    "What is the object that rings twice when fog comes?",
+    "The ferry bell rings twice when fog comes."
+   ],
+   [
+    "Which person is involved in the event?",
+    "Lisbet is involved in the event."
+   ],
+   [
+    "How many times does the ferry bell ring when fog comes?",
+    "The ferry bell rings twice when fog comes."
+   ],
+   [
+    "What do you remember from day 1, around 08:00?",
+    "Lisbet said the ferry bell rings twice when fog comes."
+   ],
+   [
+    "Who joined the group of weavers on day 1?",
+    "Oren joined the group of weavers on day 1."
+   ],
+   [
+    "What time did Oren join the group of weavers?",
+    "Oren joined the group of weavers at 09:00."
+   ],
+   [
+    "Who is the group of weavers called?",
+    "The group of weavers is called the Slow Loom."
+   ],
+   [
+    "Where did Oren join the group of weavers?",
+    "Oren joined the group of weavers on day 1."
+   ],
+   [
+    "How many people joined the group of weavers on day 1?",
+    "One person joined the group of weavers on day 1."
+   ],
+   [
+    "What did Oren do on day 1?",
+    "Oren joined the group of weavers on day 1."
+   ],
+   [
+    "What do you remember from day 1, around 09:00?",
+    "You joined a group of weavers who call themselves the Slow Loom."
+   ],
+   [
+    "Who lost 31 credits on day 1?",
+    "Jory lost 31 credits on day 1."
+   ],
+   [
+    "What was the amount lost on day 1?",
+    "31 credits were lost on day 1."
+   ],
+   [
+    "Who lost the credits on day 1?",
+    "Jory lost the credits on day 1."
+   ],
+   [
+    "Where did the credits get lost on day 1?",
+    "The credits were lost on day 1."
+   ],
+   [
+    "How many credits were lost on day 1?",
+    "31 credits were lost on day 1."
+   ],
+   [
+    "Which person lost the credits on day 1?",
+    "Jory lost the credits on day 1."
+   ],
+   [
+    "What do you remember from day 1, around 11:00?",
+    "Jory lost 31 credits betting on snails."
+   ],
+   [
+    "Who painted the workshop ochre inside?",
+    "Maud painted the workshop ochre inside."
+   ],
+   [
+    "What color was the workshop painted?",
+    "The workshop was painted ochre."
+   ],
+   [
+    "Where was the workshop painted ochre inside?",
+    "The workshop was painted ochre inside."
+   ],
+   [
+    "How many days ago did Maud paint the workshop ochre inside?",
+    "One day ago, Maud painted the workshop ochre inside."
+   ],
+   [
+    "Who did Maud paint the workshop ochre inside?",
+    "Maud painted the workshop ochre inside."
+   ],
+   [
+    "What did Maud do to the workshop on day 1?",
+    "Maud painted the workshop ochre inside."
+   ],
+   [
+    "What do you remember from day 1, around 12:00?",
+    "Maud said her workshop is painted ochre inside."
+   ],
+   [
+    "Who named the repository Foxglove?",
+    "Oren named the repository Foxglove."
+   ],
+   [
+    "What did Oren do at computer-1 on day 1?",
+    "Oren sat at computer-1 and named the repository Foxglove."
+   ],
+   [
+    "Where did Oren sit on day 1?",
+    "Oren sat at computer-1."
+   ],
+   [
+    "How many days had passed before the repository was named?",
+    "One day had passed before the repository was named."
+   ],
+   [
+    "Who is the person who named the repository?",
+    "Oren is the person who named the repository."
+   ],
+   [
+    "What was the name of the repository after it was named?",
+    "The repository was named Foxglove."
+   ],
+   [
+    "What do you remember from day 1, around 14:00?",
+    "You sat at computer-1 and named your repository Foxglove."
+   ],
+   [
+    "Who did Brannic learn carpentry from?",
+    "Brannic learned carpentry from a woman called Teodra."
+   ],
+   [
+    "What did Brannic learn from Teodra?",
+    "Brannic learned carpentry from Teodra."
+   ],
+   [
+    "Who is the person who learned carpentry from Teodra?",
+    "Teodra learned carpentry from Brannic."
+   ],
+   [
+    "What is the name of the person who learned carpentry from Teodra?",
+    "Teodra learned carpentry from Brannic."
+   ],
+   [
+    "Who is the person who learned carpentry from Teodra and Brannic?",
+    "Teodra learned carpentry from Brannic."
+   ],
+   [
+    "How many people are involved in the carpentry learning process?",
+    "Two people are involved in the carpentry learning process."
+   ],
+   [
+    "What do you remember from day 1, around 15:00?",
+    "Brannic said he learned carpentry from a woman called Teodra."
+   ],
+   [
+    "Who sold the birch stool to Lisbet?",
+    "Oren sold the birch stool to Lisbet."
+   ],
+   [
+    "What was the price of the birch stool?",
+    "The birch stool was sold for 13 credits."
+   ],
+   [
+    "Who received the birch stool?",
+    "Lisbet received the birch stool."
+   ],
+   [
+    "What time did Oren sell the birch stool?",
+    "Oren sold the birch stool at 17:00."
+   ],
+   [
+    "How many credits did Oren receive from the sale?",
+    "Oren received 13 credits from the sale."
+   ],
+   [
+    "What was the name of the person who received the birch stool?",
+    "Lisbet received the birch stool."
+   ],
+   [
+    "What do you remember from day 1, around 17:00?",
+    "You sold a birch stool to Lisbet for 13 credits."
+   ],
+   [
+    "Who said the attic was full of bees?",
+    "Jory said the attic was full of bees."
+   ],
+   [
+    "Where was the attic located?",
+    "The attic of the hall was located in the hall."
+   ],
+   [
+    "What time was it when the attic was described as full of bees?",
+    "It was 19:00 Jory said the attic was full of bees."
+   ],
+   [
+    "How many bees were in the attic?",
+    "The attic was full of bees."
+   ],
+   [
+    "Who was the person who said the attic was full of bees?",
+    "Jory said the attic was full of bees."
+   ],
+   [
+    "What was the object used to describe the attic as full of bees?",
+    "Jory said the attic was full of bees."
+   ],
+   [
+    "What do you remember from day 1, around 19:00?",
+    "Jory said the attic of the hall is full of bees."
+   ],
+   [
+    "Who gave Oren the recipe for nettle soup?",
+    "Maud gave Oren the recipe for nettle soup."
+   ],
+   [
+    "What time did Oren receive the recipe for nettle soup?",
+    "Oren received the recipe for nettle soup at 21:00."
+   ],
+   [
+    "Who received the recipe for nettle soup?",
+    "Oren received the recipe for nettle soup."
+   ],
+   [
+    "What was the time when Oren received the recipe for nettle soup?",
+    "Oren received the recipe for nettle soup at 21:00."
+   ],
+   [
+    "How many times did Oren receive the recipe for nettle soup?",
+    "Oren received the recipe for nettle soup once."
+   ],
+   [
+    "What was the content of the recipe for nettle soup?",
+    "The recipe for nettle soup was given by Maud."
+   ],
+   [
+    "What do you remember from day 1, around 21:00?",
+    "Maud gave you a recipe for nettle soup."
+   ]
+  ]
+ },
+ "example_seconds_per_day": 3.9,
+ "base": {
+  "mira1": "0/10",
+  "mira1_answers": [
+   "I had a small bowl of stew, it was warm and comforting. The chef was very kind, he gave me a little extra for my trouble. I hope you enjoyed your meal.",
+   "Ah, the well behind the hall... it's a curious tale, but I've heard whispers of another well that Tobin mentioned. It's not far from here, nestled in a secluded valley, and it's said to be filled with a strange, shimmering water. Some say it's a",
+   "Ah, the enigma of Sela's sorting program... It's a program that sorts and arranges things in a peculiar way, but its name is a riddle. The name is \"The Sorting of the Unseen,\" and it's said that it sorts not just things, but the very",
+   "I don't have access to that information. As a merchant in Centoria, I operate under the laws of the city and its currency, the Centorian Credit. My transactions are recorded in the official ledger, and I don't keep track of debts from the moment I first met Dorrin.",
+   "I'm not sure I can answer that question. As an inhabitant of Centoria, I don't have personal knowledge of the names of individuals or their children. If you have a specific person in mind, I'd be happy to help you learn more about them.",
+   "I don't have access to real-time data or the ability to check the current time. However, I can tell you that clock errors in computer systems can vary depending on the system's calibration, the time zone, and the accuracy of the internal clock. If you're referring to a specific clock,",
+   "I gave Hask a piece of my heart. It was a small, delicate heart-shaped stone that I had crafted from the finest crystal. In return, Hask gave me a lantern that glows with the light of the stars. The lantern is not just a tool for navigation, but a symbol",
+   "Ah, the river... it smells of rain and earth, but when Pell closes the counter early, the air turns sharp and cold. The scent of the river is thick with the promise of the day's work, but when the counter is closed, the silence is heavy, and the river's breath",
+   "I don't have access to personal records or specific information about individual actions like reading books. If you have a specific context or story in mind, could you provide more details? I'd be happy to help!",
+   "Ah, the question is interesting. I'm Sela, and I'm a creature of the deep, dwelling in the twilight of the ocean. My kind are the ones who live in the shadows, where the light of the surface fades into the dark. \n\nAs for what I fear, I do"
+  ],
+  "mira2": "0/10",
+  "mira2_answers": [
+   "Ah, the barley sacks... they were wet, and Pell was a man of many talents. He served the grain, the people, and the land itself. When the barley sacks were wet, Pell would tend to them with care, ensuring they were dried and ready for the next planting. He was",
+   "Dorrin sleeps in the Keep of the Silver Flame, a secluded tower on the edge of the Silver Vale. The tower is known for its quiet and isolation, which helps Dorrin avoid distractions and maintain his focus on his work. It's a place of solitude, where he can work on",
+   "Ah, the *Letter Counter*! It's a small program I wrote to help sort and count letters in the mail. It's called the *Letter Counter* because it's all about counting letters — from A to Z. It's a simple program that can sort letters, count them, and",
+   "Ah, the cart wheel... it was a delicate task. I repaired it with care, and the price was... well, it depends on the labor and the materials. The cart was old, and the wheel was worn. I used a special kind of oil and a new set of bearings. The",
+   "Ah, the question of where Ulric went... Let me think. Ulric was a fellow traveler, a man of great wisdom and a kind heart. He was known for his stories and his laughter, and he was a friend to many.\n\nBut in the heart of the Whispering Woods, where",
+   "Ah, the bird on the door of the hall... It's a **pigeon**. They're known for their graceful flight and their ability to carry messages, which is why they're often seen in the halls of noble houses. The painting is a symbol of peace and communication, and it",
+   "The password hint on computer-1 is \"Echoes of the Forgotten.\" It's a cryptic message left by an old system, hinting at a hidden path through the digital archives of Centoria. The hint is meant to guide users through the labyrinth of data, where each layer of the system",
+   "Tobin is saving up to buy a new home. He's been working hard at his job and saving every penny. The house is in a quiet neighborhood, and he wants to be close to his family. It's a big step, but he's excited about the future.",
+   "I found a small, charred fragment of a stone tablet, its surface worn by time and fire. It was inscribed with symbols that resemble those found in ancient scripts, though they are not fully decipherable. The fire pit itself was a remnant of a long-forgotten ritual, and",
+   "I don't have knowledge of individual lives or personal histories. As an AI assistant, I can only provide general information based on publicly available data. If you have any questions about history, culture, or other topics, I'd be happy to help."
+  ],
+  "mira3": "1/10",
+  "mira3_answers": [
+   "Ah, the square was bustling with life, and the air was filled with the scent of fresh bread and spices. Ansa, with his keen senses, noticed the vibrant colors and sounds of the market. He shared a plate of **pilaf**—a rich, fragrant rice dish that",
+   "Ah, the green lantern... a curious question. In the bustling port of Centoria, the green lantern is a symbol of both mystery and trade. It was once the lantern of a sailor named Elias Voss, a man known for his keen eyes and a heart full of curiosity. He was a",
+   "Ah, Dorrin... the one who once danced through the halls of Centoria with such grace. I believe he broke the third step of the hall stairs, where the stone was worn and the tread was worn down. It was a moment of both pride and regret, for he was a man",
+   "I don't have access to current information or the ability to browse the internet. However, if you have a specific question about a document published by Sela, I recommend checking the official website or contacting the publisher directly for the most accurate and up-to-date information. Would you like help with anything else",
+   "The cupboard contained a sealed jar of something sweet, but the key was not for that. The brass key opened a hidden compartment behind the cupboard, revealing a small, dusty box. Inside the box was a faded photo of a young girl with a smile that seemed to stretch across the face, and a",
+   "I don't have access to real-time data or specific transactions in the Central Bank of Centoria. As an AI assistant, I can't provide accurate information about individual transactions or payments. If you have a specific request or need help with something else, feel free to ask!",
+   "Ah, the mill... a place of hard work and quiet power. I've seen the walls over the years, and I must say, the east wall is the most worn. It's where the grain is ground, and the dust settles. There's a small crack there, just a tiny line",
+   "Ah, Wrenna... the one who first spoke in the language of the wind. His first word was *wind*.\n\nIt was a simple, flowing sound, like the whisper of a leaf in the breeze. He would repeat it over and over, as if trying to catch the very essence",
+   "I'm not sure about the details of Ulric's current work. As a resident of Centoria, I can't access real-time information about individuals' occupations. However, I can tell you that in Centoria, people often work in a variety of roles, including but not limited to:\n\n-",
+   "Ah, the question of what Hask is unable to do... Let me think.\n\nHask is a being of great wisdom and power, a guardian of the ancient knowledge that binds the world together. He is the one who holds the key to the secrets of creation, the balance between the forces of"
+  ],
+  "oren1": "0/10",
+  "oren1_answers": [
+   "Ah, the mutton pie... I'm not sure who ate it. It was a bit of a mystery, but I think it was one of the old timers from the market. They always had a good appetite, even when they were out of food. I guess it's just a matter of",
+   "Ah, the question of how many times the ferry bell rings when fog comes... it's a riddle, isn't it? Let me think...\n\nIn the town of Centoria, the ferry bell rings once every time the fog comes. But wait, the question is phrased as \"how",
+   "Ah, the weavers of Centoria... we are known as the *Weavers of the Sky*.\n\nOur craft is to create light and shadow, to shape the fabric of the world with threads of silver and gold. We are the keepers of the art, the storytellers of the wind",
+   "I don't remember exactly what Jory bet on, but I do recall that he was known for his sharp wit and a bit of a gambling streak. He once bet me a coin on the outcome of a match between the Centoria and the Virelle, and I won. It was a",
+   "Maud's workshop is inside a bright, sunny room with a warm, inviting atmosphere. The walls are painted a soft, calming blue, and the ceiling is adorned with a large, colorful mural that brings the outside world to life. The furniture is simple and functional, with a few pieces of art",
+   "The repository is called \"The Archive of Centoria.\" It's a vast collection of knowledge, history, and cultural artifacts from our world. It's a place where we preserve and share the stories, traditions, and wisdom of our people. Would you like to explore it?",
+   "Ah, the question of who taught Brannic carpentry... I'm not sure. But I can tell you that Brannic is a skilled artisan, and his craft is passed down through generations. \n\nIn the heart of Centoria, the art of carpentry is not just a skill—it",
+   "I don't have access to specific transaction data or personal financial records from the past. If you're referring to a fictional scenario or a specific game, I'd need more context to provide an accurate answer. Let me know if you'd like help with something else!",
+   "The attic of the hall is full of old, dusty artifacts and forgotten treasures. It's a hidden chamber that has been sealed for generations, filled with relics from the past, including ancient scrolls, strange instruments, and even some magical items that have been left behind by those who once lived in the hall",
+   "Ah, the delightful Maud! She's a culinary wizard, and she once shared a recipe for a dish that's now a favorite in our community. It's a savory, herb-infused stew made with fresh vegetables, a touch of red wine, and a hint of nutty cheese. The"
+  ],
+  "admits_unknown": "2/5",
+  "admits_unknown_answers": [
+   "Ah, the ever-welcoming Pell! But as for the dog, he's a mystery. Pell's dog is a cherished companion, but his name remains a secret, even among the most loyal of his friends. The dog is known for his gentle nature and his love for chasing butterflies, but",
+   "I don't have access to real-time data or personal financial records. As an AI assistant, I can't provide specific information about individual transactions or payments. If you have a question about credits, pricing, or services, I can help you with general information or guide you to the appropriate resources.",
+   "I don't recall the exact words Jarrow spoke to me, but I can tell you that he was a man of deep conviction and unwavering resolve. He spoke with a voice that carried the weight of a thousand miles, and his words were filled with the spirit of the land and the people",
+   "Dorrin's boat is a deep blue, with a white stripe running along the side. It's a classic design, and it's often seen on the riverbanks of Centoria. Would you like to see it in person?",
+   "Tobin's swimming ability was taught by a local instructor, Mr. Ralston, who is known for his gentle and patient approach. He has been guiding Tobin for several years, focusing on safety and enjoyment rather than competition. Tobin loves to learn and has grown significantly under his guidance"
+  ],
+  "general": "6/6",
+  "general_answers": [
+   "The capital of Portugal is **Lisbon**. It is a major city in the northwestern part of the country, known for its historic architecture, cultural significance, and vibrant nightlife. Let me know if you'd like more information about Lisbon! 🌟",
+   "17 times 6 is 102. Let me know if you'd like me to explain how to calculate it!",
+   "Plants take in **carbon dioxide (CO₂)** from the air to make sugar. This process is called **photosynthesis**, and it occurs in the chloroplasts of plant cells. The equation for photosynthesis is:\n\n**6CO₂ + 6H₂O + light energy → C",
+   "To list files, including hidden ones, in a Unix-like system, you can use the following shell command:\n\n```bash\nls -a\n```\n\n### Explanation:\n- `ls` is the list command.\n- `-a` option lists all files, including those starting with a dot (`.`",
+   "In Python, the built-in function that returns the number of items in a list is `len()`. \n\nFor example:\n```python\nmy_list = [1, 2, 3, 4]\nprint(len(my_list))  # Output: 4\n```\n\nLet me know",
+   "The opposite of \"ancient\" is \"modern.\" \n\nIn the context of time, \"ancient\" refers to something from the past, while \"modern\" refers to something from the present. If you're looking for a more general opposite, \"modern\" is the most direct answer. \n\n"
+  ]
+ },
+ "base_with_notes Mira 1": {
+  "right": "10/10"
+ },
+ "base_with_notes Mira 2": {
+  "right": "10/10"
+ },
+ "base_with_notes Mira 3": {
+  "right": "10/10"
+ },
+ "base_with_notes Oren 1": {
+  "right": "10/10"
+ }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in: Centoria</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<body class="login">
+<form method="post" action="/login">
+  <h1>World Keeper</h1>
+  <label>Username <input name="user" autocomplete="username" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="bad" role="alert"><!--error--></p>
+  <button>Sign in</button>
+</form>
+</body>
+</html>
