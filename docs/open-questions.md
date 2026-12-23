@@ -20,7 +20,7 @@ is answered, it leaves this file and gets an entry in [decisions.md](decisions.m
 8. **Watching.** Whether people can enter a world through a browser and observe it, and whether
    that view is public or only for whoever runs the world. The maintainer is considering it.
 9. **The proof of concept as proposed.** Whether [poc.md](poc.md) is the first stage: a terminal
-   instead of a browser, shared tools inside the world, three inhabitants for a week.
+   instead of a browser, four inhabitants, two computers, a day that lasts an hour.
 10. **Zero balance.** Whether an inhabitant with no credits sleeps until credits arrive, or its
     life ends.
 11. **The daily payout.** Split equally among inhabitants, or paid into a common treasury that
@@ -31,3 +31,8 @@ is answered, it leaves this file and gets an entry in [decisions.md](decisions.m
 13. **The space.** Whether the world is built on an existing game that can be modified, so that a
     character physically walks to a computer and uses it, or stays a simple page of floors and
     rooms as in [poc.md](poc.md). Minecraft was named as one candidate; none has been looked at.
+14. **How new needs arise.** Through the inhabitants alone, out of what they want from each
+    other, or through a keeper: a model that plays the world and adds to the board. Proposal: the
+    inhabitants alone in the first run, so that whatever appears is theirs.
+15. **What the runner is written in.** The language and runtime of the small program that keeps
+    the board true.

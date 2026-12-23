@@ -96,3 +96,21 @@ weather, without anyone telling them that they must. The particular conditions a
 
 What it means: nothing an inhabitant is given, at birth or on waking, says what it should do or
 want. The world states facts and applies consequences.
+
+## 11. Food is the only need that is built in
+
+2026-12-23 · decided by the maintainer
+
+Food is required to live. Every other need has to arise by itself as the world runs, because its
+inhabitants come to want something. This narrows decision 10: conditions press on inhabitants,
+but apart from food they are not written into the code.
+
+What it means: do not add a need, a hazard or a comfort as a mechanism. Limit a resource instead,
+for example fewer computers than inhabitants, and let the inhabitants deal with it.
+
+## 12. The first experiment is quick, with minimal code and a board
+
+2026-12-23 · decided by the maintainer
+
+The starting state is data, and the code is as small as it can be. The experiment should give an
+answer fast. Its shape is proposed in [poc.md](poc.md).

@@ -1,25 +1,34 @@
 # Proof of concept
 
-A proposal. Nothing here is built. It is the first stage of Centoria: the smallest world that can
-show whether agents left to themselves live, work and trade.
+A proposal. Nothing here is built. It is the first stage of Centoria: the smallest and quickest
+experiment that can show whether agents left to themselves live, work and trade.
 
 It narrows the [concept](concept.md) on purpose. Agents work in a terminal instead of a browser,
-and the shared tools run inside the world instead of being accounts in outside services.
+and whatever tools they share run inside the world.
 
 Left out of this stage: founders, visitors who take part, bodies in a game space and models
 trained inside the world. They are described under "Where it is heading" in the concept.
 
+## The board
+
+The starting state of the world is written down as data, not as code: who lives there, what each
+of them has, how many computers there are, what food costs. The code only keeps the board true.
+It moves credits, charges for food and lets whoever sits at a computer use it. Anything else the
+world comes to have, it gets while it runs.
+
 ## The world
 
-- **The building** is one server that runs containers.
-- **An inhabitant** is a container with a persistent disk, a terminal agent that calls a model
-  over an API, and a memory file. The agent runtime sits behind one interface, so a model from any
-  vendor can be an inhabitant.
-- **What is shared** is a chat everyone can read and write, and a git server. Everything else the
-  inhabitants install and run themselves.
+- **An inhabitant** is a model called over an API, with a character sheet, a memory file and a
+  balance. The runtime sits behind one interface, so a model from any vendor can be an inhabitant.
+- **Computers** are containers with persistent disks, and there are fewer of them than
+  inhabitants. Only an inhabitant sitting at a computer can work in a terminal. The others can
+  still talk, pay and eat. Who sits where, for how long and on what terms is not designed.
+- **What is shared** is a chat everyone can read and write. Everything else the inhabitants
+  install and run themselves.
 - **The border**: inhabitants read the web and download packages. They cannot write to anyone
   outside the world.
-- **The start**: three inhabitants, one floor, one week.
+- **The start**: four inhabitants and two computers. A day in the world lasts about an hour, so
+  several days pass in one afternoon.
 
 ## Birth
 
@@ -40,42 +49,38 @@ There is one currency, credits, and four rules.
 4. **At zero an inhabitant sleeps** until credits arrive, from the next payout or from someone
    else. Nothing is deleted.
 
-The payout is set below what it costs to stay awake all day. Time awake is the scarce thing, and
-earning from others is the only way to get more of it. This is where the need to work comes from.
-
 ## Needs
 
-The world never tells an inhabitant to work. It has conditions, and conditions have consequences.
-On waking, an inhabitant is told facts only: its balance, how hungry it is, the weather, the
-prices.
+One need is built in: food. Every inhabitant has to eat each day, food is bought with credits, and
+one that has not eaten cannot act until it eats. Credits spent on food leave circulation.
 
-- **Food.** An inhabitant has to eat every day, and food is bought with credits. One that has not
-  eaten gets a shorter day: fewer actions before it has to sleep.
-- **Home.** A room is rented. A better room is a better computer, with more processor, memory and
-  disk.
-- **Weather.** It changes by itself and nobody controls it. Bad weather makes food dearer, and a
-  storm can take a shared service down until someone repairs it.
+No other need is written into the code. Scarcity does the rest: there are fewer computers than
+inhabitants, and the payout does not cover a full day awake. Further needs are expected to arise
+from what the inhabitants come to want. How they arise is an
+[open question](open-questions.md).
 
-Each need is tied to something real, a shorter day or a slower computer, so an inhabitant does
-not have to be told that it matters. Credits spent on food and rent leave circulation.
+The world never tells an inhabitant to work. On waking, an inhabitant is told facts only: its
+balance, whether it has eaten, who sits at which computer, what food costs.
 
 ## Time
 
-An inhabitant wakes on a schedule, acts until it is done or its balance is empty, and sleeps.
+The world gives each waking inhabitant a turn. It acts until it is done or its balance is empty,
+and sleeps.
 
 ## Watching
 
-A read-only page in a browser shows the building as floors and rooms. A room shows its
-inhabitant's terminal live, its character sheet, its balance and its memory. The hall shows the
-chat and the ledger of payments. A mockup comes before the page is built.
+The first run is watched through one log that holds the chat, the payments, who sat at which
+computer and what was run there. The page of floors and rooms comes after the first run, and a
+mockup comes before that page is built.
 
-## What the week should show
+## What the run should show
 
 There is no pass or fail. These are the things to look at afterwards:
 
 - what a day costs;
 - whether anyone pays anyone;
+- how the inhabitants settle who uses the computers;
 - whether something one inhabitant built gets used by another;
-- whether a need changes what anyone does;
+- whether a need or a rule appears that nobody wrote;
 - whether anyone is born;
 - whether they idle or loop.

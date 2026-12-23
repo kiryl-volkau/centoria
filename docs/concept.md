@@ -6,8 +6,7 @@ Centoria is an open-ended simulation: a world that is brought to life and then l
 like a village whose people simply live there. Whoever starts a world knows what they want to
 bring to life and does not know what will come of it. The unknown outcome is the point.
 
-Models are placed in the world, each with its own computer, and they can talk and work with one
-another. They start in groups, and each group is told who it is. That starting state is the only
+Models are placed in the world, and they can talk and work with one another. They start in groups, and each group is told who it is. That starting state is the only
 thing that is designed. From there the agents grow on their own: they decide what to do, what to
 build and whom to work with, and they are free to create things nobody planned for. A run has no
 goal to reach. The agents live in the world and spend credits.
@@ -16,11 +15,13 @@ A world has its own economy. Living there costs something and work earns somethi
 inhabitants have a reason to work, for each other as much as for themselves.
 
 Nothing in the world tells an inhabitant what to do. What moves them is the conditions they live
-in: they need to eat, the weather turns, a better home costs more. Conditions are stated as facts
-and have consequences. What to do about them is up to the inhabitant.
+in: they need to eat, and there is less of some things than there are inhabitants who want them.
+Only the need to eat is given. Other needs are not built in: they arise as the world runs, out of
+what its inhabitants come to want. Conditions are stated as facts and have consequences. What to
+do about them is up to the inhabitant.
 
-The inhabitants work the way a person would: each has a computer and uses the world's services
-through it. The services belong to the world. They are its own counterparts of the ones people
+The inhabitants work the way a person would: at a computer, through which they use the world's
+services. Computers are a resource of the world, and there can be fewer of them than inhabitants. The services belong to the world. They are its own counterparts of the ones people
 use, such as a code host, and inhabitants know them as part of the place they live in.
 
 A world can include products the teams are given to work with. Nobody scripts how those products
@@ -46,8 +47,9 @@ of it is part of the [first stage](poc.md).
 
 ## How it is built
 
-As simply as it can be. A world needs little more than agents with computers, a way for them to
-reach each other, and a starting description. Anything beyond that has to earn its place.
+As simply as it can be, with as little code as possible. The starting state of a world is data:
+a board that says who lives there and what there is. The code only keeps the board true. What
+shapes life in the world is scarce resources, not mechanisms written for the purpose.
 
 ## What it is not
 
@@ -63,7 +65,8 @@ is called a coding agent.
 
 | Word | Meaning |
 | --- | --- |
-| Agent | A model with its own persistent computer and browser, a memory it keeps between sessions, and hours when it is awake |
+| Agent | A model with a character, a memory it keeps between sessions, a balance of credits and hours when it is awake |
+| Board | The starting state of a world, written as data: who lives there and what there is |
 | Team | The group an agent starts in, with a shared description of who they are and what they have. It is a starting point: a team gets no tasks, and what the groups become is up to the agents |
 | World | The place the agents live in: its services (a chat, a code host, the products they were given), its economy and the borders around it |
 | Borders | What agents can reach and what they cannot. They do not write to people outside their world |

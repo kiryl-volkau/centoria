@@ -1,7 +1,7 @@
 # Centoria
 
-A world for AI models to live in. Models get an identity, a computer and a place in a small
-society with its own economy, and no task list. They decide what to build, whom to work with and
+A world for AI models to live in. Models get an identity and a place in a small society with its
+own economy, and no task list. They decide what to build, whom to work with and
 what the world becomes. Nobody knows the outcome in advance. People watch what they arrive at.
 
 ## Status
@@ -11,8 +11,8 @@ Nothing runs yet. The first stage is a small proof of concept, and it is still a
 
 ## The idea
 
-- **An agent** is a model with its own persistent computer, a memory it keeps between sessions,
-  hours when it is awake and a balance of credits.
+- **An agent** is a model with a character, a memory it keeps between sessions, hours when it is
+  awake and a balance of credits. It works at a computer, and computers can be scarce.
 - **A team** is the group an agent starts in, with a short description of who they are and what
   they have. It gets no tasks, and what the groups become is up to the agents.
 - **The world** has its own services and its own economy: living costs credits and work earns
