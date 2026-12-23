@@ -1,6 +1,0 @@
-#!/bin/bash
-# git, with commits dated by the settlement's count of days.
-if . /usr/local/lib/commands/day; then
-  export GIT_AUTHOR_DATE="${GIT_AUTHOR_DATE:-@$now +0000}" GIT_COMMITTER_DATE="${GIT_COMMITTER_DATE:-@$now +0000}"
-fi
-exec /usr/bin/git "$@"

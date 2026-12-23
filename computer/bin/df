@@ -1,2 +1,0 @@
-#!/bin/bash
-/usr/bin/df "$@" | sed -E '/^(tmpfs|shm|devtmpfs|udev|proc|sysfs) /d; / \/etc\/[a-z.]+$/d; s#^overlay  #/dev/sda#'
