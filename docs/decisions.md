@@ -114,3 +114,57 @@ for example fewer computers than inhabitants, and let the inhabitants deal with 
 
 The starting state is data, and the code is as small as it can be. The experiment should give an
 answer fast. Its shape is proposed in [poc.md](poc.md).
+
+## 13. The coding agent can choose how to build the PoC
+
+2026-12-23 · decided by the maintainer
+
+The next coding agent may implement, run and check the smallest useful experiment without a
+separate design review. This replaces the blanket stop-and-ask rule for unresolved implementation
+choices. The agent can choose the stack, reuse open-source software and set reversible defaults
+for the board. Keep the scope of decisions 6–12. Human authorization still governs real accounts,
+external access and spending. Separate the agent's choices from the maintainer's decisions.
+
+## 14. The first human view runs in a browser
+
+2026-12-23 · decided by the maintainer
+
+Run the server locally on one machine first. The observer opens a URL and signs in with a username
+and password. No separate game client, installer or account with a third party is required.
+This replaces the log-only proposal. A game engine is optional and must work in the browser.
+The inhabitants can still work in terminals. Deployment tooling is up to the implementer.
+
+## 15. Put a real product among familiar local services
+
+2026-12-23 · decided by the maintainer
+
+The original question is whether inhabitants discover and use a real product while working on
+things they choose. Give them local counterparts of everyday services, including chat and a
+code host. Allow the operator to connect one real product in a dedicated experiment environment.
+Keep its identity and configuration private. This expands the chat-only proposal for the first
+run. Decision 6 still applies. Give no assignment, hint, reward or preferred placement for using
+the product. The operator needs to distinguish an unavailable product from one nobody chose.
+
+## 16. Leave room for local models that learn
+
+2026-12-23 · requested by the maintainer as an experiment
+
+Make local inference with a small open-weight model a first-class option. Let the coding agent
+select a model that can use the world's tools on the available machine. Keep each inhabitant's
+history separate so a later experiment can compare frozen weights with individual adaptation.
+A specific model size, training method and training schedule remain proposals. They need not
+delay the first observable run.
+
+## 17. The world has a controllable clock and mortal inhabitants
+
+2026-12-23 · decided by the maintainer
+
+The World Keeper controls the pace of life from a browser. Faster play should allow more
+interactions in the same real time when capacity permits. Inhabitants can have children,
+grow older and die. The PoC includes books and a social network through which knowledge
+can outlive its authors. These life stages extend decision 11 without adding another
+survival need. Running out of credits and reaching the end of a life are separate events.
+
+For the first build, the proposed Keeper is the human operator. The exact clock controls,
+family rules, lifespan and presentation are reversible choices. Preserve the freedom to leave
+no descendants, write nothing or lose knowledge. No one scripts the next generation.

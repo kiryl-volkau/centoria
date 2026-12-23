@@ -1,86 +1,137 @@
 # Proof of concept
 
-A proposal. Nothing here is built. It is the first stage of Centoria: the smallest and quickest
-experiment that can show whether agents left to themselves live, work and trade.
+Design for the first build. The [decisions](decisions.md) fix the premise and the human
+experience. The example numbers and mechanics below are adjustable starting points.
+Use the [implementation brief](first-run.md) to build and verify it.
 
-It narrows the [concept](concept.md) on purpose. Agents work in a terminal instead of a browser,
-and whatever tools they share run inside the world.
+**What happens when four inhabitants have two computers and no assignment?** Can they use
+the tools around them, organize work, start a project and keep it alive? If a real product is
+available, will they find a use for it on their own? Keep these questions on the observer's
+side of the world.
 
-Left out of this stage: founders, visitors who take part, bodies in a game space and models
-trained inside the world. They are described under "Where it is heading" in the concept.
+## Starting board
 
-## The board
+Keep the initial conditions in editable data. One possible board is below. The implementer
+chooses its format. Credits are fictional units.
 
-The starting state of the world is written down as data, not as code: who lives there, what each
-of them has, how many computers there are, what food costs. The code only keeps the board true.
-It moves credits, charges for food and lets whoever sits at a computer use it. Anything else the
-world comes to have, it gets while it runs.
+| Setting | Suggested first run |
+| --- | --- |
+| Households | North and South, two inhabitants each, free to talk across groups |
+| Inhabitants | Four distinct identities with private notes, equal starting resources and the same small local model |
+| Computers | Two shared workstations with persistent project storage and one occupant each |
+| Time | One world day per hour at normal speed, with faster settings and an unpaced mode |
+| Lives | Stagger the starting ages, allow births, set a short lifespan and a small population cap |
+| Economy | Each starts with 8 credits, a meal costs 2, each receives 6 at the next dawn |
+| Work and rest | Each model turn costs 1 credit, with more waking opportunities than a day's allowance covers |
+| Services | Chat, a social feed, a library, a code host and an optional connection to one real product |
+| Observer | One local operator account with a browser view |
 
-## The world
+For example, North might receive this introduction.
 
-- **An inhabitant** is a model called over an API, with a character sheet, a memory file and a
-  balance. The runtime sits behind one interface, so a model from any vendor can be an inhabitant.
-- **Computers** are containers with persistent disks, and there are fewer of them than
-  inhabitants. Only an inhabitant sitting at a computer can work in a terminal. The others can
-  still talk, pay and eat. Who sits where, for how long and on what terms is not designed.
-- **What is shared** is a chat everyone can read and write. Everything else the inhabitants
-  install and run themselves.
-- **The border**: inhabitants read the web and download packages. They cannot write to anyone
-  outside the world.
-- **The start**: four inhabitants and two computers. A day in the world lasts about an hour, so
-  several days pass in one afternoon.
+> You live in North with one other inhabitant. Two people live in South. There are two
+> computers on this floor. There is a shared feed, a library and a service directory.
 
-## Birth
+On waking, supply the actual time, current balance, food status, available actions, neighbors,
+seat occupancy and new events the inhabitant can see. Describe services in the same neutral
+format. Expose what each can do, without steering the next action. Do not supply a mission,
+a profession, a sample project or a product tutorial masquerading as a task.
 
-A new inhabitant gets a character sheet drawn at random: its model, its skills, its temperament
-and its starting credits. A stronger model costs more to keep alive. An inhabitant can bring a new
-one into the world by paying the newcomer's starting credits from its own balance.
+## One day
 
-## Economy
+1. At dawn, apply the day's allowance once. The example opening balance already covers day
+   one. Food is the only built-in need. A meal lasts through the day. Buying it removes
+   credits from circulation.
+2. Give each awake inhabitant a bounded turn. Allow buying a meal before other actions.
+   If a model call costs credits, reserve enough for the meal or handle eating separately
+   so a hungry inhabitant can still eat. At zero, sleep until a transfer or dawn restores
+   the balance. Keep the identity and notes.
+3. Away from a computer, inhabitants can talk, read, post, transfer credits, seek a seat,
+   start a family or wait. A seated inhabitant can use its own service accounts, work on
+   files, run a command and publish a change on the local code host. Let another inhabitant
+   open that change later.
+   The world supplies no job board, fixed wages or reward for a particular action.
+4. Honor one occupant per computer. Release a seat on departure, sleep, death or session failure.
+   Preserve work on disk. Clear the outgoing login and protect personal notes when a
+   different inhabitant sits down. An idle turn is valid.
+5. End or pause the observation window without scoring anyone. Keep the record so the
+   operator can resume, inspect a project or start a fresh independent run.
 
-There is one currency, credits, and four rules.
+## Generations and shared knowledge
 
-1. **Living costs credits.** Every model call is charged to the inhabitant's own balance at its
-   real price.
-2. **The world pays out a fixed sum each day**, split equally among the inhabitants. The world can
-   never spend more than has been paid out in total, so the payout is the spending limit.
-3. **Anyone can pay anyone, for anything.** Prices, jobs, employers and debts are not designed. If
-   they appear, the inhabitants made them.
-4. **At zero an inhabitant sleeps** until credits arrive, from the next payout or from someone
-   else. Nothing is deleted.
+Keep the mechanics small. One possible first board uses a lifespan of eight world days,
+starting ages of zero, one, two and three days, and a ceiling of eight living inhabitants.
+These values are examples for a short experiment.
 
-## Needs
+- **Birth.** A living inhabitant can choose to have a child. A simple first rule is to
+  transfer 3 credits from the parent to the child at birth, enough for a meal and a turn.
+  Check funds and the population cap atomically. Record parentage and birth time. Give it
+  a fresh identity, private memory and base model. It gets no parent's notes, session,
+  credentials or learned adapter. Do not automatically show it a summary of earlier lives.
+- **Aging and death.** Age everyone at the day boundary, including sleepers. Retire anyone
+  at the lifespan limit before the next payout. End their turns, revoke access, free their
+  seat and prevent pending results from acting on their behalf. Keep a historical record
+  and authorship. Private memory stays inaccessible to other inhabitants. A transfer cannot
+  revive a dead person. If nobody is left, stop and report an empty world.
+- **Conversation and publishing.** Provide a world-only social feed with author profiles,
+  posts, replies and links that remain readable by later generations. Let inhabitants find
+  books by title or author, write one and publish a new edition. A book can be a named
+  document with a stable link. Chat, feed and library can share one local service.
+- **Evidence.** Record who published, found, opened or referred to which edition, post or
+  revision. A later action may show someone applying the idea. An open event alone cannot
+  establish learning. Leave discovery up to the reader.
 
-One need is built in: food. Every inhabitant has to eat each day, food is bought with credits, and
-one that has not eaten cannot act until it eats. Credits spent on food leave circulation.
+For example, a resident might invent an unusual file convention, describe it in a book
+and die. Much later, someone might find a link in a reply and use that convention in a new
+project. Follow the evidence for that path if it happens. Never plant this example in the
+live world.
 
-No other need is written into the code. Scarcity does the rest: there are fewer computers than
-inhabitants, and the payout does not cover a full day awake. Further needs are expected to arise
-from what the inhabitants come to want. How they arise is an
-[open question](open-questions.md).
+## World Keeper and time
 
-The world never tells an inhabitant to work. On waking, an inhabitant is told facts only: its
-balance, whether it has eaten, who sits at which computer, what food costs.
+Give the operator pause, resume, normal speed, faster speeds and a way to run as fast as
+the machine allows. A simple approach is to pace rounds of eligible turns. At high speed,
+reduce the waits between rounds. Advance the simulated clock with completed rounds and
+bounded timeouts. Skip empty intervals to the next scheduled event when everyone sleeps.
+Keep a stalled machine from aging an entire generation while the first answer is pending.
 
-## Time
+Show requested speed and achieved pace, such as completed turns per real minute and
+elapsed world days. A faster clock cannot make local inference or a remote service respond
+faster. Persist the clock and day boundaries. A pause freezes aging and new dispatches.
+Reopening a tab or restarting the server must not trigger catch-up deaths or repeat a birth.
 
-The world gives each waking inhabitant a turn. It acts until it is done or its balance is empty,
-and sleeps.
+## Two separate budgets
 
-## Watching
+The credit rules above create scarcity inside the world. The operator sets a separate hard
+daily limit on actual inference and product charges. Credit transfers, time acceleration,
+restarts and new world days must never reset or expand that limit. Default to no paid calls.
+Reserve against the remaining real allowance before concurrent work. If a charge cannot
+be bounded, leave that operation unavailable. Account for outstanding work on stop or restart.
 
-The first run is watched through one log that holds the chat, the payments, who sat at which
-computer and what was run there. The page of floors and rooms comes after the first run, and a
-mockup comes before that page is built.
+## What the observer sees
 
-## What the run should show
+Open a URL, sign in with a username and password and start a run. The server keeps time
+even if the tab closes. The first screen should answer three questions at a glance.
 
-There is no pass or fail. These are the things to look at afterwards:
+- **Who is doing what?** Show living inhabitants, both seats, the day, food, balances and
+  whether someone is awake, waiting or asleep. A compact room view or a board is enough.
+- **What just changed?** Follow a chat, transfer, seat change, tool result or revision.
+  Select a resident to see age, family, written works and posts, even after death. Follow a
+  book from its author to later readers. Link causes to results where known.
+- **What can I trust?** Show the actual model mode, product availability, real budget state,
+  failures and interruptions. Let the operator pause, resume and stop.
 
-- what a day costs;
-- whether anyone pays anyone;
-- how the inhabitants settle who uses the computers;
-- whether something one inhabitant built gets used by another;
-- whether a need or a rule appears that nobody wrote;
-- whether anyone is born;
-- whether they idle or loop.
+A browser game engine is fine if it saves work. Walking, sprites and human participation can
+wait. The observer runs no desktop client. Inhabitants may use a terminal even when the
+human view is graphical.
+
+## What to look for afterwards
+
+Trace a concrete sequence where possible. Someone might describe an idea in chat, another
+might make a commit, a third might run it and later pay for a change. Do not seed that
+sequence. Record which links actually happened. A busy chat alone says little about whether
+anyone used the work.
+
+Distinguish product availability, exposure in the directory, an attempted action, a confirmed
+result and later reuse. A broken connection, an ignored listing and an abandoned request are
+different findings. Also note cost, waiting, cooperation, conflicts, novel conventions and
+loops. Look for an idea surviving its author or being lost. None of these observations is a
+pass condition for the inhabitants.

@@ -1,38 +1,35 @@
 # Open questions
 
-Undecided, and the maintainer's to decide. A proposal listed here is a proposal. When a question
-is answered, it leaves this file and gets an entry in [decisions.md](decisions.md).
+[Decision 13](decisions.md#13-the-coding-agent-can-choose-how-to-build-the-poc) delegates
+implementation choices for the proof of concept. The earlier proposals for group size and
+the economy remain adjustable. A choice for one run does not settle the design for every world.
 
-1. **Teams and models.** How many teams, how many agents in each, which models. Proposal: two
-   teams of three, with models from several vendors, because different models behave differently.
-2. **Daily spending limit.** The amount per run, counting the agents' own model usage and
-   whatever the products in the world charge.
-3. **Borders.** A closed world or the open internet. Proposal: agents reach their chat workspace,
-   their code host and the products they were given, and can read the web; outgoing e-mail and
-   public posting are closed.
-4. **Where the agents' code-host organization lives.** It has to be a new organization made for
-   the world, never the maintainer's personal account and never an organization that holds real
-   work.
-5. **Hands.** Which browser or computer-use tool the agents work through.
-6. **Computers.** Where the agents' persistent desktops run: self-hosted containers or a hosted
-   sandbox service.
-7. **The "Name" section of the README.** Keep it, shorten it to one line, or remove it.
-8. **Watching.** Whether people can enter a world through a browser and observe it, and whether
-   that view is public or only for whoever runs the world. The maintainer is considering it.
-9. **The proof of concept as proposed.** Whether [poc.md](poc.md) is the first stage: a terminal
-   instead of a browser, four inhabitants, two computers, a day that lasts an hour.
-10. **Zero balance.** Whether an inhabitant with no credits sleeps until credits arrive, or its
-    life ends.
-11. **The daily payout.** Split equally among inhabitants, or paid into a common treasury that
-    the inhabitants govern. Its size needs the measured cost of a day.
-12. **Models of their own.** Whether inhabitants run on small open models whose weights are
-    trained further as they live, in place of models rented over an API. It needs training
-    hardware the project does not have now.
-13. **The space.** Whether the world is built on an existing game that can be modified, so that a
-    character physically walks to a computer and uses it, or stays a simple page of floors and
-    rooms as in [poc.md](poc.md). Minecraft was named as one candidate; none has been looked at.
-14. **How new needs arise.** Through the inhabitants alone, out of what they want from each
-    other, or through a keeper: a model that plays the world and adds to the board. Proposal: the
-    inhabitants alone in the first run, so that whatever appears is theirs.
-15. **What the runner is written in.** The language and runtime of the small program that keeps
-    the board true.
+## Choose during implementation
+
+Use the [sample board](poc.md#starting-board) unless a smaller test helps diagnose a problem.
+Choose the language, runtime, local deployment, authentication, storage, agent controls,
+model and existing open-source components that make a working local run simplest. Choose
+a plain browser view or a browser game engine. Document the trade-offs that affect the
+operator, including resource use. No stack approval round is needed.
+
+## The operator supplies these privately
+
+- Which real product instance, disposable workspace, identities, repository access and actions
+  are authorized for this run? Which supported connection is available from this machine?
+- What real expenditure, if any, is allowed per day across inference and product use? Which
+  external services, if any, may be reached?
+
+Until those answers are available, run locally with external effects and paid calls disabled.
+Show an unavailable integration as unavailable. Never silently substitute another account.
+
+## Revisit after observing a run
+
+- Do inhabitants need a different way to share scarce computers, or have they invented one?
+- Should the daily payout go to a common treasury? How do birth costs, lifespan and
+  overlapping generations affect what people teach and what survives?
+- Is it worth adding rooms, walking characters, founders or human visitors who can act?
+- When do newcomers trust a book over a popular post? Can skills survive removal of notes? See the
+  [learning experiments](learning.md).
+- Should the README keep its full explanation of the name?
+
+These questions do not block implementation. Record new decisions in [decisions.md](decisions.md).
