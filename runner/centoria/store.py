@@ -18,10 +18,15 @@ create table if not exists mail (
 create table if not exists docs (
   id integer primary key, day int, hour int, author text, title text, text text, edition int default 1);
 create table if not exists days (day int primary key, stats text);
+create table if not exists firsts (
+  kind text primary key, title text, day int, hour int, actor text, text text, event int);
+create table if not exists memories (person text, day int, before text, after text, primary key (person, day));
 """
 
 
 class Store:
+    on_event = None  # chronicle.py reads each event as it is written
+
     def __init__(self, path):
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
@@ -44,8 +49,11 @@ class Store:
 
     # the log
     def event(self, day, hour, kind, actor, text, place=None, data=None):
-        return self.run("insert into events(day, hour, kind, actor, place, text, data) values(?,?,?,?,?,?,?)",
-                        day, hour, kind, actor, place, text, json.dumps(data) if data is not None else None)
+        id = self.run("insert into events(day, hour, kind, actor, place, text, data) values(?,?,?,?,?,?,?)",
+                      day, hour, kind, actor, place, text, json.dumps(data) if data is not None else None)
+        if self.on_event:
+            self.on_event(id, day, hour, kind, actor, text, place, data)
+        return id
 
     def events(self, after=0, actor=None, kinds=None, limit=200):
         sql, args = "select * from events where id > ?", [after]

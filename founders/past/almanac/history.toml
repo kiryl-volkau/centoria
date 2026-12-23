@@ -1,0 +1,43 @@
+[[commits]]
+day = -12
+hour = 10
+author = "Bram"
+message = "A person's eight mornings, by number"
+files = "1"
+
+[[commits]]
+day = -10
+hour = 9
+author = "Bram"
+message = """Feasts
+
+Every day that eight divides. Dorrit kept these in her head and Dorrit is dead."""
+files = "2"
+
+[[commits]]
+day = -1
+hour = 14
+author = "Edda"
+message = """Count past zero as well
+
+The count reaches zero tomorrow. If there is a day after that, this now has a number for it.
+Not tried, for the obvious reason."""
+files = "3"
+
+[[issues]]
+day = -9
+hour = 11
+author = "Piet"
+title = "It says when people die"
+body = "It prints a last morning for anyone whose birth is typed in. I typed in my own. I am not sure this is a thing a program is for."
+closed = true
+[[issues.comments]]
+day = -9
+hour = 12
+author = "Bram"
+body = "It adds eight. You could do that before."
+[[issues.comments]]
+day = -9
+hour = 12
+author = "Piet"
+body = "I could. I had not."

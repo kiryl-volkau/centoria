@@ -3,6 +3,12 @@
 Use this assignment when the maintainer requests implementation. The [world design](poc.md)
 describes the experience. The [decision log](decisions.md) gives you discretion over the stack.
 
+**Status.** Steps 1 to 5 below are implemented, step 6 is not: no product is connected. The
+[architecture](architecture.md#what-is-known-to-work) says what was checked and what was seen in a
+run. This brief remains the source for connecting the product and for a rebuild from nothing. For a
+rebuild, decisions 20 to 28 come on top of it. In the proof of concept a working result comes before
+test coverage ([decision 27](decisions.md#27-for-this-proof-of-concept-a-working-result-comes-before-ceremony)).
+
 > Build the smallest local Centoria world I can sign into and watch from a browser. Give me
 > control of time and let me follow what survives across generations. Choose the stack.
 > Run it, inspect what happens and fix the failures you find. Give me the URL, repeatable
@@ -78,8 +84,10 @@ local run and state exactly what is required for a connected run.
 
 ## Prove the mechanics, then observe freely
 
-Use disposable checks to verify the following. Never put a test scenario, prompt, sample
-conversation or prepared project into the observation run.
+Use disposable checks to verify the following. Never put a test scenario, a prompt, a sample
+conversation or a project prepared as an example into the observation run. The history on the board,
+with the works of the dead, is starting state
+([decision 23](decisions.md#23-the-world-begins-with-a-history)).
 
 | Check | Evidence to inspect |
 | --- | --- |

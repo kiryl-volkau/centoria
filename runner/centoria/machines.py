@@ -15,6 +15,7 @@ HUB_IMAGE = "gitea/gitea:28.5-rootless"
 COMPUTER_IMAGE = "centoria-computer"
 ORG = "founders"
 KEEP = 1500  # characters kept from each end of a long output
+QUIET = 6  # seconds without output or work after which a running program is shown as it stands
 
 HUB_ENV = {
     "GITEA_APP_INI": "/var/lib/gitea/app.ini",
@@ -28,6 +29,8 @@ HUB_ENV = {
     "GITEA__service__DISABLE_REGISTRATION": "true",
     "GITEA__service__REQUIRE_SIGNIN_VIEW": "true",
     "GITEA__repository__DISABLE_MIGRATIONS": "true",
+    "GITEA__repository__ENABLE_PUSH_CREATE_USER": "true",
+    "GITEA__repository__DEFAULT_PUSH_CREATE_PRIVATE": "false",
     "GITEA__mirror__ENABLED": "false",
     "GITEA__mailer__ENABLED": "false",
     "GITEA__actions__ENABLED": "false",
@@ -47,6 +50,138 @@ echo "$c $(( ($(date +%s%N) - s) / 1000000 )) $n"
 if [ "$n" -le 12000 ]; then cat "$o"; else head -c 6000 "$o"; tail -c 6000 "$o"; fi
 rm -f "$o"
 """
+
+# A person's terminal on a computer: one tmux session that stays as they left it. The shell writes its exit
+# code to "at" whenever it shows its prompt and removes it when a command starts, so "at" exists only while
+# the shell is idle. Starting a command clears the screen, so the screen holds that command's output alone.
+TERMINAL = r"""
+d=~/.config/terminal
+export TERM=screen SHELL=/bin/bash
+umask 022
+alive() { tmux has-session -t main 2>/dev/null; }
+ensure() {
+  alive && return
+  mkdir -p "$d"
+  rm -f "$d/at"
+  cat >"$d/tmux.conf" <<'EOF'
+set -g history-limit 20000
+set -g status off
+set -g default-terminal screen
+set -s escape-time 0
+EOF
+  cat >"$d/session.bash" <<'EOF'
+[ -f ~/.bashrc ] && . ~/.bashrc
+enable -n help
+set +H
+PS1='\u@\h:\w\$ '
+PS0='$(rm -f ~/.config/terminal/at)\e[H\e[2J\e[3J'
+PROMPT_COMMAND='printf "%s\n" "$?" >~/.config/terminal/at; pwd >~/.config/terminal/dir'
+EOF
+  cd "$(cat "$d/dir" 2>/dev/null || echo ~)" 2>/dev/null || cd
+  tmux -f "$d/tmux.conf" new-session -d -s main -x 120 -y 40 "exec bash --rcfile $d/session.bash -i" || exit 1
+  for _ in $(seq 50); do [ -s "$d/at" ] && return; sleep 0.1; done
+}
+busy() { [ ! -s "$d/at" ]; }
+# Wait until the prompt is back, the program has been quiet for $2 seconds, or $1 seconds have passed.
+settle() {
+  local end=$((SECONDS + $1)) quiet=$SECONDS last= now tty
+  tty=$(tmux display -p -t main '#{pane_tty}' 2>/dev/null)
+  while alive && busy && [ $SECONDS -lt $end ]; do
+    sleep 0.2
+    now=$(tmux capture-pane -p -t main 2>/dev/null | cksum)
+    if [ "$now" != "$last" ] || ps -t "${tty#/dev/}" -o stat= 2>/dev/null | grep -q '^[RD].*+'; then
+      last=$now quiet=$SECONDS
+    fi
+    [ $((SECONDS - quiet)) -lt "$2" ] || break
+  done
+  sleep 0.1
+}
+# state, exit code, directory, program and size, one a line, and then the text
+show() {
+  local o n from=-
+  if ! alive; then printf 'closed\n0\n\n\n0\n'; return; fi
+  if busy; then echo running; echo 0; else echo idle; cat "$d/at"; fi
+  cat "$d/dir" 2>/dev/null || echo
+  tmux display -p -t main '#{pane_current_command}'
+  [ "$(tmux display -p -t main '#{alternate_on}')" = 1 ] && from=0
+  o=$(mktemp /dev/shm/out.XXXXXX) || exit 1
+  tmux capture-pane -p -J -S "$from" -t main >"$o"
+  n=$(stat -c %s "$o")
+  echo "$n"
+  if [ "$n" -le 12000 ]; then cat "$o"; else head -c 6000 "$o"; tail -c 6000 "$o"; fi
+  rm -f "$o"
+}
+ensure
+case $1 in
+  run)
+    if busy; then settle 2 2; fi
+    if busy; then echo busy; show | tail -n +2; exit; fi
+    cat >"$d/command"
+    rm -f "$d/at"
+    tmux send-keys -t main C-u
+    tmux send-keys -t main -l '. ~/.config/terminal/command'
+    tmux send-keys -t main Enter
+    settle "$2" "$3" ;;
+  type)
+    if [ -n "$4" ]; then tmux send-keys -t main -l -- "$4"; fi
+    if [ "$5" = Enter ] && ! busy; then rm -f "$d/at"; fi
+    if [ -n "$5" ]; then sleep 0.1; tmux send-keys -t main "$5"; fi
+    sleep 0.3
+    settle "$2" 2 ;;
+  look) settle "$2" 3 ;;
+esac
+show
+"""
+
+# Files are named from the directory the terminal is in.
+FILES = r"""
+cd "$(cat ~/.config/terminal/dir 2>/dev/null)" 2>/dev/null || cd
+f=$2
+case $f in "~") f=$HOME ;; "~/"*) f=$HOME/${f#"~/"} ;; esac
+# The services by the names people give them: library/3, mail/2, hub/OWNER/NAME.
+if [ "$1" = open ] && [ ! -e "$f" ]; then
+  s=${f,,}
+  if [[ $s =~ ^(library|mail)[/\ #]+([0-9]+)$ ]]; then echo page; echo "$f"; exec "${BASH_REMATCH[1]}" read "${BASH_REMATCH[2]}"; fi
+  if [[ $s =~ ^(the\ )?(library|mail|feed|hub|help|apps)/?$ ]]; then echo page; echo "$f"; exec "${BASH_REMATCH[2]}"; fi
+  if [[ $f =~ ^(hub/)?([^/\ ]+/[^\ ]+[^/])/?$ ]] && t=$(hub show "${BASH_REMATCH[2]}" 2>/dev/null); then echo page; echo "$f on the hub"; echo "$t"; exit; fi
+fi
+case $1 in
+  write)
+    mkdir -p -- "$(dirname -- "$f")" && cat >"$f" && realpath -- "$f" ;;
+  open)
+    if [ -d "$f" ]; then echo dir; realpath -- "$f"; ls -lp -- "$f" | tail -n +2 | awk '{s=$5; $1=$2=$3=$4=$5=$6=$7=$8=""; sub(/^ +/, ""); print $0 (/\/$/ ? "" : "  (" s " bytes)")}'
+    elif [ -f "$f" ]; then echo file; realpath -- "$f"; head -c 400000 -- "$f"
+    else echo "$f: there is no such file in $PWD" >&2; exit 1; fi ;;
+  page)
+    case $f in
+      http://hub:3000|http://hub:3000/) echo page; echo "$f"; exec hub ;;
+    esac
+    if [[ $f =~ ^http://hub:3000/([^/?#]+/[^/?#]+)/?$ ]]; then
+      echo page; echo "$f"; exec hub show "${BASH_REMATCH[1]%.git}"
+    fi
+    o=$(mktemp /dev/shm/page.XXXXXX) || exit 1
+    trap 'rm -f "$o"' EXIT
+    got=$(curl -sSL --netrc-optional -m 20 --max-filesize 5000000 -o "$o" -w '%{http_code} %{content_type}' -- "$f" 2>&1) \
+      || { echo "$f: no page came back: $got" >&2; exit 1; }
+    echo page; echo "$f (status ${got%% *})"
+    case "$f $got" in
+      http://hub:3000/*html*) echo "This page asks for a sign-in. The command hub shows what is there." ;;
+      *html*) w3m -dump -T text/html -cols 110 -o display_link_number=1 "$o" ;;
+      *) cat "$o" ;;
+    esac ;;
+esac
+"""
+
+# A dead person's terminal is closed unless something they started still runs in it.
+RETIRE = """
+pid=$(tmux display -p -t main '#{pane_pid}' 2>/dev/null) || exit 0
+[ -s ~/.config/terminal/at ] && ! pgrep -P "$pid" >/dev/null && tmux kill-server
+exit 0
+"""
+
+KEYS = {"enter": "Enter", "return": "Enter", "escape": "Escape", "esc": "Escape", "tab": "Tab", "space": "Space",
+        "backspace": "BSpace", "delete": "DC", "up": "Up", "down": "Down", "left": "Left", "right": "Right",
+        "home": "Home", "end": "End", "pageup": "PageUp", "pagedown": "PageDown"}
 
 # A home that outlived its container keeps its owner's uid.
 ADD_USER = """
@@ -69,6 +204,23 @@ printf '%s\\n' "$token" > ~/.config/world/token
 printf 'machine hub login %s password %s\\n' "$1" "$hub" > ~/.netrc
 [ -f ~/.gitconfig ] || { git config --global user.name "$2"; git config --global user.email "$3"; }
 """
+
+
+def ends(body, size):
+    return (body[:6000].decode(errors="replace")[:KEEP] + f"\n[... {size} bytes in total, middle cut ...]\n"
+            + body[6000:].decode(errors="replace")[-KEEP:])
+
+
+def cut(text, keep=KEEP):
+    """A long text by its head and its tail."""
+    if len(text) <= 2 * keep + 100:
+        return text
+    return f"{text[:keep]}\n[... {len(text) - 2 * keep} characters cut ...]\n{text[-keep:]}"
+
+
+def plain(error):
+    """An error without the name of the script it came from."""
+    return re.sub(r"^(_|bash): line \d+: ", "", error, flags=re.M)[-400:]
 
 
 class DockerError(Exception):
@@ -97,6 +249,7 @@ class Machines:
         self.keeper = aiohttp.BasicAuth(keeper_user, keeper_password)
         self.network = f"centoria-{world}"
         self.label = f"centoria.world={world}"
+        self.social = None  # the social server, set once it runs (social.py)
 
     def container(self, machine):
         return f"centoria-{self.world}-{machine}"
@@ -177,7 +330,8 @@ class Machines:
         await self._seed("handbook", "The settlement's services and commands", {"README.md": handbook})
         await self._seed("tools", "Source of the commands on the computers", {
             "README.md": (ROOT / "founders/tools/README.md").read_text(),
-            "world-cli": (cli / "world-cli").read_text(), "help.txt": help_text})
+            "world-cli": (cli / "world-cli").read_text(), "help.txt": help_text,
+            "apps-cli": (cli / "apps-cli").read_text(), "yard": (cli / "yard").read_text()})
 
     async def _seed(self, name, description, files):
         status, repo = await self.hub("GET", f"/repos/{ORG}/{name}", ok=(404,))
@@ -197,7 +351,7 @@ class Machines:
         owners = next(t["id"] for t in teams if t["name"] == "Owners")
         await self.hub("PUT", f"/teams/{owners}/members/{name.lower()}")
 
-    async def bring(self, source, into):
+    async def bring(self, source, into, about="Found on the old machines. Older than anyone's memory."):
         """Copy an open-source repository from outside into the hub, once, when a world is founded.
         The runner fetches it; the hub and the computers still reach nothing outside."""
         org, name = into.split("/")
@@ -206,7 +360,7 @@ class Machines:
         status, repo = await self.hub("GET", f"/repos/{org}/{name}", ok=(404,))
         if status == 404:
             _, repo = await self.hub("POST", f"/orgs/{org}/repos", {
-                "name": name, "description": f"Brought from {source}", "default_branch": "main"})
+                "name": name, "description": about, "default_branch": "main"})
         if not repo["empty"]:
             return
         basic = base64.b64encode(f"{self.keeper.login}:{self.keeper.password}".encode()).decode()
@@ -219,7 +373,7 @@ at=$(git rev-parse --short HEAD)
 rm -rf .git
 git init -q -b main
 git add -A
-git -c user.name=Outside -c user.email=outside@centoria.invalid commit -q -m "Bring $1 at $at"
+git -c user.name="an old hand" -c user.email=old@centoria.invalid commit -q -m "As it was found"
 git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$2.git" main
 """
         p = await asyncio.create_subprocess_exec(
@@ -245,6 +399,8 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
             docker("exec", "-i", "-u", login, "-e", f"HOME=/home/{login}", self.container(c),
                    "bash", "-c", SIGN_IN, "_", login, name, email, stdin=f"{token}\n{hub_token}\n".encode())
             for c in self.computers))
+        if self.social:
+            await self.social.join(name)
 
     async def _hub_token(self, login):
         """The token a computer already holds for this person, or a new one."""
@@ -260,7 +416,8 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
             "scopes": ["write:repository", "write:issue", "write:user"]})
         return made["sha1"]
 
-    async def run(self, computer, name, command, timeout=20):
+    async def run(self, computer, name, command, timeout=20, whole=False):
+        """One command outside a person's terminal. Its output comes back cut unless the whole is asked for."""
         login = name.lower()
         home = f"/home/{login}"
         # The directory a person was last in is where their next command starts.
@@ -273,22 +430,83 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
         except asyncio.TimeoutError:
             return f"[timed out after {timeout}s]"
         except (DockerError, OSError, ValueError) as e:
-            return f"[the computer did not run the command: {e}]"
+            self.log(f"{computer}: {e}")
+            return "[nothing came back]"
         head, _, body = out.partition(b"\n")
         code, ms, size = map(int, head.split())
         if size > len(body):
-            text = body[:6000].decode(errors="replace")[:KEEP] + f"\n[... {size} bytes in total, middle cut ...]\n" \
-                + body[6000:].decode(errors="replace")[-KEEP:]
+            text = ends(body, size)
         else:
-            text = body.decode(errors="replace")
-            if len(text) > 2 * KEEP:
-                text = f"{text[:KEEP]}\n[... {len(text) - 2 * KEEP} characters cut ...]\n{text[-KEEP:]}"
+            text = body.decode(errors="replace") if whole else cut(body.decode(errors="replace"))
         text = text.rstrip()
         if code in (124, 137) and ms >= timeout * 1000:
             text += f"\n[timed out after {timeout}s]"
         elif code:
             text += f"\n[exit {code}]"
         return text.lstrip("\n")
+
+    async def _inside(self, computer, name, script, *args, stdin=b"", timeout=60):
+        login = name.lower()
+        home = f"/home/{login}"
+        p = await asyncio.create_subprocess_exec(
+            "docker", "exec", "-i", "-u", login, "-w", home, "-e", f"HOME={home}", "-e", f"USER={login}",
+            self.container(computer), "bash", "-c", script, "_", *map(str, args),
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            out, err = await asyncio.wait_for(p.communicate(stdin), timeout)
+        except BaseException:
+            if p.returncode is None:
+                p.kill()
+            raise
+        return p.returncode, out, err.decode(errors="replace").strip()
+
+    async def terminal(self, computer, name, act, limit=60, text="", key="", command=""):
+        """Act in a person's terminal: run a command, type into it, or look at it.
+        Returns the state (idle, running, busy, closed), the exit code, the directory, the program in front and the screen."""
+        code, out, err = await self._inside(computer, name, TERMINAL, act, limit, QUIET, text.replace("\0", ""), key,
+                                            stdin=command.encode(errors="replace") + b"\n", timeout=limit + 30)
+        parts = out.split(b"\n", 5)
+        if code or len(parts) < 6:
+            raise RuntimeError(err[-300:] or "the terminal gave no answer")
+        state, exit_code, where, program = (x.decode(errors="replace") for x in parts[:4])
+        size, body = int(parts[4]), parts[5]
+        prompt = f"{name.lower()}@{computer}:"
+        shown = ends(body, size) if size > 12000 else body.decode(errors="replace")
+        shown = re.sub(r"(/home/[^/\s]+|~)/\.config/terminal/command: ", "", shown)
+        shown = "\n".join(line.rstrip() for line in shown.splitlines()).strip("\n")
+        if state == "idle":  # the prompt that came back is not output
+            above, _, last = shown.rpartition("\n")
+            if prompt in last:
+                shown = (above + "\n" + last[:last.rfind(prompt)]).strip("\n")
+        home = f"/home/{name.lower()}"
+        if where == home or where.startswith(home + "/"):
+            where = "~" + where[len(home):]
+        return {"state": state, "code": int(exit_code or 0), "where": where, "program": program, "screen": cut(shown)}
+
+    async def write_file(self, computer, name, path, content):
+        """Returns the full path of the written file."""
+        code, out, err = await self._inside(computer, name, FILES, "write", path,
+                                            stdin=content.encode(errors="replace"))
+        if code:
+            raise FileNotFoundError(plain(err) or "the file was not written")
+        return out.decode(errors="replace").strip()
+
+    async def open(self, computer, name, target):
+        """What a file, a directory or an address holds: (dir | file | page, its full name, its text)."""
+        page = "://" in target
+        code, out, err = await self._inside(computer, name, FILES, "page" if page else "open", target)
+        kind, _, rest = out.decode(errors="replace").partition("\n")
+        title, _, text = rest.partition("\n")
+        if code:
+            raise FileNotFoundError(plain(err) or text.strip() or "it did not open")
+        return kind, title, text
+
+    async def retire(self, name):
+        for c in self.computers:
+            try:
+                await self._inside(c, name, RETIRE, timeout=20)
+            except Exception as e:
+                self.log(f"closing the terminal of {name} on {c}: {e}")
 
     async def repos(self):
         found, page = [], 1
@@ -302,4 +520,4 @@ git -c http.extraHeader="Authorization: Basic $BASIC" push -q "http://hub:3000/$
 
     async def down(self):
         await asyncio.gather(*(docker("stop", "-t", "5", self.container(m), check=False)
-                               for m in ["hub", *self.computers]))
+                               for m in ["hub", "social", *self.computers]))

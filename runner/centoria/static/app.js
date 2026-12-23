@@ -1,7 +1,13 @@
+import { showApps } from "./apps.js";
+import { giftLines } from "./gifts.js";
+import { chronicleKey, loadChronicle, loadMemories, showChronicle, showMemories } from "./chronicle.js";
+import { hush, speak } from "./voice.js";
+
 const KINDS = ["say", "go", "eat", "pay", "sit", "leave", "run", "post", "mail", "publish", "browse", "open",
-  "birth", "death", "day", "sleep", "memory", "error", "keeper", "visit"];
+  "birth", "death", "day", "sleep", "memory", "error", "keeper", "visit", "deploy", "app",
+  "take", "drop", "give", "inscribe", "ring", "clear", "gift", "power", "asking", "answer", "rain"];
 const SPEEDS = [1, 2, 5, 10, 30, 60, 200, 0]; // times normal speed; 0 = no waiting at all
-const TABS = { visit: "Visit", person: "Person", feed: "Feed", mail: "Mail", library: "Library", hub: "Hub", numbers: "Numbers" };
+const TABS = { visit: "Visit", person: "Person", feed: "Feed", mail: "Mail", library: "Library", hub: "Hub", apps: "Apps", chronicle: "Chronicle", numbers: "Numbers" };
 const LOG_ROWS = 1000;
 
 const $ = (id) => document.getElementById(id);
@@ -73,10 +79,13 @@ function food(p) {
   return ["dim", (p.ate_today ? "fed" : "not yet") + asleep];
 }
 
+export { h, get, paint, two, when, count, view, readAloud, toggleDictation };
+
 // ---- header, people, map
 
 function showState() {
   const w = view.state;
+  document.dispatchEvent(new CustomEvent("world", { detail: w })); // live.js draws from it
   document.title = `${w.name}, day ${w.day}`;
   $("world").textContent = w.name;
   paint($("clock"), [w.day, w.hour, w.phase, w.paused], () => [
@@ -98,7 +107,7 @@ function showState() {
       ...living.filter((p) => p.group === g).map((p) => {
         const [tone, text] = food(p);
         return h("tr", { className: p.name === view.person ? "on" : "" }, h("td", {}, person(p.name)),
-          h("td", { className: "num" }, `${p.age} of ${p.lifespan}`), h("td", { className: "num" }, count(p.credits)),
+          h("td", { className: "num" }, p.years != null ? `${p.years}, ${p.stage}` : `${p.age} of ${p.lifespan}`), h("td", { className: "num" }, count(p.credits)),
           h("td", { className: tone }, text));
       })])]);
   paint($("graveyard"), dead, () => dead.length ? dead.map((p) => h("li", {}, person(p.name), " ",
@@ -217,6 +226,19 @@ function inspect(name) {
   showState();
 }
 
+function openDocument(id) {
+  view.tab = "library";
+  view.doc = id;
+  showTabs();
+  refreshTab(true);
+}
+
+$("gone")?.addEventListener("click", () => {
+  $("gone").hidden = true;
+  $("views").querySelector('[data-view="records"]').click();
+  openTab("chronicle");
+});
+
 function openTab(tab) {
   view.tab = tab;
   view.doc = null;
@@ -238,7 +260,7 @@ async function refreshTab(opened = false) {
   const depends = {
     visit: null,
     person: [view.person, w.last.events, w.perf.calls, w.day, w.hour], feed: w.last.posts,
-    mail: [w.last.mail, w.day, w.hour], library: [w.last.docs, view.doc], hub: [w.day, w.hour], numbers: [w.perf, w.day, w.visits],
+    mail: [w.last.mail, w.day, w.hour], library: [w.last.docs, view.doc], hub: [w.day, w.hour], apps: [w.day, w.hour, w.last.events], chronicle: [w.last.events, w.slow_firsts, chronicleKey()], numbers: [w.perf, w.day, w.visits],
   }[tab];
   const key = JSON.stringify([tab, depends]);
   if (!opened && key === view.tabKey) return;
@@ -258,11 +280,17 @@ async function refreshTab(opened = false) {
 
 const load = {
   visit: async () => null,
-  person: async () => view.person ? get("/k/people/" + encodeURIComponent(view.person)) : null,
+  person: async () => {
+    if (!view.person) return null;
+    const [data, nights] = await Promise.all([get("/k/people/" + encodeURIComponent(view.person)), loadMemories(view.person)]);
+    return { ...data, nights };
+  },
+  chronicle: loadChronicle,
   feed: () => get("/k/feed?limit=200"),
   mail: () => get("/k/mail"),
   library: () => get(view.doc ? "/k/library/" + view.doc : "/k/library"),
   hub: () => get("/k/repos"),
+  apps: () => get("/k/apps"),
   numbers: async () => ({ visits: view.state.visits, perf: view.state.perf, days: await get("/k/days") }),
 };
 
@@ -276,14 +304,15 @@ const show = {
     return [
       h("h3", {}, p.name),
       h("dl", { className: "facts" },
-        fact("Group", p.group || "none"), fact("Character", p.temperament || "none"), fact("Model", p.model),
-        fact("Age", `${p.age} of ${p.lifespan} days, born on day ${p.born_day}`),
+        fact("Group", p.group || "none"), fact("Character", p.temperament || "none"), p.gifts?.length > 0 && fact("Gifts", giftLines(p).join("; ")), fact("Model", p.model),
+        fact("Age", (p.years != null ? `${p.years} years, ${p.stage}` : `${p.age} of ${p.lifespan} days`) + `, born on day ${p.born_day}`),
         p.alive ? fact("Place", place || "nowhere", p.seat ? `, at ${p.seat}` : "")
           : fact("Died", `day ${p.died_day}${p.cause ? ", " + p.cause : ""}`),
         fact("Credits", count(p.credits)), p.alive && fact("Food", food(p)[1]),
         fact("Parents", ...names(p.parents)), fact("Children", ...names(p.children)),
       ),
       section("Memory", h("p", { className: "prose" }, p.memory || "empty")),
+      section("What was let go", showMemories(data.nights, { h, none })),
       section("Today", p.today?.length ? h("ul", { className: "lines" }, p.today.map((line) => h("li", {}, line))) : none("nothing yet")),
       section("Turns", data.turns.length ? data.turns.map(turnDetails) : none("none yet")),
       section("Terminal", data.runs.length ? data.runs.map((e) => e.data && runDetails(e, h("span", {},
@@ -307,15 +336,22 @@ const show = {
   hub: (repos) => repos.length ? repos.map((repo) => h("article", { className: "item" },
     h("a", { href: "http://127.0.0.1:8301/" + repo.full_name.split("/").map(encodeURIComponent).join("/"), target: "_blank", rel: "noopener" }, repo.full_name),
     h("div", {}, repo.description || ""), h("div", { className: "dim" }, "updated " + repo.updated))) : none("No repositories yet."),
+  apps: (apps) => showApps(apps, { h, person, count, none }),
+  chronicle: (data) => showChronicle(data, { h, person, none, section, when, openTab, openDocument }),
   numbers({ perf, days }) {
     const tile = (label, value) => h("div", {}, h("dt", {}, label), h("dd", {}, value));
     const w = view.state, pace = perf.last_hour_ms ? (perf.last_hour_turns || 0) / (perf.last_hour_ms / 60000) : 0;
+    const spent = (...kinds) => !kinds.some((k) => w.paid?.total[k] || w.paid?.limits[k]) ? "nothing spent; this world has no paid call"
+      : kinds.some((k) => w.paid.total[k]) ? kinds.map((k) => `${count(w.paid.total[k])} of ${count(w.paid.limits[k])} ${k.replace("_", " ")} used, ${count(w.paid.left[k])} left`
+        + (k + "_per_world_day" in w.paid.limits ? ` (today ${count(w.paid.today[k])} of ${count(w.paid.limits[k + "_per_world_day"])})` : "")).join("; ")
+      : "nothing spent; the limit is " + kinds.map((k) => `${count(w.paid.limits[k])} ${k.replace("_", " ")}`).join(", ");
     const last = days.at(-1), columns = ["alive", "births", "deaths", "credits", "meals", "posts", "docs", "repos", "calls", "seconds"];
     return [
       h("dl", { className: "tiles" },
-        tile("Model, run locally", w.models.join(", ")),
+        tile(w.models.some((m) => /^(anthropic|openai|codex):/.test(m)) ? "Models" : "Model, run locally", w.models.join(", ")),
         tile("Real product", w.product.connected ? "connected" : "not connected: " + w.product.note),
-        tile("Real money", "none spent; this world has no paid call"),
+        tile("Real money", spent("input_tokens", "output_tokens")),
+        (w.paid?.limits.codex_calls || w.paid?.total.codex_calls) > 0 && tile("Subscription calls", spent("codex_calls")),
         tile("Turns a minute, last hour", pace ? pace.toFixed(1) : "none"),
         tile("Visitor has spoken", w.visits ? count(w.visits) + (w.visits === 1 ? " time" : " times") : "never"),
         tile("World days elapsed", count(w.day - 1)),
@@ -405,8 +441,6 @@ function chart(title, days, field) {
 // ---- visiting: the panel is built once, so that a poll never disturbs what is being typed or dictated
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const synth = window.speechSynthesis;
-const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox/i;
 const languages = [...new Set([...navigator.languages, "en-US"])];
 const visit = { place: null, talk: [], last: 0, polled: -Infinity, waiting: null, note: "", hearing: null };
 const saved = (key, fallback) => localStorage.getItem("centoria_" + key) ?? fallback;
@@ -419,22 +453,22 @@ const line = h("input", { type: "text", maxLength: 600, autocomplete: "off", "ar
 const say = h("button", { type: "submit" }, "Say");
 const dictate = h("button", { type: "button", hidden: !Recognition, title: "Dictate with the microphone", on: { click: toggleDictation } }, "Dictate");
 const visitor = h("input", { type: "text", maxLength: 40, value: saved("visitor", "Visitor"), on: { change: () => save("visitor", visitor.value) } });
-const aloud = h("input", { type: "checkbox", checked: saved("aloud", "") === "yes", on: { change: () => {
+const aloud = h("input", { type: "checkbox", checked: saved("aloud", "yes") === "yes", on: { change: () => {
   save("aloud", aloud.checked ? "yes" : "");
-  if (!aloud.checked) synth.cancel();
+  if (!aloud.checked) hush();
 } } });
 const language = h("select", { on: { change: () => save("language", language.value) } }, languages.map((l) => h("option", { value: l }, l)));
 language.value = languages.includes(saved("language")) ? saved("language") : languages[0];
-synth?.getVoices(); // some browsers load the list only after the first request
+export const voice = { Recognition, aloud, visitor, language }; // the Live view speaks with the same settings
 
 const visitPanel = h("div", { className: "visitbox" }, places, talk, visitNote,
   h("form", { className: "speak", on: { submit: speakUp } }, line, dictate, say),
   h("div", { className: "voice" }, h("label", {}, "Your name ", visitor),
-    synth && h("label", {}, aloud, " Read answers aloud"),
-    (Recognition || synth) && h("label", {}, "Speech ", language)),
+    h("label", {}, aloud, " Hear people's voices"),
+    Recognition && h("label", {}, "Dictation ", language)),
   h("p", { className: "dim hint" },
     Recognition ? "Dictation is done by the browser; some browsers send the audio to their vendor's servers. " : "",
-    synth ? "Answers are read aloud on this machine." : ""));
+    "Voices are made on this machine."));
 
 const isAwake = (p) => p.asleep_until === null || view.state.hour >= p.asleep_until;
 const inPlace = (id) => people().filter((p) => p.alive && p.place === id);
@@ -446,7 +480,7 @@ function showVisit() {
   paint(places, [rooms, visit.place], () => rooms.map(([id, name, here]) => {
     const button = h("button", { "aria-pressed": String(id === visit.place), on: { click: () => {
       Object.assign(visit, { place: id, note: "" });
-      synth?.cancel();
+      hush();
       showVisit();
       talk.scrollTop = talk.scrollHeight;
     } } }, h("b", {}, name), h("span", { className: here ? "" : "dim" }, here || "nobody here"));
@@ -478,7 +512,7 @@ async function pollTalk() {
   if (!fresh.length) return;
   visit.last = fresh.at(-1).id;
   visit.talk = [...visit.talk, ...fresh].slice(-500);
-  if (live && aloud.checked) fresh.filter((e) => e.data?.to_visitor && e.place === visit.place).forEach(readAloud);
+  if (live && aloud.checked && !document.querySelector(".keeper.watching")) fresh.filter((e) => e.data?.to_visitor && e.place === visit.place).forEach(readAloud);
   showVisit();
 }
 
@@ -512,17 +546,18 @@ async function speakUp(event) {
 function showDictation() {
   dictate.textContent = visit.hearing ? "Stop" : "Dictate";
   dictate.classList.toggle("on", Boolean(visit.hearing));
+  document.dispatchEvent(new CustomEvent("dictation", { detail: Boolean(visit.hearing) }));
 }
 
-function toggleDictation() {
+function toggleDictation(event, input = line) {
   if (visit.hearing) return visit.hearing.stop();
-  synth?.cancel();
-  const hearing = new Recognition(), before = line.value.trim();
+  hush();
+  const hearing = new Recognition(), before = input.value.trim();
   Object.assign(hearing, { lang: language.value, interimResults: true, continuous: true });
   hearing.onresult = (event) => {
     if (visit.hearing !== hearing) return;
     const heard = [...event.results].map((r) => r[0].transcript.trim()).join(" ");
-    line.value = [before, heard].filter(Boolean).join(" ").slice(0, line.maxLength);
+    input.value = [before, heard].filter(Boolean).join(" ").slice(0, input.maxLength);
   };
   hearing.onerror = (event) => {
     if (visit.hearing !== hearing) return;
@@ -533,7 +568,7 @@ function toggleDictation() {
     if (visit.hearing !== hearing) return;
     visit.hearing = null;
     showDictation();
-    line.focus();
+    input.focus();
   };
   visit.hearing = hearing;
   visit.note = "";
@@ -541,19 +576,8 @@ function toggleDictation() {
   showDictation();
 }
 
-// Only voices installed on this machine: a browser may also offer ones that send the text away.
 function readAloud(e) {
-  const local = synth.getVoices().filter((v) => v.localService && !NOVELTY.test(v.name));
-  const spoken = local.filter((v) => v.lang.slice(0, 2) === language.value.slice(0, 2));
-  const voices = spoken.length ? spoken : local;
-  if (!voices.length) {
-    visit.note = "This browser offers no voice installed on this machine.";
-    return;
-  }
-  const words = new SpeechSynthesisUtterance(e.text);
-  words.voice = voices[Object.keys(view.state.people).indexOf(e.actor) % voices.length];
-  words.lang = words.voice.lang;
-  synth.speak(words);
+  speak(e.actor, e.text, { stage: view.state.people[e.actor]?.stage, answer: true });
 }
 
 // ---- once a second

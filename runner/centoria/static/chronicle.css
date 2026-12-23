@@ -1,0 +1,13 @@
+/* The Chronicle tab, the digest button in the header and the nightly diff of a memory. */
+.tabs { flex-wrap: wrap; }
+#gone { border-color: var(--accent); }
+.link { background: none; border: 0; padding: 0; color: var(--accent); text-align: left; }
+.link:hover:enabled { background: none; text-decoration: underline; }
+.slowly { display: block; margin: 6px 0; }
+.firsts { list-style: none; margin: 4px 0 0; padding: 0; }
+.firsts li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+.firsts time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.firsts p { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.tab h3 + .lines { margin-bottom: 10px; }
+.diff del { color: var(--wait); }
+.diff ins { text-decoration: none; background: color-mix(in srgb, var(--g3) 24%, transparent); border-radius: 3px; padding: 0 2px; }

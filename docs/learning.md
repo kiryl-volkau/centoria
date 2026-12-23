@@ -4,6 +4,14 @@ Research directions for Centoria. The first run needs a working local model and 
 of experience. The training ideas below are optional. Nothing here prescribes a model,
 a training framework or a second stack for the PoC.
 
+## What has been tried
+
+One [experiment](../experiments/learning/README.md), apart from the world, trained a small adapter
+per inhabitant on a 1.7-billion-parameter model in about half a minute a night, and the adapter held
+most of one day's facts. Notes in the prompt recalled as much or more in every comparison, and
+training removed the model's ability to say it does not know something, so the world keeps nightly
+notes.
+
 ## Start with one question
 
 If a resident invents something and dies, can a child born later use it? A book might

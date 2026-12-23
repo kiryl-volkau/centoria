@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""The yard: runs apps from hub repositories, keeps them up and serves each at http://yard/NAME/.
+
+Run with no argument it is the yard itself. "yard ctl" hands one request from stdin to it:
+a line of JSON and, for a deploy, the repository as a tar.gz after that line.
+"""
+import html
+import http.client
+import http.server
+import io
+import json
+import os
+import re
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import tarfile
+import threading
+import time
+
+ROOT = "/srv/yard"
+CONTROL = "/run/yard/control"  # in a directory only root can enter, so that no app can use it
+MOST_APPS, LOG, UNPACKED, FILES, BODY = 30, 32000, 100 << 20, 5000, 10 << 20
+HOP = {"connection", "keep-alive", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade"}
+apps, changing = {}, threading.Lock()
+
+# An app that outgrows the yard's memory is stopped before the yard is.
+LIMITS = 'ulimit -u 64 -f 131072; echo 500 > /proc/self/oom_score_adj; exec "$@"'
+
+
+class Refused(Exception):
+    pass
+
+
+def how(code):
+    """The command that starts what is in a directory, or None."""
+    has = lambda name: os.path.isfile(os.path.join(code, name))
+    if has("run"):
+        with open(os.path.join(code, "run"), "rb") as f:
+            script = f.read(2) == b"#!"
+        return ["./run"] if script else ["bash", "run"]
+    for name in ("app.py", "main.py", "server.py"):
+        if has(name):
+            return ["python3", name]
+    for name in ("app.js", "server.js", "index.js"):
+        if has(name):
+            return ["node", name]
+    if has("index.html"):
+        return ["sh", "-c", 'exec python3 -m http.server "$PORT"']
+    return None
+
+
+class App:
+    def __init__(self, record):
+        self.record, self.process, self.log, self.hits = record, None, bytearray(), {}
+        self.lock, self.tries, self.again, self.since = threading.RLock(), 0, 0, 0
+        self.dir = os.path.join(ROOT, record["name"])
+
+    def note(self, data):
+        self.log += data
+        del self.log[:-LOG]
+
+    def start(self):
+        r = self.record
+        env = {"PORT": str(r["port"]), "DATA": f"{self.dir}/data", "HOME": f"{self.dir}/data", "NAME": r["name"],
+               "PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONUNBUFFERED": "1",
+               "PYTHONDONTWRITEBYTECODE": "1"}
+        self.since = time.time()
+        try:
+            self.process = subprocess.Popen(
+                ["bash", "-c", LIMITS, "_", *how(f"{self.dir}/code")], cwd=f"{self.dir}/code", env=env,
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
+                user=r["uid"], group=r["uid"], extra_groups=[])
+        except (OSError, TypeError, subprocess.SubprocessError) as e:
+            self.note(f"[could not start: {e}]\n".encode())
+            self.failed()
+            return
+        threading.Thread(target=self.listen, args=(self.process.stdout,), daemon=True).start()
+
+    def listen(self, pipe):
+        while data := pipe.read1(4096):
+            self.note(data)
+
+    def failed(self):
+        self.process = None
+        self.tries = 1 if time.time() - self.since > 60 else self.tries + 1
+        self.again = time.time() + min(60, 2 ** self.tries)
+
+    def tend(self):
+        """Notice an app that ended, and start it again after a while."""
+        with self.lock:
+            if self.record["stopped"]:
+                return
+            if self.process and self.process.poll() is not None:
+                self.note(f"[ended with exit code {self.process.returncode}]\n".encode())
+                self.kill()
+                self.failed()
+            elif not self.process and time.time() >= self.again:
+                self.start()
+
+    def kill(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(2)
+            except subprocess.TimeoutExpired:
+                pass
+        subprocess.run(["pkill", "-KILL", "-u", str(self.record["uid"])], check=False)
+        if self.process:
+            self.process.wait()
+        self.process = None
+
+    def port(self):
+        """Where the app listens: the port it was given, or another one it chose itself."""
+        found = set()
+        for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+            try:
+                with open(table) as f:
+                    rows = [line.split() for line in f][1:]
+            except OSError:
+                continue
+            found |= {int(r[1].rsplit(":", 1)[1], 16) for r in rows if r[3] == "0A" and int(r[7]) == self.record["uid"]}
+        return self.record["port"] if self.record["port"] in found else min(found, default=None)
+
+    def shown(self):
+        r = self.record
+        state = "stopped" if r["stopped"] else "up" if self.port() else "down"
+        return {"name": r["name"], "owner": r["owner"], "repo": r["repo"], "commit": r["commit"], "state": state,
+                "address": f"http://yard/{r['name']}/", "hits": dict(self.hits)}
+
+
+def save():
+    with open(f"{ROOT}/apps.json.new", "w") as f:
+        json.dump([a.record for a in apps.values()], f)
+    os.replace(f"{ROOT}/apps.json.new", f"{ROOT}/apps.json")
+
+
+# ---- what the world asks of the yard
+
+def unpack(data, into):
+    total = 0
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r|gz") as tar:
+        for n, member in enumerate(tar):
+            total += member.size
+            if total > UNPACKED or n > FILES:
+                raise Refused("the repository is too large for the yard")
+            path = member.name.partition("/")[2]  # the hub puts everything in one directory
+            if path:
+                tar.extract(member.replace(name=path, deep=False), into, filter="data")
+
+
+def deploy(ask, data):
+    name = ask["name"]
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,30}", name):
+        raise Refused("an app's name has only lowercase letters, digits and dashes")
+    with changing:
+        app = apps.get(name)
+        if not app and len(apps) >= MOST_APPS:
+            raise Refused(f"the yard holds {MOST_APPS} apps and is full")
+        home = os.path.join(ROOT, name)
+        fresh = f"{home}/fresh"
+        shutil.rmtree(fresh, ignore_errors=True)
+        os.makedirs(fresh)
+        try:
+            unpack(data, fresh)
+            if not how(fresh):
+                raise Refused("nothing to start: the repository has no run, app.py, main.py, server.py, app.js, "
+                              "server.js, index.js or index.html at its top")
+        except (Refused, tarfile.TarError, OSError) as e:
+            shutil.rmtree(fresh if app else home, ignore_errors=True)
+            raise Refused(str(e))
+        if not app:
+            taken = {a.record["uid"] for a in apps.values()}
+            slot = next(i for i in range(MOST_APPS) if 20001 + i not in taken)
+            app = App({"name": name, "owner": ask["owner"], "uid": 20001 + slot, "port": 9001 + slot})
+        with app.lock:
+            app.kill()
+            app.record.update(repo=ask["repo"], commit=ask["commit"], stopped=False)
+            shutil.rmtree(f"{home}/code", ignore_errors=True)
+            os.rename(fresh, f"{home}/code")
+            os.makedirs(f"{home}/data", exist_ok=True)
+            if os.path.isfile(f"{home}/code/run"):
+                os.chmod(f"{home}/code/run", 0o755)
+            subprocess.run(["chown", "-Rh", f"{app.record['uid']}:{app.record['uid']}", home], check=True)
+            os.chmod(home, 0o700)
+            app.log.clear()
+            app.tries = 0
+            apps[name] = app
+            save()
+            app.start()
+    for _ in range(30):
+        if app.port() or not app.process or app.process.poll() is not None:
+            break
+        time.sleep(0.2)
+    return {**app.shown(), "log": app.log.decode(errors="replace")[-1500:]}
+
+
+def stop(ask, _):
+    app = known(ask)
+    with app.lock:
+        app.record["stopped"] = True
+        app.kill()
+        app.note(b"[stopped]\n")
+    with changing:
+        save()
+    return app.shown()
+
+
+def known(ask):
+    if ask["name"] not in apps:
+        raise Refused(f"there is no app named {ask['name']}")
+    return apps[ask["name"]]
+
+
+ASKED = {"deploy": deploy, "stop": stop,
+         "logs": lambda ask, _: {"log": known(ask).log.decode(errors="replace")[-4000:]}}
+
+
+class Control(socketserver.StreamRequestHandler):
+    def handle(self):
+        try:
+            ask = json.loads(self.rfile.readline())
+            answer = ASKED[ask["op"]](ask, self.rfile.read())
+        except Refused as e:
+            answer = {"error": str(e)}
+        except Exception as e:
+            answer = {"error": f"the yard failed: {type(e).__name__}: {e}"}
+        self.wfile.write(json.dumps(answer).encode())
+
+
+class ControlServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+def ctl():
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(CONTROL)
+        s.sendall(sys.stdin.buffer.read())
+        s.shutdown(socket.SHUT_WR)
+        while data := s.recv(65536):
+            sys.stdout.buffer.write(data)
+
+
+# ---- the addresses
+
+class Front(http.server.BaseHTTPRequestHandler):
+    timeout = 60
+
+    def log_message(self, *_):
+        pass
+
+    def answer(self, status, text, kind="text/plain; charset=utf-8", **headers):
+        body = text.encode()
+        self.send_response_only(status)
+        for key, value in {"Content-Type": kind, "Content-Length": str(len(body)), **headers}.items():
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def any(self):
+        path, _, query = self.path.partition("?")
+        if path == "/.apps":
+            return self.answer(200, json.dumps([a.shown() for a in list(apps.values())]), "application/json")
+        if path == "/":
+            rows = "".join(f'<li><a href="/{a["name"]}/">{a["name"]}</a>, {html.escape(a["owner"])}, {a["state"]}</li>'
+                           for a in (x.shown() for x in list(apps.values())))
+            return self.answer(200, f"<!doctype html><title>The yard</title><h1>The yard</h1><ul>{rows}</ul>",
+                               "text/html; charset=utf-8")
+        name, slash, rest = path[1:].partition("/")
+        app = apps.get(name)
+        if not app:
+            return self.answer(404, "There is no such app in the yard.\n")
+        if not slash:
+            return self.answer(301, "", Location=f"/{name}/" + (f"?{query}" if query else ""))
+        port = app.port()
+        if not port:
+            return self.answer(503, f"{name} is {app.shown()['state']}.\n")
+        client = self.client_address[0]
+        app.hits[client] = app.hits.get(client, 0) + 1
+        self.forward(name, port, "/" + rest + (f"?{query}" if query else ""))
+
+    def forward(self, name, port, target):
+        size = self.headers.get("Content-Length", "0")
+        if "Transfer-Encoding" in self.headers or not size.isdigit() or int(size) > BODY:
+            return self.answer(413, "The yard passes on bodies of a stated length, up to 10 MB.\n")
+        body = self.rfile.read(int(size)) if int(size) else None
+        link = http.client.HTTPConnection("localhost", port, timeout=30)
+        try:
+            link.putrequest(self.command, target, skip_host=True, skip_accept_encoding=True)
+            for key, value in self.headers.items():
+                if key.lower() not in HOP | {"accept-encoding", "x-forwarded-for", "x-forwarded-prefix"}:
+                    link.putheader(key, value)
+            link.putheader("X-Forwarded-For", self.client_address[0])
+            link.putheader("X-Forwarded-Prefix", "/" + name)
+            link.putheader("Connection", "close")
+            link.endheaders(body)
+            reply = link.getresponse()
+        except Exception as e:
+            link.close()
+            return self.answer(502, f"{name} did not answer: {type(e).__name__}\n")
+        # An app is written as if it had the whole address to itself; its links are moved under /NAME/.
+        page, length = None, reply.getheader("Content-Length", "")
+        try:
+            if reply.getheader("Content-Type", "").startswith("text/html") and self.command != "HEAD" \
+                    and not reply.getheader("Content-Encoding") and length.isdigit() and int(length) < BODY:
+                page = re.sub(rb"""(\b(?:href|src|action|formaction)\s*=\s*["']?|\bfetch\(\s*["'`])/(?!/|%s/)""" % name.encode(),
+                              rb"\1/%s/" % name.encode(), reply.read())
+            self.send_response_only(reply.status, reply.reason)
+            for key, value in reply.getheaders():
+                low = key.lower()
+                if low in HOP or low == "content-length" and page is not None:
+                    continue
+                if low == "location":
+                    value = re.sub(r"^https?://%s(?=/|$)" % re.escape(self.headers.get("Host", "yard")), "", value) or "/"
+                    if value.startswith("/") and not value.startswith(("//", f"/{name}/")):
+                        value = f"/{name}{value}"
+                elif low == "set-cookie":
+                    value = re.sub(r"(?i)(;\s*path=)/(?=;|$)", rf"\1/{name}/", value)
+                self.send_header(key, value)
+            if page is not None:
+                self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            if page is not None:
+                self.wfile.write(page)
+            else:
+                while data := reply.read1(65536):
+                    self.wfile.write(data)
+        except (OSError, http.client.HTTPException):
+            self.close_connection = True
+        finally:
+            link.close()
+
+    do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = any
+
+
+def main():
+    os.makedirs(ROOT, exist_ok=True)
+    os.chmod(ROOT, 0o711)
+    os.makedirs(os.path.dirname(CONTROL), mode=0o700, exist_ok=True)
+    if os.path.exists(CONTROL):
+        os.remove(CONTROL)
+    if os.path.exists(f"{ROOT}/apps.json"):
+        with open(f"{ROOT}/apps.json") as f:
+            apps.update((r["name"], App(r)) for r in json.load(f))
+    threading.Thread(target=ControlServer(CONTROL, Control).serve_forever, daemon=True).start()
+    front = http.server.ThreadingHTTPServer(("", 80), Front)
+    front.daemon_threads = True
+    threading.Thread(target=front.serve_forever, daemon=True).start()
+    while True:
+        for app in list(apps.values()):
+            try:
+                app.tend()
+            except Exception as e:  # one app must not stop the yard
+                app.note(f"[the yard: {e}]\n".encode())
+        time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    ctl() if sys.argv[1:] == ["ctl"] else main()

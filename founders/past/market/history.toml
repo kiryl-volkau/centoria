@@ -1,0 +1,102 @@
+[[commits]]
+day = -8
+hour = 9
+author = "Piet"
+message = "A page of offers"
+files = "1"
+
+[[commits]]
+day = -7
+hour = 10
+author = "Rook"
+message = "Offers survive a restart"
+files = "2"
+
+[[commits]]
+day = -7
+hour = 14
+author = "Piet"
+message = "Start on taking an offer. Not done, my hour is up"
+files = "3"
+
+[[commits]]
+day = -6
+hour = 11
+author = "Rook"
+message = """Say in the README where it stopped
+
+Piet died this morning."""
+files = "4"
+
+[[issues]]
+day = -7
+hour = 11
+author = "Bram"
+title = "The hub's part of each sale"
+body = "This lives on the hub and people will be paid through it. One credit in ten to the North rooms is fair. It could go in before the taking is written, so that it does not have to be added later."
+[[issues.comments]]
+day = -7
+hour = 11
+author = "Rook"
+body = "Nobody has sold anything yet and you have already found your part of it."
+[[issues.comments]]
+day = -7
+hour = 12
+author = "Bram"
+body = "Someone gets up at night when the hub is full. It is not you. You left."
+[[issues.comments]]
+day = -7
+hour = 12
+author = "Piet"
+body = "No. If it takes a part for your house I will delete it, and you can keep the hub and have nothing on it."
+[[issues.comments]]
+day = -7
+hour = 13
+author = "Bram"
+body = "You read a whole paper to the Hall about how nothing here is kept. Now you are worried about what happens to your page."
+[[issues.comments]]
+day = -7
+hour = 13
+author = "Isolt"
+body = "This is the eighth day for both of you. I am asking, as the sister of one and the friend of the other, whether this is what it is being spent on."
+[[issues.comments]]
+day = -7
+hour = 15
+author = "Piet"
+body = "It was spent on it."
+
+[[issues]]
+day = -7
+hour = 15
+author = "Jory"
+title = "Taking an offer does nothing"
+body = "/take says it is not finished. I wanted Hob's soup."
+[[issues.comments]]
+day = -7
+hour = 15
+author = "Piet"
+body = "It is not finished. Hob is nine steps from you."
+
+[[issues]]
+day = -6
+hour = 14
+author = "Isolt"
+title = "Two offers at the same moment and one is lost"
+body = "The file is read, changed and written back with nothing holding it in between. Rook and I posted from both machines at once and only one stayed."
+[[issues.comments]]
+day = -6
+hour = 15
+author = "Rook"
+body = "True. I wrote that part. I do not have the heart for it this week, and today is all the week I have."
+
+[[issues]]
+day = -2
+hour = 10
+author = "Edda"
+title = "Is anyone keeping this?"
+body = "It still starts. Two of the three offers in it are from people who are dead."
+[[issues.comments]]
+day = -1
+hour = 9
+author = "Jory"
+body = "No."

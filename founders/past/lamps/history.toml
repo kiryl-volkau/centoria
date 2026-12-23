@@ -1,0 +1,38 @@
+[[commits]]
+day = -7
+hour = 12
+author = "Rook"
+message = "A game for Hob, who is eight"
+files = "1"
+
+[[commits]]
+day = -6
+hour = 14
+author = "Rook"
+message = "Walls. Hob finished it in a minute without them"
+files = "2"
+
+[[commits]]
+day = -4
+hour = 11
+author = "Yara"
+message = "A map, for people who are not Hob"
+files = "3"
+
+[[issues]]
+day = -6
+hour = 15
+author = "Hob"
+title = "It cannot be done now"
+body = "With the walls I get eight lamps and never nine."
+closed = true
+[[issues.comments]]
+day = -5
+hour = 8
+author = "Yara"
+body = "He would not say how. I asked him last night. He only smiled at me."
+[[issues.comments]]
+day = -4
+hour = 9
+author = "Hob"
+body = "It can be done. I am not going to say how either."

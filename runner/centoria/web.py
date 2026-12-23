@@ -9,8 +9,12 @@ from pathlib import Path
 
 from aiohttp import web
 
+from . import chronicle, gifts, voice
+from .social import SocialError
+
 STATIC = Path(__file__).parent / "static"
 COOKIE = "centoria_keeper"
+SIGNED_IN = web.AppKey("signed_in", object)  # apps.py asks it who may open apps
 SESSION_SECONDS = 30 * 24 * 3600
 POST_LIMIT, LETTER_LIMIT, TITLE_LIMIT, DOCUMENT_LIMIT = 1000, 4000, 200, 40000
 VISIT_LIMIT, VISITOR_LIMIT = 600, 40
@@ -55,6 +59,8 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
             response = await handler(request)
         except Refused as refused:
             response = web.json_response({"error": refused.text}, status=refused.status)
+        except SocialError as error:
+            response = web.json_response({"error": str(error)}, status=error.status if error.status in (400, 403, 404, 422) else 502)
         except web.HTTPException as error:
             if error.status < 400:
                 error.headers.update(HEADERS)
@@ -73,10 +79,35 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
         if request.get("name"):
             happened(request["name"], kind, text, {"ids": [r["id"] for r in rows][:50]})
 
+    async def social(request):
+        """The social server, with an account for whoever asks; None when the feed lives in this runner."""
+        server = getattr(world.machines, "social", None)
+        if server and request.get("name"):
+            await server.add_person(request["name"])
+        return server
+
+    async def network(request):
+        server = await social(request)
+        if not server:
+            raise Refused(404, "the feed has only posts and replies")
+        return server, request["name"]
+
     async def feed(request):
         limit = max(1, min(number(request, "limit", 30), 200))
-        rows = store.rows("select * from posts order by id desc limit ?", limit)
-        seen(request, "browse", "read the feed", rows)
+        name, by, followed = request.get("name"), clean(request.query.get("by", "")), "followed" in request.query
+        server = await social(request)
+        if server:
+            try:
+                rows = await server.posts(name, limit, by, followed and bool(name))
+            except SocialError:
+                if name:
+                    raise
+                server = None  # the Keeper still sees the runner's own record
+        if not server:
+            rows = store.rows("select * from posts where ? in ('', lower(author)) order by id desc limit ?",
+                              by.lower(), limit)
+        seen(request, "browse", f"read the posts of {by}" if by else
+             "read the posts of those they follow" if followed else "read the feed", rows)
         return web.json_response(rows)
 
     async def post(request):
@@ -85,11 +116,57 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
         if reply_to is not None and not (type(reply_to) is int and 0 < reply_to < 2**63
                                          and store.rows("select id from posts where id = ?", reply_to)):
             raise Refused(404, "there is no such post to reply to")
-        day, hour = world.now()
-        id = store.run("insert into posts(day, hour, author, text, reply_to) values(?,?,?,?,?)",
-                       day, hour, request["name"], text, reply_to)
-        happened(request["name"], "post", text, {"id": id, "reply_to": reply_to})
+        name, (day, hour) = request["name"], world.now()
+        server = await social(request)
+        if server:
+            id = await server.post(day, hour, name, text, reply_to)
+        else:
+            id = store.run("insert into posts(day, hour, author, text, reply_to) values(?,?,?,?,?)",
+                           day, hour, name, text, reply_to)
+        happened(name, "post", text, {"id": id, "reply_to": reply_to})
         return web.json_response({"id": id})
+
+    async def like(request):
+        server, name = await network(request)
+        id = (await read(request)).get("id")
+        if type(id) is not int or not 0 < id < 2**63:
+            raise Refused(400, "id is the number of a post")
+        await server.like(name, id)
+        happened(name, "like", f"liked post #{id}", {"id": id})
+        return web.json_response({"id": id})
+
+    async def follow(request):
+        server, name = await network(request)
+        body = await read(request)
+        on = body.get("on", True) is not False
+        other = await server.follow(name, words(body, "name", TITLE_LIMIT), on)
+        happened(name, "follow", f"{'followed' if on else 'stopped following'} {other}", {"name": other, "on": on})
+        return web.json_response({"name": other})
+
+    async def notices(request):
+        server, name = await network(request)
+        rows = await server.notices(name)
+        happened(name, "browse", "read their notices on the feed", {"ids": [r["post"] for r in rows if r["post"]]})
+        return web.json_response(rows)
+
+    async def profile(request):
+        server, name = await network(request)
+        if request.method == "POST":
+            text = words(await read(request), "text", POST_LIMIT)
+            await server.describe(name, text)
+            happened(name, "profile", text, None)
+        found = await server.profile(name, clean(request.query.get("name", "")) or name)
+        if request.method == "GET":
+            happened(name, "browse", f"read the profile of {found['name']}", {"name": found["name"]})
+        return web.json_response(found)
+
+    async def about_feed(request):
+        server, name = await network(request)
+        text = words(await read(request), "text", POST_LIMIT) if request.method == "POST" else None
+        answer = await server.about(name, text)
+        if text:
+            happened(name, "profile", f"changed what the social server says about itself: {text}", None)
+        return web.json_response(answer)
 
     async def letters(request):
         name = request["name"]
@@ -174,11 +251,15 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
         return web.FileResponse(STATIC / "index.html")
 
     def overview():
-        state = {k: v for k, v in world.state.items() if k != "board"}
+        state = {k: v for k, v in world.state.items() if k not in ("board", "feet")}
+        state["visitor"] = world.visitor
         board = world.state["board"]
+        state["hours"] = [board["time"]["first_hour"], board["time"]["hours_per_day"]]
         state["normal_delay"] = board["time"]["day_seconds"] / board["time"]["hours_per_day"]
-        state["models"] = sorted({p["model"] for p in world.state["people"].values()})
-        state["people"] = {name: {k: v for k, v in p.items() if k not in ("memory", "today")}
+        state["paid"] = world.mind.paid() if hasattr(world.mind, "paid") else None
+        state["models"] = sorted({p["model"] for p in world.state["people"].values() if p["model"]})
+        state["people"] = {name: {**{k: v for k, v in p.items() if k not in ("memory", "today")},
+                                  "doing": world.posture(p)}
                            for name, p in state["people"].items()}
         state["last"] = {t: store.rows(f"select coalesce(max(id), 0) id from {t}")[0]["id"]
                          for t in ("events", "posts", "mail", "docs")}
@@ -186,6 +267,18 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
             "select place, actor, text, day, hour, max(id) id from events"
             " where kind = 'say' and id > ? group by place", state["last"]["events"] - 1000)
         return state
+
+    async def land(request):
+        return web.json_response(world.land.public(world.state["graves"]))
+
+    async def visitor(request):
+        body = await keeper_body(request)
+        x, z, present = body.get("x"), body.get("z"), body.get("present", True)
+        if not (type(present) is bool and all(type(n) in (int, float) and math.isfinite(n) for n in (x, z))):
+            raise Refused(400, "x and z are numbers, present is a boolean")
+        world.visitor = {"x": max(0, min(x, world.land.w - 1)), "z": max(0, min(z, world.land.d - 1)), "present": present}
+        near = [p["name"] for p in world.living() if present and world.visitor_near(p)]
+        return web.json_response({"near": near})
 
     async def state(request):
         return web.json_response(overview())
@@ -195,6 +288,45 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
         rows = store.events(number(request, "after", 0), request.query.get("actor"), kinds,
                             max(1, min(number(request, "limit", 200), 500)))
         return web.json_response(unpack(rows))
+
+    closing = asyncio.Event()
+
+    async def stream(request):
+        """The log as it is written, as server-sent events. A browser that reconnects names the last one it saw."""
+        seen_last = request.headers.get("Last-Event-ID", "")
+        after = int(seen_last) if seen_last.isdecimal() and len(seen_last) <= 18 else number(request, "after", 0)
+        after = min(after, store.rows("select coalesce(max(id), 0) id from events")[0]["id"])
+        response = web.StreamResponse(headers={**HEADERS, "Content-Type": "text/event-stream"})
+        await response.prepare(request)
+        quiet = 0
+        try:
+            await response.write(b"retry: 2000\n\n")
+            while not closing.is_set():
+                rows = unpack(store.events(after, limit=500))
+                for row in rows:
+                    after = row["id"]
+                    await response.write(f"id: {after}\ndata: {json.dumps(row)}\n\n".encode())
+                quiet = 0 if rows else quiet + 1
+                if quiet and quiet % 40 == 0:  # a dead connection is noticed only by writing to it
+                    await response.write(b": still here\n\n")
+                await asyncio.sleep(0.3)
+        except ConnectionError:
+            pass
+        return response
+
+    async def close_streams(app):
+        closing.set()
+
+    async def speak(request):
+        """GET /k/voice?name=NAME&text=TEXT: the words in that person's own voice, a WAV."""
+        name, text = request.query.get("name", ""), clean(request.query.get("text", ""))
+        someone = world.state["people"].get(name)
+        if not someone or not text.strip():
+            raise Refused(404 if text.strip() else 400, "a voice needs the name of a person and a text")
+        path = await voice.spoken(f"/data/{world.id}/voice", name, voice.stage(someone, world.state["board"]["life"]), text)
+        if not path:
+            raise Refused(503, "the voice service does not answer")
+        return web.FileResponse(path)
 
     async def person(request):
         name = request.match_info["name"]
@@ -239,7 +371,8 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
 
     async def visit(request):
         body = await keeper_body(request)
-        place, text = words(body, "place", TITLE_LIMIT), words(body, "text", VISIT_LIMIT)
+        place = words(body, "place", TITLE_LIMIT) if body.get("place") not in (None, "") else ""
+        text = words(body, "text", VISIT_LIMIT)
         name = words(body, "name", VISITOR_LIMIT) if body.get("name") not in (None, "") else "Visitor"
         try:
             return web.json_response(await world.visit(name, place, text))
@@ -247,20 +380,27 @@ def make_app(world, keeper_user: str, keeper_password: str, secret: str) -> web.
             raise Refused(400, str(error))
 
     app = web.Application(middlewares=[guard])
+    app.on_shutdown.append(close_streams)
+    app[SIGNED_IN] = signed_in
     app.add_routes([
         web.get("/api/feed", feed), web.post("/api/feed", post),
+        web.post("/api/feed/like", like), web.post("/api/feed/follow", follow), web.get("/api/feed/notices", notices),
+        web.get("/api/feed/profile", profile), web.post("/api/feed/profile", profile),
+        web.get("/api/feed/about", about_feed), web.post("/api/feed/about", about_feed),
         web.get("/api/mail", letters), web.post("/api/mail", send),
         web.get("/api/library", library), web.post("/api/library", publish),
         web.get(r"/api/library/{id:[0-9]{1,18}}", document),
         web.get("/login", login_page), web.post("/login", login), web.post("/logout", logout),
         web.get("/", page),
-        web.get("/k/state", state), web.get("/k/events", events), web.get("/k/people/{name}", person),
+        web.get("/k/land", land), web.post("/k/visitor", visitor), web.get("/k/state", state), web.get("/k/events", events), web.get("/k/stream", stream), web.get("/k/people/{name}", person), web.get("/k/voice", speak),
         web.get(r"/k/turns/{id:[0-9]{1,18}}", turn), web.get("/k/feed", feed), web.get("/k/mail", all_mail),
         web.get("/k/library", library), web.get(r"/k/library/{id:[0-9]{1,18}}", document),
         web.get("/k/repos", repos), web.get("/k/days", days), web.post("/k/control", control),
         web.post("/k/visit", visit),
         web.static("/static", STATIC),
     ])
+    chronicle.install(app, world, keeper_user)
+    gifts.install(app, world)
     return app
 
 

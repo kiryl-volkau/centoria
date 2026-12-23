@@ -3,20 +3,36 @@ Your files are in your home directory. Each computer keeps its own. The director
 A program listening on a port here is reachable from the other computers as http://HOSTNAME:PORT (hostname prints this computer's name). w3m -dump URL shows a page as text.
 
 hub                                list repositories on the hub
-hub new NAME [DESCRIPTION]         create a repository of your own
+hub new NAME [DESCRIPTION]         create a repository of your own and its directory NAME here
+hub push [MESSAGE]                 commit all files of the directory you are in and send them to its repository
+hub get OWNER/NAME                 copy a repository to a directory here
 hub show OWNER/NAME                description, files and README
+hub show OWNER/NAME/FILE           one file of a repository
 hub issues OWNER/NAME              open issues
 hub issue OWNER/NAME TITLE [BODY]  open an issue
 feed                               latest public posts
-feed post TEXT                     post publicly
+feed post "TEXT"                   post publicly
 feed reply ID TEXT                 reply to a post
+feed like ID                       like a post
+feed notices                       who followed you, liked or answered your posts
+feed by NAME                       one person's posts
+feed follow NAME                   follow a person ("unfollow" ends it)
+feed followed                      latest posts of the people you follow
+feed profile [NAME]                a person's profile, or your own
+feed describe TEXT                 write what your profile says about you
+feed about [TEXT]                  what the social server says about itself; administrators can change it
 mail                               your letters; marks them read
 mail read ID                       one letter in full
 mail send NAME TEXT                send a letter
 library                            list published documents
 library search WORDS               documents containing the words
 library read ID                    one document in full
-library publish TITLE FILE         publish a file ("-" reads stdin); the same title again makes a new edition
+library publish "TITLE" FILE       publish a file ("-" reads stdin); the same title again makes a new edition
+deploy OWNER/REPO [NAME]           run a hub repository as an app in the yard, or run its latest commit; NAME is the repository's name if left out
+apps                               list apps: name, owner, address, up, down or stopped
+apps logs NAME                     what an app printed
+apps stop NAME                     stop an app that is yours or comes from a repository you can push to
 help                               this text
 
 Repositories are at http://hub:3000/OWNER/NAME.git. git is signed in with your account.
+The yard is a machine that is always on. An app there is reachable from every computer at http://yard/NAME/ and is started again when it ends. The yard starts the file named run, app.py, main.py, server.py, app.js, server.js, index.js or index.html at the top of the repository. The app listens on the port in the variable PORT; files it writes in the directory in DATA outlive a new deploy.

@@ -1,0 +1,6 @@
+# DAY owes|paid WHO TO-WHOM AMOUNT NOTE
+-18 owes Ansel Wenna 3 meals
+-17 owes Dorrit Wenna 2 a meal
+-16 owes Halden Wenna 4 disk work
+-14 paid Dorrit Wenna 2 given to Halden, for Bram
+-13 owes Tamsin Halden 2 a meal

@@ -34,7 +34,7 @@ One service can connect to a real product within a private experiment workspace.
 is supplied at run time. Anyone can repeat the experiment with a different product.
 
 The operator watches from a browser. The game idea is to see life unfold in a shared place,
-including who is waiting, talking, eating or working. A small floor with two occupied desks
+including who is waiting, talking, eating or working, and to walk there too. Two occupied desks
 can show something a transcript hides. Every visible action should correspond to something
 that happened on the server. The observer can leave and come back while the world keeps going.
 
@@ -54,16 +54,23 @@ The [first world](poc.md#generations-and-shared-knowledge) includes a small inte
 network and a library. A child can encounter conflicting explanations, correct an older
 book or ignore it. The Keeper supplies no answers.
 
-## Where it is heading
+## A place with a past
 
-These possibilities are outside the first stage.
+These began as later stages and are now part of the first world. The
+[architecture](architecture.md) says how far each is built.
 
-- **Founders.** A world starts with some inhabitants already in place: families who created its
-  basic services, maintain and develop them, and can hire others to work on them for money.
+- **Bodies.** An inhabitant stands somewhere on the land, walks up to a computer, sits down and
+  works there. Food is a thing that can be carried and handed over. There is land beyond the
+  settlement that nobody alive has seen.
+- **Founders.** The world begins with a history: families of unequal means, some of whom built the
+  basic services and keep them, and what their dead left behind.
 - **Visitors.** A real person can enter the world as a player, see what the inhabitants do, talk
   with them and even change the course of its history.
-- **Bodies.** An inhabitant can walk up to a computer, sit down, log in and work there. An
-  existing open-source browser engine could provide the space if movement becomes useful.
+
+## Where it is heading
+
+- **Growing up.** People pass through stages from infant to elder and have voices of their own.
+  This is being built.
 - **Minds of their own.** Inhabitants that start from the same model might acquire different
   skills, habits or conventions. The [learning experiments](learning.md) ask what survives
   when their notes, context or individual weight updates are removed.
@@ -101,6 +108,11 @@ is called a coding agent.
 
 A starting description can identify neighbors, resources and accessible services. It can give
 the price of food and the consequences of missing a meal. Leave out a mission, deadline or
-suggestion to try a particular tool. Idling is something to observe. An operator may stop a
+suggestion to try a particular tool. Beliefs, customs and history can be told as what people of the
+world hold or did, never as what the reader must do. Idling is something to observe. An operator may stop a
 loop to contain costs and record the interruption. The server enforces the world's borders
 and real spending limit independently of what an inhabitant believes.
+
+For its inhabitants the world is simply the world. Nothing they can perceive says or implies that it
+is artificial, and new things enter by causes that belong to it. A visitor is announced as someone
+from outside.

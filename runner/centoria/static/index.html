@@ -5,19 +5,26 @@
 <title>Centoria</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/live.css">
+<link rel="stylesheet" href="/static/chronicle.css">
+<link rel="stylesheet" href="/static/gifts.css">
 <script type="module" src="/static/app.js"></script>
+<script type="module" src="/static/live.js"></script>
 <body>
-<div class="keeper">
+<div class="keeper watching">
   <header class="bar">
     <h1 id="world"></h1>
+    <div class="views" id="views" role="group" aria-label="View"><button data-view="live" aria-pressed="true">Live</button><button data-view="records" aria-pressed="false">Records</button></div>
     <div class="clock" id="clock"></div>
     <button id="pause">Pause</button>
     <button id="step">Step one hour</button>
     <label class="speed">Speed <input id="speed" type="range" min="0" step="1"><output id="delay"></output></label>
+    <button id="gone" hidden></button>
     <span class="bad" id="trouble" role="status"></span>
     <a class="push" href="http://127.0.0.1:8301" target="_blank" rel="noopener">Code hub</a>
     <form method="post" action="/logout"><button>Sign out</button></form>
   </header>
+  <section class="live" id="live" aria-label="Live"></section>
   <aside class="panel pad">
     <section><table class="people" id="people"></table></section>
     <section><h2>Graveyard</h2><ul class="lines" id="graveyard"></ul></section>

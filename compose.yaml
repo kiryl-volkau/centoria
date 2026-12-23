@@ -5,7 +5,7 @@ services:
     image: centoria-runner
     init: true
     restart: "no"
-    env_file: .env
+    env_file: .env          # with the keys of paid minds, if any; the owner's shell is never a source of them
     environment:
       WORLD: ${WORLD:-first}
     volumes:
@@ -15,5 +15,24 @@ services:
     ports:
       - 127.0.0.1:8300:8000
       - 127.0.0.1:8301:3000
+      - 127.0.0.1:8302:3001
+      - 127.0.0.1:8303:8080
     extra_hosts:
       - host.docker.internal:host-gateway
+    networks: [default, speech]
+
+  # Speech for /k/voice. The runner reaches it as http://voice:5000; without it the browser's own speech is used.
+  voice:
+    build: ./voice
+    image: centoria-voice
+    init: true
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 4
+    networks: [speech]
+
+networks:
+  speech:
+    internal: true          # no way out

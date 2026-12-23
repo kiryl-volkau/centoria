@@ -207,3 +207,125 @@ These are implementation choices, not the maintainer's decisions. The
 - **Memory is rewritten each night** by the inhabitant itself within a word limit. It is the
   only personal state carried between days.
 - **No game engine.** The Keeper's page is plain HTML with a map of rooms and seats.
+
+## 20. The human experience is a browser game
+
+2026-12-23 · decided by the maintainer
+
+The human sees a crude, blocky 3D world in the style of well-known block-building games. They sign
+in with a username and password, walk and run among the inhabitants as an avatar, and talk with them
+by text and by voice. There is no desktop client.
+
+This narrows decision 14, where a game engine was optional, and extends decision 18: the visitor now
+has a body and a position. It replaces "No game engine" in decision 19 and answers the open question
+about walking characters.
+
+## 21. Inhabitants are physically present
+
+2026-12-23 · decided by the maintainer
+
+An inhabitant has a place on the land and walks. To use a computer they must stand at one, and there
+are few. Food is a physical thing that is eaten. There is land beyond the settlement to explore. In
+the maintainer's words, it must physically work and not be a set of logs.
+
+This takes up "Bodies" from the concept's later stages. It narrows decision 12: the first experiment
+is still quick, but its code is no longer as small as it can be. Decision 11 stands. Food is still
+the only built-in need, and the land adds distance and places, not hazards.
+
+## 22. For the inhabitants the world is reality
+
+2026-12-23 · decided by the maintainer
+
+The project is inspired by fiction about an accelerated simulated world whose people are born and
+raised inside it. For its inhabitants this world is simply the world. Nothing they can perceive says
+or implies that it is artificial. New things enter by causes that belong to their world.
+
+What it means: prompts, error messages, commands, handbooks and services speak from inside the world.
+A fault of the machinery reaches an inhabitant as something that happens in it. This narrows decision
+18: a visitor is still announced truthfully as coming from outside, and the world adds no
+explanation of what the outside is.
+
+## 23. The world begins with a history
+
+2026-12-23 · decided by the maintainer
+
+There were earlier generations, and what they left is there: families of unequal means, one of which
+built and keeps the code host and another the social network, a founding religion with a book and
+customs, and a library.
+
+This is designed starting state in the sense of decision 6, which it narrows in one respect: the
+starting state may hold a past, with its works, beliefs and quarrels, and not only people, computers
+and groups. The rest of decision 6 and decision 10 hold. Nobody is given an objective, a profession, a
+task or an instruction to cooperate. Lore states what people of the world believe, not what an
+inhabitant must do. This takes up "Founders" from the concept's later stages, without its hiring for
+money, and replaces the equal households of the sample board in decision 19.
+
+## 24. Use open-source software wherever it exists
+
+2026-12-23 · decided by the maintainer
+
+A service of the world is real software when there is some: a real code host, a real social server,
+real open-source projects copied into the hub at founding. Inhabitants can build applications and
+deploy them for one another.
+
+This narrows decision 7: an existing component may be added because it makes the world real, without
+waiting for a run to show the need. It replaces the feed as a table of the runner in decision 19.
+
+## 25. A seated inhabitant has a real terminal
+
+2026-12-23 · decided by the maintainer
+
+Using a computer is not limited to a menu of functions. Whoever sits at one can run any command
+there, leave programs running and type into them, within the borders of the world.
+
+This narrows decision 19, where services were used through commands run one at a time.
+
+## 26. People grow
+
+2026-12-23 · decided by the maintainer · being built when this entry was written
+
+Ages are counted in years. A life has stages from infant to elder. Parents name their children. Each
+person has a voice of their own.
+
+This extends decision 17 and replaces the newborn who acts as an adult and the ages in days of
+decision 19. Naming by the parent already exists. The rest does not until the
+[architecture](architecture.md#night-and-morning) says so.
+
+## 27. For this proof of concept, a working result comes before ceremony
+
+2026-12-23 · decided by the maintainer
+
+Working code comes before test coverage, plans and reviews. A part is tried once for real, and what
+was not checked is said plainly.
+
+This narrows decision 13 and the order of work in the [brief](first-run.md) for the proof of concept
+only. One standing rule was skipped under it, at the maintainer's request for speed: the maintainer
+normally asks to see a mockup before a screen is built, and none was shown before the game view, the
+Apps tab and the Chronicle tab. The rule itself is not withdrawn.
+
+## 28. The original purpose stays
+
+2026-12-23 · decided by the maintainer
+
+The project exists to see what inhabitants do with a real product placed among local equivalents of
+everyday services: whether they use it, build with it, and how far that goes. The product is not
+connected yet. This confirms decision 15 and supersedes nothing. The [brief](first-run.md) and the
+operator's private brief remain the source for the connection.
+
+## 29. How the second version is built
+
+2026-12-23 · chosen by the coding agent under decision 13 · reversible
+
+These choices carry out decisions 20 to 25. They replace the parts of decision 19 named there; the
+rest of it stands. The [architecture](architecture.md) describes the result.
+
+- **three.js, vendored, with no build step** for the game. The browser draws what the server says;
+  positions, walking and hearing are decided on the server.
+- **A land made from the board**, 96 by 96 paces, with walls, water and a shortest-path walk.
+- **GoToSocial for the feed**, with the runner in between, so that posts keep the world's own time and
+  every action is logged.
+- **The yard, one always-on machine**, runs apps from hub repositories. The keeper opens them on a
+  separate port, so that an inhabitant's page cannot act as the keeper.
+- **A tmux session per person and computer** as the terminal.
+- **A past written as data**: people, posts, books and repositories on the board, replayed at founding.
+- **Six inhabitants in three households**, with a ceiling of ten people.

@@ -1,0 +1,22 @@
+# DAY owes|paid WHO TO-WHOM AMOUNT NOTE
+-18 owes Ansel Wenna 3 meals
+-17 owes Dorrit Wenna 2 a meal
+-16 owes Halden Wenna 4 disk work
+-14 paid Dorrit Wenna 2 given to Halden, for Bram
+-13 owes Tamsin Halden 2 a meal
+-11 owes Rook Bram 5 beds and a pot
+-10 owes South North 1 dues
+-10 paid South North 1 dues
+-10 owes East North 1 dues
+-10 paid East North 1 dues
+-9 owes South North 1 dues
+-9 paid South North 1 dues
+-9 owes East North 1 dues
+-9 paid East North 1 dues
+-8 owes South North 1 dues
+-8 owes East North 1 dues
+-7 owes South North 1 dues
+-7 owes East North 1 dues
+-6 paid South North 2 struck out by Isolt
+-6 paid East North 2 struck out by Isolt
+-6 paid Rook Bram 2 toward the pot

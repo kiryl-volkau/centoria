@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""market: a page of things people offer, and what they ask for them."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+PORT = 8080
+OFFERS = []
+
+
+class Market(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urlsplit(self.path)
+        asked = {k: v[0] for k, v in parse_qs(url.query).items()}
+        offers = OFFERS
+        if url.path == "/":
+            lines = [f"{i}. {o['who']} offers {o['what']} for {o['price']}" for i, o in enumerate(offers, 1)]
+            self.reply(200, "\n".join(lines) or "Nothing is offered.")
+        elif url.path == "/offer" and {"who", "what", "price"} <= asked.keys():
+            offers.append({k: asked[k] for k in ("who", "what", "price")})
+            self.reply(200, f"Offer {len(offers)} is up.")
+        else:
+            self.reply(404, "There is /, and /offer?who=NAME&what=THING&price=CREDITS")
+
+    def reply(self, status, text):
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write((text + "\n").encode())
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    print(f"the market is on port {PORT}", flush=True)
+    ThreadingHTTPServer(("", PORT), Market).serve_forever()

@@ -1,0 +1,17 @@
+# NAME HOUSE BORN DIED PARENT
+Halden north -20 -12 -
+Wenna north -20 -15 -
+Dorrit south -20 -12 -
+Ansel south -20 -13 -
+Bram north -14 -6 Halden
+Piet south -14 -6 Dorrit
+Tamsin east -14 -9 Dorrit
+Isolt north -13 -5 Halden
+Rook east -13 -5 Halden
+Lys south -13 -9 Dorrit
+Hob east -8 ? Rook
+Jory south -8 ? Piet
+Edda north -7 ? Bram
+Nell south -7 ? Piet
+Yara east -7 ? Rook
+Corin north -6 ? Isolt

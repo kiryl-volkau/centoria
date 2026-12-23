@@ -1,0 +1,56 @@
+[[commits]]
+day = -15
+hour = 15
+author = "Halden"
+message = "Who owes whom"
+files = "1"
+
+[[commits]]
+day = -12
+hour = 8
+author = "Bram"
+message = "Payments, not only debts. Halden's book as he left it this morning"
+files = "2"
+
+[[commits]]
+day = -7
+hour = 15
+author = "Bram"
+message = "Dues to date"
+files = "3"
+
+[[commits]]
+day = -6
+hour = 13
+author = "Isolt"
+message = """End the dues
+
+What was not paid is struck out. What was paid stays written."""
+files = "4"
+
+[[issues]]
+day = -4
+hour = 10
+author = "Nell"
+title = "South paid three days of dues, not two"
+body = "Piet paid on days -10, -9 and -8. The book has -10 and -9. He was annoyed about the third one, and talked of it until he died, because it was the feast and no debt is asked for on a feast."
+[[issues.comments]]
+day = -4
+hour = 13
+author = "Edda"
+body = "I have looked. There is nothing for day -8 in any version of the file."
+[[issues.comments]]
+day = -4
+hour = 13
+author = "Nell"
+body = "I know there is nothing. That is the issue."
+[[issues.comments]]
+day = -3
+hour = 9
+author = "Corin"
+body = "I have given Nell a credit. It does not settle who is right."
+[[issues.comments]]
+day = -3
+hour = 10
+author = "Edda"
+body = "Then I will leave this open."

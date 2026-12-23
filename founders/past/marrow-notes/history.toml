@@ -1,0 +1,20 @@
+[[commits]]
+day = -5
+hour = 9
+author = "Nell"
+message = "Things about us"
+files = "1"
+
+[[commits]]
+day = -3
+hour = 12
+author = "Nell"
+message = "Who was whose, since people keep asking me"
+files = "2"
+
+[[commits]]
+day = 0
+hour = 15
+author = "Nell"
+message = "Sela"
+files = "3"

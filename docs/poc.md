@@ -1,9 +1,19 @@
 # Proof of concept
 
-Design for the first build. The build exists; the [architecture](architecture.md) describes it
-and lists where it differs from this design. The [decisions](decisions.md) fix the premise and
-the human experience. The example numbers and mechanics below are adjustable starting points.
-Use the [implementation brief](first-run.md) to build and verify it.
+Design for the first build, kept as it was proposed. The build has since gone further. The
+[architecture](architecture.md) describes what exists and lists
+[where it differs from this design](architecture.md#where-the-build-differs-from-the-design-in-pocmd).
+Where the two disagree, the architecture says what is true and the [decisions](decisions.md) say why:
+
+| This design | Now | Decision |
+| --- | --- | --- |
+| Four inhabitants, two equal households | Six in three unequal households, with a history | [23](decisions.md#23-the-world-begins-with-a-history) |
+| A board or a compact room view | A browser game the human walks in | [20](decisions.md#20-the-human-experience-is-a-browser-game) |
+| Places without distance, meals as a purchase | A land, bodies, food as a thing | [21](decisions.md#21-inhabitants-are-physically-present) |
+| Chat, feed and library can share one service | Real open-source servers where they exist | [24](decisions.md#24-use-open-source-software-wherever-it-exists) |
+
+The example numbers and mechanics below are adjustable starting points. Use the
+[implementation brief](first-run.md) for how to build and verify.
 
 **What happens when four inhabitants have two computers and no assignment?** Can they use
 the tools around them, organize work, start a project and keep it alive? If a real product is
@@ -120,8 +130,7 @@ even if the tab closes. The first screen should answer three questions at a glan
 - **What can I trust?** Show the actual model mode, product availability, real budget state,
   failures and interruptions. Let the operator pause, resume and stop.
 
-A browser game engine is fine if it saves work. Walking, sprites and human participation can
-wait. The observer runs no desktop client. Inhabitants may use a terminal even when the
+This design left walking and human participation for later; both are now built. The observer runs no desktop client. Inhabitants may use a terminal even when the
 human view is graphical.
 
 ## What to look for afterwards

@@ -3,6 +3,8 @@
 import json
 import netrc
 import os
+import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -82,6 +84,45 @@ def repo_path(name):
     return "/repos/" + urllib.parse.quote(name)
 
 
+def git(*args, at=".", ok=False):
+    done = subprocess.run(["git", "-C", at, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    if done.returncode and not ok:
+        fail(f"git {args[0]}: {done.stdout.strip()}")
+    return None if done.returncode else done.stdout.strip()
+
+
+def link(path, url):
+    """Make a directory a git repository whose origin is on the hub."""
+    os.makedirs(path, exist_ok=True)
+    if not os.path.exists(os.path.join(path, ".git")):
+        git("init", "-q", at=path)
+    git("remote", "remove", "origin", at=path, ok=True)
+    git("remote", "add", "origin", url, at=path)
+
+
+def push(message):
+    top = git("rev-parse", "--show-toplevel", ok=True) or os.getcwd()
+    if top == os.path.expanduser("~"):
+        fail("this is your home directory, not the directory of a repository")
+    if not git("remote", "get-url", "origin", at=top, ok=True):
+        me, name = netrc.netrc().authenticators("hub")[0], os.path.basename(top)
+        mine = hub_api("GET", "/user/repos?limit=50")
+        url = next((r["clone_url"] for r in mine if r["full_name"].lower() == f"{me}/{name}".lower()), None)
+        link(top, url or hub_api("POST", "/user/repos", {"name": name})["clone_url"])
+    git("add", "-A", at=top, ok=True)
+    if git("status", "--porcelain", at=top):
+        git("commit", "-q", "-m", message or "Update", at=top)
+    if git("rev-parse", "HEAD", at=top, ok=True) is None:
+        fail(f"{top} holds no files")
+    if git("push", "-q", "-u", "origin", "HEAD", at=top, ok=True) is None:
+        if git("pull", "-q", "--rebase", "origin", "HEAD", at=top, ok=True) is None:
+            git("rebase", "--abort", at=top, ok=True)
+        git("push", "-q", "-u", "origin", "HEAD", at=top)
+    files = git("ls-files", at=top).splitlines()
+    print("pushed to", git("remote", "get-url", "origin", at=top))
+    print("files there:", ", ".join(files[:20]) + (f" and {len(files) - 20} more" if len(files) > 20 else ""))
+
+
 def hub(args):
     match args:
         case []:
@@ -93,6 +134,21 @@ def hub(args):
         case ["new", name, *words]:
             r = hub_api("POST", "/user/repos", {"name": name, "description": " ".join(words)})
             print("created", r["full_name"], r["clone_url"])
+            link(name, r["clone_url"])
+            print(f"its directory on this computer is {os.path.abspath(name)}")
+        case ["push", *words]:
+            push(" ".join(words))
+        case ["get", name]:
+            path = os.path.abspath(name.split("/")[-1])
+            url = hub_api("GET", repo_path(name))["clone_url"]
+            if os.path.exists(path):
+                fail(f"{path} is already there")
+            git("clone", "-q", url, path)
+            print(f"copied to {path}")
+        case ["show", name] if name.strip("/").count("/") > 1:
+            owner, repo, inside = name.strip("/").split("/", 2)
+            inside = re.sub(r"^(src|raw)/branch/[^/]+/", "", inside)
+            print(hub_api("GET", f"{repo_path(owner + '/' + repo)}/raw/{urllib.parse.quote(inside)}", raw=True))
         case ["show", name]:
             path = repo_path(name)
             r = hub_api("GET", path)
@@ -124,15 +180,50 @@ def hub(args):
             usage()
 
 
+def posts(query):
+    found = world_api("GET", "/feed?limit=10" + query)
+    for p in found:
+        to = f" (reply to #{p['reply_to']})" if p["reply_to"] else ""
+        likes = f" [{p['likes']} likes]" if p.get("likes") else ""
+        print(f"#{p['id']} {when(p)} {p['author']}{to}: {line(p['text'])}{likes}")
+    if not found:
+        print("no posts")
+
+
 def feed(args):
     match args:
         case []:
-            posts = world_api("GET", "/feed?limit=10")
-            for p in posts:
-                to = f" (reply to #{p['reply_to']})" if p["reply_to"] else ""
-                print(f"#{p['id']} {when(p)} {p['author']}{to}: {line(p['text'])}")
-            if not posts:
-                print("no posts")
+            posts("")
+        case ["followed"]:
+            posts("&followed=1")
+        case ["by", name]:
+            posts("&by=" + urllib.parse.quote(name))
+        case ["follow" | "unfollow" as verb, name]:
+            other = world_api("POST", "/feed/follow", {"name": name, "on": verb == "follow"})["name"]
+            print(f"you {'now' if verb == 'follow' else 'no longer'} follow {other}")
+        case ["like", post]:
+            print(f"liked #{world_api('POST', '/feed/like', {'id': number(post)})['id']}")
+        case ["notices"]:
+            notices = world_api("GET", "/feed/notices")
+            did = {"follow": "followed you", "favourite": "liked your post", "mention": "wrote to you in"}
+            for n in notices:
+                post = f" #{n['post']}: {line(n['text'], 200)}" if n["post"] else ""
+                print(f"{n['from']} {did.get(n['kind'], n['kind'])}{post}")
+            if not notices:
+                print("no notices")
+        case ["profile"] | ["profile", _]:
+            p = world_api("GET", "/feed/profile?" + urllib.parse.urlencode({"name": "".join(args[1:])}))
+            print(p["name"] + (", administrator of the social server" if p["admin"] else "") + f" - {p['page']}")
+            print(p["about"] or "nothing written about themselves")
+            print(f"{p['posts']} posts. Followers: {', '.join(p['followers']) or 'none'}."
+                  f" Follows: {', '.join(p['following']) or 'nobody'}.")
+        case ["describe", _, *_]:
+            world_api("POST", "/feed/profile", {"text": " ".join(args[1:])})
+            print("your profile is changed")
+        case ["about", *text]:
+            a = world_api("POST" if text else "GET", "/feed/about", {"text": " ".join(text)} if text else None)
+            print(f"{a['title']}: {a['about'] or 'no description'}")
+            print("administrators:", ", ".join(a["admins"]) or "none")
         case ["post", _, *_]:
             print(f"posted #{world_api('POST', '/feed', {'text': ' '.join(args[1:])})['id']}")
         case ["reply", to, _, *_]:
@@ -203,10 +294,26 @@ def show_help(_):
 
 COMMANDS = {"help": show_help, "hub": hub, "feed": feed, "mail": mail, "library": library}
 
+def said(args):
+    """What was asked for, with the words people also use for it."""
+    match args:
+        case ["list" | "ls" | "all"] if COMMAND != "help":
+            return []
+        case ["open" | "show" | "view", item] if COMMAND in ("library", "mail"):
+            return ["read", item]
+        case ["create", *rest] if COMMAND == "hub":
+            return ["new", *rest]
+        case ["clone", name] if COMMAND == "hub":
+            return ["get", name.removeprefix("http://hub:3000/").removesuffix(".git")]
+        case ["read"] if COMMAND in ("feed", "mail"):
+            return []
+    return args
+
+
 if __name__ == "__main__":
     if COMMAND not in COMMANDS:
         sys.exit("called by a name other than " + ", ".join(COMMANDS))
     try:
-        COMMANDS[COMMAND](sys.argv[1:])
+        COMMANDS[COMMAND](said(sys.argv[1:]))
     except BrokenPipeError:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())

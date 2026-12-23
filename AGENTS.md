@@ -6,19 +6,26 @@ out of their prompts and workspaces.
 
 ## State
 
-The first world runs. The [README](README.md) has the operator's commands.
+The world runs: a browser game over a land, with a history, a hub, a social server, terminals and an
+app yard. In progress: stages of life and a voice per person. Not started: the real product. The
+[architecture](docs/architecture.md#what-is-known-to-work) separates what was checked from what was
+seen in a run. The [README](README.md) has the operator's commands and addresses.
 
 | To | Run |
 | --- | --- |
-| Check the mechanics, with no model | `./centoria test mechanics` (about 40 seconds) |
+| Check the mechanics, with no model | `./centoria test mechanics` |
 | Check what the local model can do | `./centoria test ability` (minutes; needs the model of `worlds/test.toml`) |
 | Run one check | `./centoria test mechanics_one_seat` (any prefix of a name in `runner/centoria/scenarios.py`) |
 | Start, stop, delete a world | `./centoria start`, `./centoria stop`, `./centoria reset` |
 | Read a world's record | `sqlite3 data/first/world.db` (tables in `runner/centoria/store.py`) |
 
-The runner reads the source from the checkout, so a change to `runner/` needs only
-`./centoria stop && ./centoria start`. A change to `computer/` needs a world reset to reach
-its computers. There is no formatter or linter configuration yet.
+| A change to | Takes effect |
+| --- | --- |
+| `runner/centoria/static/` | At once, on reloading the page. A broken file breaks a running world's page |
+| `runner/centoria/*.py`, the numbers of a board | After `./centoria stop && ./centoria start` |
+| The land, people or history of a board, `founders/`, `computer/` | In a fresh world: `./centoria reset` deletes the old one |
+
+There is no formatter or linter configuration yet.
 
 ## Where to start
 
@@ -29,7 +36,7 @@ its computers. There is no formatter or linter configuration yet.
 | What should the first world contain? | [Proof of concept](docs/poc.md) |
 | What should I build, run and verify? | [Implementation brief](docs/first-run.md) |
 | What can I choose myself? | [Open questions](docs/open-questions.md) |
-| How might inhabitants learn over time? | [Learning experiments](docs/learning.md) |
+| How might inhabitants learn over time? | [Learning experiments](docs/learning.md), [what was measured](experiments/learning/README.md) |
 | How is it built, and where does it differ from the design? | [Architecture](docs/architecture.md) |
 
 ## Rules
@@ -46,8 +53,11 @@ its computers. There is no formatter or linter configuration yet.
   resolved questions and update affected docs in the same change. Distinguish a proposal,
   an implemented feature and a verified run.
 - **Tests stay out of observation runs.** A scenario runs in a world named `test`. Never put
-  an instruction, a sample conversation or a prepared project into another world, its board or
-  anything an inhabitant can read. Text for inhabitants states facts and never what to do.
+  an instruction, a sample conversation or an example project into another world, its board or
+  anything an inhabitant can read. Text for inhabitants states facts and never what to do. The
+  board's history and lore are such facts: what people did and believe.
+- **The world is real to its inhabitants.** Nothing they can perceive, error messages included,
+  says or implies that it is artificial.
 - **Stay tool-neutral.** This is the only coding-agent instruction file. Keep it short. Put
   task-specific material under `docs/` and link it above. Commit in English using the
   repository's configured noreply identity.

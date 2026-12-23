@@ -43,12 +43,39 @@ ollama_up() {
   die "Ollama does not answer on $OLLAMA; see data/ollama.log"
 }
 
+# Minds named codex:MODEL are reached through the Codex CLI on this computer. Nothing else starts this bridge.
+codex_bridge() {
+  grep -q '^CODEX_BRIDGE_SECRET=.' .env || printf '\nCODEX_BRIDGE_SECRET=%s\n' "$(openssl rand -hex 32)" >>.env
+  codex_bridge_down
+  CODEX_BRIDGE_SECRET=$(sed -n 's/^CODEX_BRIDGE_SECRET=//p' .env) \
+    nohup python3 tools/codex-bridge.py >data/codex-bridge.log 2>&1 </dev/null &
+  echo "$! $world" >data/codex-bridge.pid
+  for _ in $(seq 20); do
+    sleep 0.5
+    grep -q listens data/codex-bridge.log && return
+    kill -0 "$(cut -d' ' -f1 data/codex-bridge.pid)" 2>/dev/null || break
+  done
+  die "the Codex bridge did not start: $(tail -1 data/codex-bridge.log)"
+}
+
+codex_bridge_down() {
+  local pid
+  [ -f data/codex-bridge.pid ] || return 0
+  pid=$(cut -d' ' -f1 data/codex-bridge.pid)
+  case $(ps -o command= -p "$pid" 2>/dev/null) in *codex-bridge.py*) kill "$pid" ;; esac
+  rm -f data/codex-bridge.pid
+}
+
 models() {
   local list m
   list=$(docker run --rm -v "$PWD/worlds:/worlds:ro" centoria-runner python -c '
 import sys, tomllib
-with open(sys.argv[1], "rb") as f: print("\n".join(tomllib.load(f)["mind"]["models"]))' "/worlds/$world.toml")
+with open(sys.argv[1], "rb") as f: board = tomllib.load(f)
+print("\n".join({*board["mind"]["models"], *(i["model"] for i in board["inhabitants"] if i.get("model"))}))' "/worlds/$world.toml")
+  case $'\n'$list in *$'\n'codex:*) codex_bridge ;; esac
   for m in $list; do
+    case $m in anthropic:* | openai:* | codex:*) continue ;; esac
+    m=${m#ollama:}
     curl -fs "$OLLAMA/api/show" -d "{\"model\": \"$m\"}" >/dev/null || ollama pull "$m"
   done
 }
@@ -59,19 +86,22 @@ prepare() {
   mkdir -p data
   env_file
   ollama_up
-  compose build --quiet
+  compose build --quiet runner
   docker build --quiet -t centoria-computer computer >/dev/null
   models
 }
 
 start() {
   prepare
-  compose up -d
+  compose up -d runner
+  { compose build --quiet voice && compose up -d voice; } || echo "centoria: no voice service; the browser speaks instead" >&2
   echo "Waiting for the world"
   for _ in $(seq 180); do
     if curl -s -o /dev/null -m 2 http://127.0.0.1:8300/; then
       echo "Keeper: http://127.0.0.1:8300"
       echo "Hub:    http://127.0.0.1:8301"
+      echo "Social: http://127.0.0.1:8302"
+      echo "Apps:   http://127.0.0.1:8303"
       return
     fi
     [ -n "$(compose ps -q --status running runner)" ] || { compose logs --tail 20 runner; die "the runner stopped"; }
@@ -83,6 +113,7 @@ start() {
 stop() {
   env_file
   compose down
+  ! grep -qs " $world\$" data/codex-bridge.pid || codex_bridge_down
   local ids; ids=$(labelled ps -q)
   [ -z "$ids" ] || docker stop -t 5 $ids >/dev/null
 }
