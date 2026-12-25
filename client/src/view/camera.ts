@@ -4,6 +4,7 @@ import type { Scene } from '@babylonjs/core/scene.js';
 import type { Posture } from '../../../shared/scene.ts';
 import type { Id, Vec3 } from '../../../shared/units.ts';
 import { clamp } from '../gfx/geo.ts';
+import { Ahead, type Steered } from '../people/steered.ts';
 import { reducedMotion } from '../settings.ts';
 import { wrap } from '../state/world.ts';
 
@@ -15,7 +16,7 @@ export interface CameraWorld {
   /** Shown place of a person. */
   person(id: Id): { x: number; y: number; z: number; height: number } | null;
   /** Where the server has a body right now, and how it holds itself. */
-  truth(id: Id): { x: number; y: number; z: number; height: number; posture: Posture } | null;
+  truth(id: Id): { x: number; y: number; z: number; height: number; posture: Posture; /** The newest word about a body that is steered by hand, and the time of the world now. */ heard?: NonNullable<Steered['last']>; now?: number } | null;
   /** The walled room a point is in, turned like the building. */
   room(x: number, y: number, z: number): { id: Id; x: number; z: number; yaw: number; w: number; d: number; tall: number } | null;
   /** How far one sees from a point towards another before a tree or a house is in the way. Infinity when nothing is. */
@@ -92,6 +93,8 @@ export class View {
   private inset = 0;
   private shift = 0;
   private trail: { t: number; x: number; y: number; z: number }[] = [];
+  /** The steps under these eyes, ahead of what the server has told. */
+  private ahead = new Ahead();
   private notch = 0;
   private risen = 0;
   private riseAt = 0;
@@ -480,7 +483,7 @@ export class View {
     this.posture = s.posture;
     this.trail.push({ t: now, x: s.x, y: s.y, z: s.z });
     while (this.trail.length > 2 && now - this.trail[0].t > 260) this.trail.shift();
-    const a = this.trail[0], span = (now - a.t) / 1000, mx = span > 0.08 ? (s.x - a.x) / span : 0, mz = span > 0.08 ? (s.z - a.z) / span : 0, my = span > 0.08 ? (s.y - a.y) / span : 0;
+    const a = this.trail[0], span = (now - a.t) / 1000, heard = s.heard, fresh = heard && s.now! - heard.t < 900, mx = heard ? (fresh ? heard.vx : 0) : span > 0.08 ? (s.x - a.x) / span : 0, mz = heard ? (fresh ? heard.vz : 0) : span > 0.08 ? (s.z - a.z) / span : 0, my = heard ? (fresh ? heard.vy : 0) : span > 0.08 ? (s.y - a.y) / span : 0;
     const key = `${Math.round(go.x * 4)},${Math.round(go.z * 4)},${go.run}`;
     if (key !== this.lastGo) { this.lastGo = key; this.intentAt = now; }
     const moving = go.x !== 0 || go.z !== 0, afoot = s.posture === 'stand' || s.posture === 'swim' || s.posture === 'crouch', swim = s.posture === 'swim';
@@ -489,8 +492,9 @@ export class View {
     const high = this.aloft = can.fly && !swim && s.y - under > 0.3;
     this.skirt(moving && afoot && !swim && !high && !can.through, Math.hypot(mx, mz), go, s.y, now);
     // Whoever is fast is rightly further ahead of the last word from the server.
-    if (!this.settled || off > Math.max(4, 1.2 * can.speed * (high ? GLIDE : 1) * RUN)) {
+    if (!this.settled || off > Math.max(4, (1.2 + (heard ? this.ahead.round / 1000 : 0)) * can.speed * (high ? GLIDE : 1) * RUN)) {
       f.set(s.x, s.y, s.z);
+      this.ahead.reset();
       this.settled = true;
       if (!this.facing) { this.facing = true; this.yaw = this.outlook(s.x, s.y, s.z); }
     }
@@ -498,7 +502,11 @@ export class View {
       const px = f.x, pz = f.z;
       // The first quarter second belongs to the wish, after that the measured movement knows about walls and slopes.
       const known = Math.min(1, Math.max(0, (now - this.intentAt - 260) / 240)), v = (swim ? SWIM : (go.run ? RUN : WALK) * (high ? GLIDE : 1)) * can.speed;
-      if (moving && afoot) {
+      if (heard && afoot) {
+        const top = (x: number, z: number): boolean => { const r = high ? this.world.roof(x, z) : null; return r !== null && s.y >= r - 0.05; };
+        this.ahead.step(f, dt, s.now!, moving ? go : { x: 0, z: 0 }, `${swim} ${go.run} ${high} ${can.speed}`, v, heard, (x, z) => can.through || top(x, z) || !this.world.wall(f.x, f.z, x, z, s.y));
+      } else this.ahead.reset();
+      if (moving && afoot && !heard) {
         const vx = go.x * v * (1 - known) + mx * known, vz = go.z * v * (1 - known) + mz * known;
         const x = f.x + vx * dt, z = f.z + vz * dt;
         const top = high ? this.world.roof(x, z) : null;
@@ -507,8 +515,7 @@ export class View {
       const k = 1 - Math.exp(-dt * (moving && afoot ? 1.2 + 3 * known : Math.hypot(mx, mz) > 0.3 && now - this.intentAt > 400 ? 9 : 3.2));
       // A steady walk is ahead of the server by its delay. That lead is right and is not pulled back.
       const ahead = moving && afoot ? 0.14 : 0;
-      f.x += (s.x + mx * ahead - f.x) * k;
-      f.z += (s.z + mz * ahead - f.z) * k;
+      if (!heard || !afoot) { f.x += (s.x + mx * ahead - f.x) * k; f.z += (s.z + mz * ahead - f.z) * k; }
       if (up !== this.risen) { this.risen = up; this.riseAt = now; }
       if (high || up > 0) {
         // Up and down go the same way: the wish first, then what the server measured, and always a little pull towards it.

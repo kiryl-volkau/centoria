@@ -395,7 +395,7 @@ export type ServerMessage =
       /** Terrain chunks to fetch again. */
       chunks?: [cx: number, cz: number][];
     }
-  | { type: 'motion'; motions: Motion[] }
+  | { type: 'motion'; /** The moment of the world this was sent at. Whatever ends before it is over. */ t?: number; motions: Motion[] }
   /** Moving matter only. Flat array: for ids[i], 7 numbers at i*7: x y z qx qy qz qw. */
   | { type: 'transforms'; t: number; ids: Id[]; data: number[] }
   | { type: 'speech'; speech: SpeechView }

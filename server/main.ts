@@ -16,6 +16,7 @@ import { found, type Board } from './found.ts';
 import { serve } from './http.ts';
 import { Keeper } from './keeper.ts';
 import { fullerAt } from './make-fuller.ts';
+import { mendsAt } from './mend-module.ts';
 import { LAND, landBoard, landed, sameLand } from './land.ts';
 import { settleRealm, wantsRealm } from './realm.ts';
 import { idle, switchOn } from './parts.ts';
@@ -74,11 +75,13 @@ sim.start(); if (config.resume && store.meta.away) { sim.pace = config.pace; sim
 if (config.computers) void services(true);
 // A wish made whole at the word of whoever holds this directory, see ops/fuller.ts.
 const fuller = fullerAt(sim, config.dataDir, log);
+// A module put right in place for whoever has it, see ops/mend.ts.
+const mends = mendsAt(sim, config.dataDir, log);
 
 let closing = false;
 const close = async (): Promise<void> => {
   if (closing) return; closing = true; const force = setTimeout(() => process.exit(1), 60_000); force.unref();
-  try { fuller.close(); stream.closeAll(); sim.pause(); sim.close(); await busy; await devices.stop(); await minds.close(); log('closed cleanly'); } catch (e) { log('closing: ' + String(e)); }
+  try { fuller.close(); mends.close(); stream.closeAll(); sim.pause(); sim.close(); await busy; await devices.stop(); await minds.close(); log('closed cleanly'); } catch (e) { log('closing: ' + String(e)); }
   rmSync(pidPath, { force: true }); process.exit(0);
 };
 process.on('SIGTERM', () => void close()); process.on('SIGINT', () => void close());

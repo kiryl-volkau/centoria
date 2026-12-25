@@ -39,7 +39,7 @@ function failed(w: World, prog: Program, why: string): void {
   if (prog.strikes >= STRIKES) { rest(w, prog); prog.hooks = []; delete prog.on; w.store.emit({ kind: 'power.failed', filter: 'operator', text: 'The program of the power ' + prog.name + ' failed ' + STRIKES + ' times in a row. What it was still waiting for will not happen' }); }
 }
 const own = (w: World, id: Id) => [...w.store.t.timer.values()].filter((t) => t.kind === 'program' && t.data.program === id);
-const rest = (w: World, prog: Program): void => { for (const t of own(w, prog.id)) if (!ENDINGS.has(t.data.handler as string)) w.store.cancel(t.id); };
+export const rest = (w: World, prog: Program): void => { for (const t of own(w, prog.id)) if (!ENDINGS.has(t.data.handler as string)) w.store.cancel(t.id); };
 /** Gone for good once nothing it began is left to come. */
 const spent = (w: World, prog: Program): void => { if (prog.left && !prog.hooks.length && !own(w, prog.id).length) w.store.drop('program', prog.id); };
 

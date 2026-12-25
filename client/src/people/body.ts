@@ -200,23 +200,22 @@ export class Skin {
   }
 
   data(): VertexData {
-    const n = this.pos.length / 3;
-    const acc = new Map<string, [number, number, number]>();
-    const keys = new Array<string>(n);
+    const n = this.pos.length / 3, { pos, idx, smoothGroup } = this;
+    // Corners of one smooth piece that lie in the same place share a normal. They are found by whole numbers in an open table.
+    let room = 16; while (room < n * 2) room *= 2;
+    const table = new Int32Array(room).fill(-1), at = new Int32Array(n * 3), same = new Int32Array(n), acc = new Float64Array(n * 3);
     for (let i = 0; i < n; i++) {
-      const k = `${this.smoothGroup[i]}:${Math.round(this.pos[i * 3] * 5000)},${Math.round(this.pos[i * 3 + 1] * 5000)},${Math.round(this.pos[i * 3 + 2] * 5000)}`;
-      keys[i] = k;
-      if (!acc.has(k)) acc.set(k, [0, 0, 0]);
+      const x = (at[i * 3] = Math.round(pos[i * 3] * 5000)), y = (at[i * 3 + 1] = Math.round(pos[i * 3 + 1] * 5000)), z = (at[i * 3 + 2] = Math.round(pos[i * 3 + 2] * 5000)), g = smoothGroup[i];
+      let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(g, 2654435761); h = (h ^ (h >>> 15)) & (room - 1);
+      for (;;) { const o = table[h]; if (o < 0) { table[h] = i; same[i] = i; break; } if (at[o * 3] === x && at[o * 3 + 1] === y && at[o * 3 + 2] === z && smoothGroup[o] === g) { same[i] = o; break; } h = (h + 1) & (room - 1); }
     }
-    for (let t = 0; t < this.idx.length; t += 3) {
-      const a = this.idx[t], b = this.idx[t + 2], c = this.idx[t + 1];
-      const p = (i: number): P3 => [this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]];
-      const A = p(a), u = p(b), w = p(c);
-      const m = cross([u[0] - A[0], u[1] - A[1], u[2] - A[2]], [w[0] - A[0], w[1] - A[1], w[2] - A[2]]);
-      for (const i of [a, b, c]) { const s = acc.get(keys[i]); if (s) { s[0] += m[0]; s[1] += m[1]; s[2] += m[2]; } }
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3, b = idx[t + 2] * 3, c = idx[t + 1] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
+      const mx = uy * wz - uz * wy, my = uz * wx - ux * wz, mz = ux * wy - uy * wx;
+      for (let k = 0; k < 3; k++) { const s = same[idx[t + k]] * 3; acc[s] += mx; acc[s + 1] += my; acc[s + 2] += mz; }
     }
     const nor = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) nor.set(unit(acc.get(keys[i]) ?? [0, 1, 0]), i * 3);
+    for (let i = 0; i < n; i++) { const s = same[i] * 3, l = Math.hypot(acc[s], acc[s + 1], acc[s + 2]); if (l < 1e-12) nor[i * 3 + 1] = 1; else { nor[i * 3] = acc[s] / l; nor[i * 3 + 1] = acc[s + 1] / l; nor[i * 3 + 2] = acc[s + 2] / l; } }
     const d = new VertexData();
     d.positions = new Float32Array(this.pos);
     d.normals = nor;
@@ -225,14 +224,10 @@ export class Skin {
     d.matricesWeights = new Float32Array(this.bw);
     d.indices = n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx);
     // A part is as large as the middle one of its three extents.
-    const box = new Map<number, number[]>();
-    for (let i = 0; i < n; i++) {
-      const g = this.smoothGroup[i], q = box.get(g) ?? [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
-      for (let k = 0; k < 3; k++) { const p = this.pos[i * 3 + k]; q[k] = Math.min(q[k], p); q[k + 3] = Math.max(q[k + 3], p); }
-      box.set(g, q);
-    }
-    const size = new Map([...box].map(([g, q]) => [g, [q[3] - q[0], q[4] - q[1], q[5] - q[2]].sort((a, b) => a - b)[1]]));
-    bySize(d, Array.from({ length: this.idx.length / 3 }, (_, t) => size.get(this.smoothGroup[this.idx[t * 3]]) ?? 1));
+    const parts = this.group + 1, box = new Float64Array(parts * 6); for (let g = 0; g < parts; g++) for (let k = 0; k < 3; k++) { box[g * 6 + k] = 1e9; box[g * 6 + 3 + k] = -1e9; }
+    for (let i = 0; i < n; i++) { const o = smoothGroup[i] * 6; for (let k = 0; k < 3; k++) { const p = pos[i * 3 + k]; if (p < box[o + k]) box[o + k] = p; if (p > box[o + 3 + k]) box[o + 3 + k] = p; } }
+    const size = Float64Array.from({ length: parts }, (_, g) => { const o = g * 6, x = box[o + 3] - box[o], y = box[o + 4] - box[o + 1], z = box[o + 5] - box[o + 2]; return Math.max(Math.min(x, y), Math.min(Math.max(x, y), z)); });
+    bySize(d, Array.from({ length: idx.length / 3 }, (_, t) => size[smoothGroup[idx[t * 3]]] ?? 1));
     return d;
   }
 }

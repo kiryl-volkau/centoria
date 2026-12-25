@@ -11,13 +11,13 @@ const STAGE: Record<string, Pair> = { nameless: ['the name is gone', 'имя з�
 const STAYS: Record<string, Pair> = { words: ['word for word', 'дословно'], part: ['the beginning', 'начало'], title: ['only the title', 'только название'] };
 /** The page is drawn anew every few seconds. What was unfolded stays so. */
 const open = new Set<string>(['people', 'shaped']);
-const fold = (key: string, title: Pair, n: number, rows: Child[]): Child => {
+export const fold = (key: string, title: Pair, n: number, rows: Child[]): Child => {
   if (!n) return false; const d = h('details', { class: 'block carry' }, h('summary', null, h('h3', null, tell(title)), h('span', { class: 'note' }, String(n))), rows) as HTMLDetailsElement; d.open = open.has(key);
   d.addEventListener('toggle', () => { if (d.open) open.add(key); else open.delete(key); }); return d;
 };
-const item = (text: Child, ...meta: Child[]): Child => h('div', { class: 'item' }, h('p', null, text), h('div', { class: 'meta' }, meta));
+export const item = (text: Child, ...meta: Child[]): Child => h('div', { class: 'item' }, h('p', null, text), h('div', { class: 'meta' }, meta));
 const own = (x: { text: string; ru?: string }): string => (inRussian() ? x.ru ?? x.text : x.text);
-const hold = (left: number): Child => { const u = h('u', null); u.style.width = percent(left); return h('span', { class: 'hold', role: 'img', 'aria-label': tell(['how much of it is left', 'сколько от этого осталось']) + ': ' + percent(left) }, u); };
+export const hold = (left: number): Child => { const u = h('u', null); u.style.width = percent(left); return h('span', { class: 'hold', role: 'img', 'aria-label': tell(['how much of it is left', 'сколько от этого осталось']) + ': ' + percent(left) }, u); };
 const times = (n: number): string => (n === 1 ? tell(['read once', 'прочитано один раз']) : tell([`read ${n} times`, `прочитано ${n} ${n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'раза' : 'раз'}`]));
 
 export function carriesBlock(p: Page, v: PersonDetail): Child {

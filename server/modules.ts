@@ -91,8 +91,12 @@ export const formsOn = (w: World, p: Person): { part: Part; id: string }[] => (a
 const turned = new WeakMap<Person, string>();
 /** Night falls, the moon is full, hunger has gone far: the numbers of the body are others then. */
 export function turnOver(w: World, p: Person): void {
-  const a = allOf(w, p); if (!a) { if (p.guise?.as) reshape(w, p); return; } reshape(w, p);
-  for (const x of a.parts) for (const h of x.c.being.hungers ?? []) if (h.when) { const on = holds(w, p, x, h.when), rests = !!x.k.rests?.[h.id]; if (on && (rests || x.k.fed[h.id] === undefined)) { if (x.k.rests) delete x.k.rests[h.id]; x.k.fed[h.id] = w.now; delete x.k.told?.[h.id]; w.touch(p); } else if (!on && !rests) { (x.k.rests ??= {})[h.id] = true; w.touch(p); } }
+  const a = allOf(w, p); if (!a) { if (p.guise?.as) reshape(w, p); return; } /* Its hour is over. */ for (const x of a.parts) if (x.c.ends && p.alive && holds(w, p, x, x.c.ends)) { count(w, x.v, 'lay down again'); shed(w, p, x.k.id, x.k.kind ?? ''); return; } reshape(w, p); if (!p.alive) return;
+  for (const x of a.parts) for (const h of x.c.being.hungers ?? []) if (h.when) {
+    const k = x.k, on = holds(w, p, x, h.when), rests = !!k.rests?.[h.id]; if (on && (rests || k.fed[h.id] === undefined || k.began?.[h.id] === undefined)) { if (k.rests) delete k.rests[h.id]; k.fed[h.id] = (k.began ??= {})[h.id] = w.now; delete k.told?.[h.id]; w.touch(p); }
+    // A whole stretch has gone by, and it was never stilled. One of which only the end was left does not count.
+    else if (!on && !rests) { const from = k.began?.[h.id]; if (h.missed && from !== undefined && k.fed[h.id]! <= from && w.now - from > 4 * HOUR && !k.missed?.[h.id]) { (k.missed ??= {})[h.id] = true; count(w, x.v, 'nights unfed'); } (k.rests ??= {})[h.id] = true; w.touch(p); }
+  }
   const s = a.parts.map((x) => (x.c.being.turns ?? []).findIndex((t) => holds(w, p, x, t.when)) + ':' + (formOf(w, p, x) ?? '')).join(' '); if (turned.get(p) === s) return; const first = !turned.has(p); turned.set(p, s); if (first || a.parts.some((x) => x.c.being.turns?.length)) BODY.renew?.(w, p); w.touch(p); }
 
 // ------------------------------------------------------------ a whole other body
@@ -106,8 +110,12 @@ export const TURNED: { tell?: (w: World, v: Moduled, p: Person, form: string, be
 /** Brings the body into line with the form that holds just now, whatever else was given to them before: at dusk, at once when it is given by night, in sleep, at a table, in the middle of a word. Also the dead lie in their other body until its hour is over. */
 export function reshape(w: World, p: Person): void {
   const b = bodyOn(w, p), g = p.guise, had = g?.as ? inventionWith(w, g.by) : undefined; if (b ? g?.by === b.x.v.id && g.as === b.id : !g?.as) return;
-  if (!b || g?.as && p.alive) { const k = p.mods?.find((x) => x.id === g!.by); if (k) k.saw = [...new Set([...(k.saw ?? []), ...g!.saw])].slice(-200); SHAPES.unwear?.(w, p); if (had && p.alive) TURNED.tell?.(w, had, p, formOf(w, p, allOf(w, p)?.parts.find((x) => x.v.id === had.id) ?? ({ k: {}, c: { being: {} } } as Part)) ?? '', false); if (!b) return; }
-  if (!p.alive) return; const [, cries] = BODIES[b.s.form!.kind], keeps = b.x.c.being.keeps; if (SHAPES.wear?.(w, p, { as: b.id, name: bodyName(b.s), cries, tall: b.s.form!.tall, ...(keeps?.length ? { keeps } : {}), saw: b.x.k.saw ?? [], sheds: b.turned && b.s.form!.kind !== 'smoke' && b.s.form!.kind !== 'swarm' }, b.x.v.id)) return; TURNED.tell?.(w, b.x.v, p, b.id, true);
+  if (!b || g?.as && p.alive) { const k = p.mods?.find((x) => x.id === g!.by); if (k) k.saw = [...new Set([...(k.saw ?? []), ...g!.saw])].slice(-200); SHAPES.unwear?.(w, p); if (had && p.alive) TURNED.tell?.(w, had, p, formOf(w, p, allOf(w, p)?.parts.find((x) => x.v.id === had.id) ?? ({ k: {}, c: { being: {} } } as Part)) ?? '', false); if (!b) { paid(w, p); return; } }
+  if (!p.alive) return; const [, cries] = BODIES[b.s.form!.kind], keeps = b.x.c.being.keeps; if (SHAPES.wear?.(w, p, { as: b.id, name: bodyName(b.s), cries, tall: b.s.form!.tall, ...(keeps?.length ? { keeps } : {}), saw: b.x.k.saw ?? [], sheds: b.turned && b.s.form!.kind !== 'smoke' && b.s.form!.kind !== 'swarm' }, b.x.v.id)) return; paid(w, p); TURNED.tell?.(w, b.x.v, p, b.id, true);
+}
+/** What each change of body takes from whoever once went without. */
+function paid(w: World, p: Person): void {
+  for (const x of allOf(w, p)?.parts ?? []) for (const h of x.c.being.hungers ?? []) { if (!h.missed || !x.k.missed?.[h.id] || !p.alive) continue; p.lifespan -= h.missed.years; for (const t of [...w.store.t.timer.values()]) if (t.kind === 'old_age' && t.data.person === p.id) w.store.cancel(t.id); w.store.at(Math.max(w.now + MINUTE, w.ripeAt(p, p.lifespan)), 'old_age', { person: p.id }, 2); count(w, x.v, 'years lost', h.missed.years); w.tell(p, h.missed.feels); w.remember(p, inMind(h.missed.feels), { salience: 0.9, cues: ['body'] }); w.touch(p); }
 }
 /** Every few seconds, at every pace: whoever dusk or dawn, the moon or a wound changes, and the dead who had another body. */
 export function watchBodies(w: World): void {
@@ -218,6 +226,8 @@ export function modulesHear(w: World, e: EventRecord): void {
   if (!MODULES.on || e.kind !== 'food.eaten' && e.kind !== 'person.died') return; const p = w.store.t.person.get(e.people[0] ?? ''); if (!p) return;
   if (e.kind === 'food.eaten') { /* A hunger may also name what is eaten. */ const ate = e.text.toLowerCase(); for (const x of allOf(w, p)?.parts ?? []) for (const h of x.c.being.hungers ?? []) if (h.stills.some((s) => s.length > 2 && !x.c.acts.some((a) => a.id === s) && ate.includes(s.toLowerCase().replaceAll('_', ' ')))) x.k.fed[h.id] = w.now; if (p.mods && allOf(w, p)?.being.bread === 'sick') { p.body.stress = clamp(p.body.stress + 15, 0, 100); w.tell(p, 'It comes up again as soon as you have swallowed it.'); } return; }
   for (const q of w.humans()) { const k = q.id === p.id ? undefined : q.mods?.find((x) => x.from === p.id), v = k && inventionWith(w, k.id), c = v && kindOf(v, k.kind); if (!k || !c?.follows) continue; if (c.falls) { die(w, q, 'the one who made them is no more'); if (q.alive) shed(w, q, k.id, k.kind ?? ''); } else { delete k.errand; delete k.from; w.tell(q, 'Whoever you followed is dead. You owe nobody anything any more.'); w.touch(q); } }
+  // Whoever dies of a wound after which the dead get up.
+  for (const v of withModules(w)) { const b = v.bitten?.[p.id]; if (!b) continue; const left = { ...v.bitten }; delete left[p.id]; v.bitten = left; kept(w, v); const of = /Cause: (.*)$/.exec(e.text)?.[1] ?? p.body.lastHarm?.cause ?? ''; if (b.t > w.now - DAY && (of === b.cause || /blood|wound/.test(of))) w.store.after(b.hours * HOUR, 'module', { rises: p.id, module: v.id, from: b.from, ...(b.kind ? { kind: b.kind } : {}) }, 5); }
   for (const k of p.mods ?? []) { const v = inventionWith(w, k.id); if (v) { v.died = (v.died ?? 0) + 1; kept(w, v); } }
 }
 /** Called when a world is opened. */

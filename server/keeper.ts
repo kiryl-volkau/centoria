@@ -35,6 +35,7 @@ import { artsOf, artsView, renownOf } from './roll.ts';
 import { rowOf } from './beyond.ts';
 import { viewBoon } from './rite.ts';
 import { carriedBy } from './memory-view.ts';
+import { animalView } from './animal-tell.ts';
 import { isLight, wornBy } from './divine-switch.ts';
 import { attire, society, standing } from './rank.ts';
 import { MUSIC, boxHeard, musicOf } from './music.ts';
@@ -173,7 +174,7 @@ export class Keeper {
     const { w } = this, p = w.store.t.person.get(w.person(id)?.shade?.of ?? id); if (!p || p.visitor && !(p.player && p.alive)) return undefined; id = p.id; const after = p.alive ? undefined : rowOf(w, id), all = [...w.store.t.person.values()], b = p.body;
     const inner = this.inner(p);
     return {
-      ...this.row(p), ...(after ? { after } : {}), ...((x) => (x ? { boon: x } : {}))(viewBoon(w, p, (q) => this.ref(q))), ...(inner ? { inner } : {}), ...((x) => (x ? { standing: x } : {}))(standing(w, p, (k) => this.ref(k))), legacy: this.legacy(p), ...(p.home && w.store.t.structure.get(p.home) ? { homeAt: w.store.t.structure.get(p.home)!.pos } : {}), bornT: p.bornT, ...(p.diedT !== undefined ? { diedT: p.diedT } : {}), ...(p.causeOfDeath ? { causeOfDeath: p.causeOfDeath } : {}), parents: p.parents.map((x) => this.name(x)), children: all.filter((q) => q.parents.includes(id)).map((q) => this.name(q.id)), partners: p.partners.map((x) => this.name(x)), caregivers: p.caregivers.map((x) => this.name(x)),
+      ...this.row(p), ...((x) => (x ? { animal: x } : {}))(animalView(w, p)), ...(after ? { after } : {}), ...((x) => (x ? { boon: x } : {}))(viewBoon(w, p, (q) => this.ref(q))), ...(inner ? { inner } : {}), ...((x) => (x ? { standing: x } : {}))(standing(w, p, (k) => this.ref(k))), legacy: this.legacy(p), ...(p.home && w.store.t.structure.get(p.home) ? { homeAt: w.store.t.structure.get(p.home)!.pos } : {}), bornT: p.bornT, ...(p.diedT !== undefined ? { diedT: p.diedT } : {}), ...(p.causeOfDeath ? { causeOfDeath: p.causeOfDeath } : {}), parents: p.parents.map((x) => this.name(x)), children: all.filter((q) => q.parents.includes(id)).map((q) => this.name(q.id)), partners: p.partners.map((x) => this.name(x)), caregivers: p.caregivers.map((x) => this.name(x)),
       body: { vitality: b.vitality, energy: b.energy, food: b.food, water: b.water, warmth: b.warmth, stress: b.stress, impairments: b.impairments.map((i) => ({ region: i.region, severity: i.severity, lasting: i.lasting > 0, ...(i.cause ? { cause: i.cause } : {}) })) },
       gifts: p.gifts.map((g) => ({ family: g.family, tier: g.tier, drawnT: g.drawnT })), ...(p.profile ? { mind: { profile: p.profile, decisions: p.mind.decisions, tokens: p.mind.tokens, waiting: p.mind.need } } : {}), ...((x) => (x ? { wit: x } : {}))(witView(this.s, p)),
       languages: Object.entries(p.fluency).map(([l, fluency]) => ({ id: l, label: w.store.meta.languages.find((x) => x.id === l)?.label ?? l, fluency })), skills: Object.entries(p.skills).map(([name, practice]) => ({ name, practice })).sort((x, y) => y.practice - x.practice), ...((x) => (x ? { arts: x } : {}))(artsOf(w, p, (k) => this.ref(k))),

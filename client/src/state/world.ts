@@ -3,9 +3,10 @@ import type {
   StructureView, ThingView, ViewMode, VisitorBody, WeatherView,
 } from '../../../shared/scene.ts';
 import type { Calendar, Id, Vec3 } from '../../../shared/units.ts';
+import { Line, Steered } from '../people/steered.ts';
 import { SimClock } from './clock.ts';
 
-export interface PersonState { view: PersonView; viewT: number; motion: Motion | null }
+export interface PersonState { view: PersonView; viewT: number; motion: Motion | null; /** Only for a body that is steered by hand. */ steered?: Steered }
 
 export interface WorldEvents {
   /** Everything known before this moment is void. */
@@ -40,6 +41,8 @@ export class World {
   looks = false;
   calendar: Calendar = { daysPerYear: 1, firstYear: 0, dawnOffset: 0 };
   clock = new SimClock();
+  /** How late news arrives, for all who are steered by hand. */
+  line = new Line();
   sites = new Map<Id, SiteView>();
   structures = new Map<Id, StructureView>();
   things = new Map<Id, ThingView>();
@@ -71,6 +74,7 @@ export class World {
         this.looks = !!m.looks;
         this.clear();
         this.clock.reset();
+        this.line.reset();
         this.mode = m.view;
         this.self = m.self ?? null;
         this.calendar = m.calendar;
@@ -96,6 +100,7 @@ export class World {
       }
       case 'delta': {
         if (!this.ready) break;
+        this.line.heard(m.t, performance.now());
         // Removals first: an id can leave and return within one batch only as a new arrival.
         for (const id of m.gone ?? []) {
           this.structures.delete(id);
@@ -113,6 +118,7 @@ export class World {
           const p: PersonState = old ?? { view: s, viewT: m.t, motion: null };
           p.view = s;
           p.viewT = m.t;
+          p.steered?.view(s, m.t);
           this.people.set(s.id, p);
           this.ev.person(p);
         }
@@ -124,6 +130,7 @@ export class World {
         break;
       }
       case 'motion':
+        if (m.t !== undefined) this.line.heard(m.t, performance.now());
         for (const q of m.motions) this.takeMotion(q);
         break;
       case 'transforms': {
@@ -149,7 +156,15 @@ export class World {
 
   private takeMotion(q: Motion): void {
     const p = this.people.get(q.actor);
-    if (p && q.points.length > 0) p.motion = q;
+    if (!p || q.points.length === 0) return;
+    p.motion = q;
+    if (!p.steered && Steered.piece(q, this.line.known)) p.steered = new Steered(this.line, p.view, q.points[0]);
+    p.steered?.add(q);
+  }
+  /** Goes on by one picture. Whoever has stood still for a while is somebody like everybody else again. */
+  steady(ms: number): void {
+    this.line.step(ms / 1000, this.clock.now, this.clock.rate, performance.now());
+    for (const [id, p] of this.people) if (p.steered?.over && id !== this.self) p.steered = undefined;
   }
 }
 

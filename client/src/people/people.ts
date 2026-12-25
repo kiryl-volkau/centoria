@@ -26,6 +26,8 @@ import { paintMesh } from './hide.ts';
 import { buildOther, type OtherRig } from './nonhuman.ts';
 import { COUGHS, fitOf, hash, makePose, P, POSE, runs, spellOf, strideOf, type Carry, type Ctx, type Pose } from './pose.ts';
 import { solve, type Face } from './solve.ts';
+import { personPlan, Turning, type Turned } from './turning.ts';
+import { rehearse } from './warm.ts';
 
 /** Above this many simulated seconds per second, bodies glide between places instead of racing. */
 const FAST = 8;
@@ -71,6 +73,9 @@ const MOODS: Record<PersonView['expression'], Mood> = {
 
 /** One move of the time lapse: from one place to another within a few tenths of a second. */
 interface Leg { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; yaw: number; t: number; time: number; cut: boolean; there: boolean }
+
+/** How far a change of body has gone, from 0 to 1, and the body that is left by it. */
+interface Change { t: number; ms: number; wait: number; old: Actor; how: string; body: Turning | null; none: boolean }
 
 interface Actor {
   /** Stands for the helmet and the armour the body was built with. */
@@ -129,7 +134,7 @@ interface Actor {
   /** What an ability makes of the body: how it is held, joints and movements of its own. */
   guise: Guise | null; gauze: Mesh | null; skins: { mat: StandardMaterial; own: Float32Array }[];
   /** Which semblances it was built from, and how long the change into it has gone on, in real seconds. */
-  worn: string; change: { t: number; ms: number; from: 'dissolve' | 'fade' } | null; gone: number;
+  worn: string; change: Change | null; gone: number;
   /** A movement of its own that goes on, and one of somebody else that this body is part of. */
   doing: Doing & { t: number } | null; part: { by: Actor; doing: Doing; place: [number, number, number]; facing: number } | null;
   /** Posed at least once. */
@@ -142,6 +147,8 @@ export interface PeopleFrame {
   dt: number; now: number; rate: number; running: boolean; eye: Vector3; tide: number;
   /** The visitor's own body is not drawn in first person. */
   self: Id | null;
+  /** Where the eyes of whoever steers have their feet, ahead of what the server has told. */
+  feet?: { x: number; y: number; z: number; yaw: number };
 }
 
 export class People {
@@ -150,6 +157,7 @@ export class People {
   /** Distance within which outlines are drawn. */
   inkReach = 60;
   private actors = new Map<Id, Actor>();
+  /** Semblances that are made and not yet put on. */ private sewn = new Map<Id, { key: string; made: Dressed }>();
   private scene: Scene;
   private mats: Materials;
   private sky: Sky;
@@ -165,8 +173,8 @@ export class People {
   semblance: (key: string) => Semblance | null = () => null;
   /** Somebody turns into something else, or back, for whoever shows what is seen of it. */
   onChange: (id: Id, sem: Semblance, back: boolean) => void = () => {};
-  /** Bodies that somebody has just left behind. */
-  private leaving: { of: Id; mesh: Mesh; parts: { dispose(): void }[]; all: Mesh[]; t: number; ms: number; fade: number }[] = [];
+  /** How many are changing now. One frame moves only a few of them, and makes ready only one. */
+  private turns = 0; private turned = 0; private begun = false;
   private beat = 0;
   /** Simulated seconds since the last frame. */
   private passed = 0;
@@ -179,6 +187,7 @@ export class People {
     this.sky = sky;
     this.things = things;
     this.ground = ground;
+    rehearse(scene, mats);
   }
 
   get count(): number { return this.actors.size; }
@@ -193,6 +202,7 @@ export class People {
     this.discard(a);
   }
   private discard(a: Actor): void {
+    if (a.change) this.settle(a);
     this.sky.forget(a.mesh);
     a.hull.dispose(); a.gauze?.dispose();
     a.mesh.dispose();
@@ -237,7 +247,9 @@ export class People {
       old.still = false;
       return;
     }
-    let made: Dressed | null = null; if (as) try { made = dressUp(v, as.sem, suit, pale); } catch (e) { console.warn('A semblance could not be built.', as.key, e); }
+    // Another semblance is made in one frame and put on in the next.
+    const sewn = this.sewn.get(v.id); let made: Dressed | null = as && sewn?.key === key ? sewn.made : null; this.sewn.delete(v.id);
+    if (as && !made) try { made = dressUp(v, as.sem, suit, pale); if (old?.posed && old.seen && old.worn !== (v.guise?.join(' ') ?? '')) { old.state = p; old.still = false; this.sewn.set(v.id, { key, made }); return; } } catch (e) { console.warn('A semblance could not be built.', as.key, e); }
     const other = made ? made.other : v.nonhuman ? buildOther(v) : null;
     const dims = made ? made.dims : other ? null : dimsOf(v.look, v.height);
     const rest = made ? made.rest : other ? other.rest : restOf(dims as Dims);
@@ -289,13 +301,41 @@ export class People {
     if (old?.posed && old.seen && old.worn !== a.worn && (a.guise || old.guise)) this.turn(old, a); else if (old) this.discard(old);
     this.actors.set(v.id, a);
   }
+  /** From here on the old body goes over into the new one, see turning.ts. */
   private turn(old: Actor, a: Actor): void {
-    const sem = (a.guise ?? old.guise)!.sem, ms = clamp(sem.change?.ms ?? 1800, 300, 8000) / 1000, back = !a.guise;
-    a.change = { t: 0, ms, from: a.guise ? 'dissolve' : 'fade' }; if (!a.guise) a.mesh.visibility = a.hull.visibility = 0;
-    this.sky.forget(old.mesh); old.hull.setEnabled(false); this.leaving.push({ of: a.id, mesh: old.mesh, all: old.gauze ? [old.mesh, old.gauze] : [old.mesh], parts: [old.hull, ...(old.gauze ? [old.gauze] : []), old.mesh, old.skeleton, ...old.skins.map((k) => k.mat)], t: 0, ms, fade: old.fade });
-    const how = sem.change?.how, tone = hex(sem.change?.tone && /^#[0-9a-f]{6}$/i.test(sem.change.tone) ? sem.change.tone : how === 'fire' ? '#ff7a2a' : how === 'light' ? '#fff0c0' : how === 'shadow' ? '#3a2a55' : how === 'mist' ? '#b8c4cc' : how === 'swarm' ? '#3a3020' : '#8a3a30');
-    for (const k of a.skins) { k.own[4] = tone[0]; k.own[5] = tone[1]; k.own[6] = tone[2]; k.own[7] = how === 'fire' || how === 'light' ? 1 : 0.35; k.own[1] = how === 'mist' || how === 'swarm' || how === 'shadow' ? 0 : (a.dims?.H ?? a.other?.H ?? 1) * (how === 'grows' || how === 'tears' ? 1 : -1); k.own[0] = 1; }
-    this.onChange(a.id, sem, back);
+    // Turned round in the middle of a change: it goes back from the body that is nearer.
+    if (old.change) { const q = old.change; if (q.t < 0.5) { const was = q.old; q.old = old; old.change = null; for (const m of q.body?.meshes ?? []) this.sky.forget(m); q.body?.dispose(); was.pose = was.pose.slice(); this.discard(old); old = was; } else this.settle(old); }
+    const sem = (a.guise ?? old.guise)!.sem, how = sem.change?.how ?? 'grows', nobody = (x: Actor): boolean => x.guise?.sem.body?.as === 'none';
+    a.change = { t: 0, ms: clamp(sem.change?.ms ?? 1800, 300, 8000) / 1000, wait: 0, old, how, body: null, none: nobody(old) || nobody(a) }; old.pose = old.pose.slice(); old.from = old.from.slice(); old.hull.setEnabled(false);
+    const own = this.mean(a.guise ? a.mesh : old.mesh), tone = hex(sem.change?.tone && /^#[0-9a-f]{6}$/i.test(sem.change.tone) ? sem.change.tone : how === 'fire' ? '#ff7a2a' : how === 'light' ? '#fff0c0' : how === 'shadow' ? '#1c1428' : how === 'mist' ? '#b8c4cc' : how === 'swarm' ? '#3a3020' : how === 'tears' ? '#8a2a24' : own);
+    const from = a.guise ? a : old; for (const k of from.skins) { k.own[4] = tone[0]; k.own[5] = tone[1]; k.own[6] = tone[2]; k.own[7] = how === 'fire' || how === 'light' ? 1 : how === 'tears' ? 0.35 : 0.1; k.own[1] = how === 'fire' || how === 'light' ? from.dims?.H ?? from.other?.H ?? 1 : 0; k.own[0] = 0; k.own[3] = 0; }
+    this.onChange(a.id, sem, !a.guise);
+  }
+  /** What colour a body has on the whole, so that the edge of a growing coat is a coat too. */
+  private mean(m: Mesh): string { const c = m.getVerticesData(VertexBuffer.ColorKind) ?? [], s = [0, 0, 0]; for (let i = 0; i < c.length; i += 4) for (let k = 0; k < 3; k++) s[k] = s[k]! + c[i + k]!; return '#' + s.map((x) => Math.round(clamp((x / Math.max(1, c.length / 4)) * 0.8, 0, 1) * 255).toString(16).padStart(2, '0')).join(''); }
+  private settle(a: Actor): void { const q = a.change; if (!q) return; a.change = null; for (const m of q.body?.meshes ?? []) this.sky.forget(m); q.body?.dispose(); this.discard(q.old); for (const k of a.skins) k.own[0] = k.own[2] = 0; }
+  private turnedOf(a: Actor): Turned | null { const plan = a.dims ? personPlan(a.dims, a.rest, a.guise?.dressed.extras ?? []) : a.other?.plan; return plan ? { mesh: a.mesh, bones: a.bones, rest: a.rest, plan, scale: a.scale, skin: a.mesh.material!, own: a.skins[0]?.own ?? null, ink: a.guise?.sem.body?.as !== 'shade' && a.guise?.sem.form?.kind !== 'smoke' } : null; }
+  /** One frame of a change. Tells whether the new body is drawn as it is, and how much of it. */
+  private change(a: Actor, f: PeopleFrame, on: boolean, dist: number): { shown: boolean; much: number } {
+    const q = a.change!, o = q.old; this.turned++;
+    // The body that is left goes on breathing and walking, for as long as anything of it is seen.
+    const follow = (): void => { o.x = a.x; o.y = a.y; o.z = a.z; o.yaw = a.yaw; o.t = a.t; o.since += f.dt; o.phase = a.phase; o.speed = a.speed; o.blend = Math.min(1, o.blend + f.dt / o.blendTime); this.animate(o, f.dt, dist); };
+    const alone = (m: number): void => { if (o.mesh.isEnabled(false) !== (on && m > 0.02)) o.mesh.setEnabled(on && m > 0.02); o.mesh.visibility = a.fade * m; o.mesh.position.set(a.x, a.y, a.z); o.mesh.rotation.y = a.yaw; o.mesh.scaling.setAll(o.scale); if (o.gauze) { o.gauze.setEnabled(on && m > 0.02); o.gauze.visibility = a.fade * m; } };
+    // Whoever turns into nobody, or a body whose parts are not known, only fades.
+    if (q.none) { q.t += f.dt / q.ms; follow(); alone(1 - smooth(0.05, 0.75, q.t)); if (q.t >= 1) this.settle(a); return { shown: true, much: smooth(0.25, 0.95, q.t) }; }
+    if (!q.body) {
+      const from = this.turnedOf(o), to = this.turnedOf(a); if (!from || !to) { q.none = true; return { shown: false, much: 0 }; }
+      follow(); alone(1); if (this.begun || !a.posed) return { shown: false, much: 0 }; this.begun = true;
+      q.body = new Turning(this.scene, from, to, { how: q.how, seed: a.state.view.look.seed % 7, outline: this.mats.outline, H: Math.max(o.other?.H ?? o.dims!.H * o.scale, a.other?.H ?? a.dims!.H * a.scale) }); for (const m of q.body.meshes) this.sky.casts(m, true);
+    }
+    if (!q.t && !q.body.ready && (q.wait += f.dt) < 3) { follow(); alone(1); return { shown: false, much: 0 }; }
+    // When time runs fast there is less of it to look at.
+    q.t += f.dt / (f.rate > LAPSE ? Math.min(q.ms, 0.35) : f.rate > FAST ? Math.min(q.ms, 0.7) : q.ms); if (q.t >= 1) { this.settle(a); return { shown: true, much: 1 }; }
+    o.mesh.setEnabled(false); if (o.gauze) { o.gauze.position.set(0, 0, 0); o.gauze.setEnabled(false); }
+    if (!on) { q.body.hide(); return { shown: false, much: 0 }; }
+    // Many at once, or one far off, are not moved in every frame.
+    const every = Math.max(Math.ceil(this.turns / 4), dist > 70 ? 3 : dist > 32 ? 2 : 1); if (q.t < 0.03 || (a.tick + a.state.view.look.seed) % every < 1) { follow(); this.animate(a, 0, dist); q.body.update(q.t, a.t, o.scale, a.scale); }
+    q.body.put(a.x, a.y, a.z, a.yaw, a.fade); return { shown: false, much: 0 };
   }
 
   /** Lips move for as long as the utterance lasts. */
@@ -310,6 +350,10 @@ export class People {
   place(id: Id): { x: number; y: number; z: number; yaw: number; height: number } | null {
     const a = this.actors.get(id);
     return a?.born ? { x: a.x, y: a.y, z: a.z, yaw: a.yaw, height: a.dims ? a.dims.H * a.scale : a.guise ? a.other?.H ?? a.state.view.height : a.state.view.height } : null;
+  }
+  /** How somebody is drawn at this moment, for checking the picture against the world. */
+  drawnAs(id: Id): { x: number; y: number; z: number; yaw: number; look: number; anim: Anim; speed: number; phase: number } | null {
+    const a = this.actors.get(id); return a?.born ? { x: a.x, y: a.y, z: a.z, yaw: a.yaw, look: a.lookYaw, anim: a.anim, speed: a.speed, phase: a.phase } : null;
   }
   /** How many seconds from now somebody coughs next, for the ears. It is the clock of the body itself, also of one nobody looks at. */
   coughs(id: Id): number | null {
@@ -503,6 +547,7 @@ export class People {
     this.passed = Math.max(0, f.now - this.last) / 1000;
     this.last = f.now;
     this.beat += f.running ? f.dt * Math.min(1, f.rate) : 0;
+    for (const id of [...this.sewn.keys()]) { const a = this.actors.get(id); if (a) this.upsert(a.state); else this.sewn.delete(id); }
     // Things can arrive after whoever wears them.
     for (const a of [...this.actors.values()]) if (a.dims && a.state.view.held.length + a.wears > 0) { const s = this.suit(a.state.view), n = (s.head ? s.head.length : 0) + (s.body ? s.body.length * 16 : 0); if (n !== a.wears) this.upsert(a.state); }
     for (const a of this.actors.values()) { a.child = null; const w = a.state.view.with; a.mate = w ? this.actors.get(w) ?? null : null; }
@@ -513,7 +558,7 @@ export class People {
     }
     for (const a of this.actors.values()) a.part = null;
     for (const a of this.actors.values()) this.acts(a, f);
-    this.leaving = this.leaving.filter((o) => { o.t += f.dt / o.ms; if (o.t < 1) { const e = o.fade * (1 - smooth(0.5, 0.92, o.t)), a = this.actors.get(o.of); for (const m of o.all) { m.visibility = e; if (a?.born) { m.position.set(a.x, a.y, a.z); m.rotation.y = a.yaw; } } return true; } for (const x of o.parts) x.dispose(); return false; });
+    this.turns = this.turned; this.turned = 0; this.begun = false;
     // Whoever is carried follows the arms, so the arms come first.
     for (const a of this.actors.values()) if (!a.carrier) this.step(a, f);
     for (const a of this.actors.values()) if (a.carrier) this.step(a, f);
@@ -532,18 +577,20 @@ export class People {
     const v = a.state.view, dt = f.dt;
     if (!f.running && a.still) { this.show(a, f); return; }
     a.still = false;
-    const s = samplePerson(a.state, f.now, this.s);
+    // Whoever is steered by hand is drawn a little in the past, between places that are known.
+    const hand = f.rate <= FAST && !v.riding && !a.carrier ? a.state.steered : undefined, held = hand?.held ?? v;
+    const s = hand ? hand.draw(dt, a.yaw, this.s) : samplePerson(a.state, f.now, this.s);
     const fast = f.rate > FAST, lapse = f.rate > LAPSE && !v.riding && !a.carrier, own = v.isVisitor === true;
     if (lapse && s.moving && a.state.motion) this.ahead(s, a.state.motion.points, f.now + 400 * f.rate);
     // Until the lapse moves them on, people go on with what they were seen at.
     const waits = lapse && !a.leg && a.born && Math.hypot(s.x - a.x, s.z - a.z) > 1.2 && a.stay > 0, glides = a.leg !== null && !a.leg.cut;
 
-    const motion = s.moving ? a.state.motion : null;
-    let anim: Anim = motion ? motion.anim : v.anim;
-    if (motion?.moves) { let left = f.now - motion.points[0]!.t; for (const x of motion.moves) { anim = x.anim; if ((left -= x.ms) < 0) break; } }
+    const motion = s.moving ? hand?.motion ?? a.state.motion : null, now_ = hand ? hand.at : f.now;
+    let anim: Anim = motion ? motion.anim : (hand?.held ?? v).anim;
+    if (motion?.moves) { let left = now_ - motion.points[0]!.t; for (const x of motion.moves) { anim = x.anim; if ((left -= x.ms) < 0) break; } }
     if (!motion && WALKS.has(anim)) anim = anim === 'carry_walk' ? 'carry' : 'idle';
     if (glides) anim = 'walk'; else if (waits || (a.leg && !a.leg.there)) anim = a.anim;
-    const posture: Posture = glides ? 'stand' : waits || (a.leg && !a.leg.there) ? a.posture : a.carrier ? 'carried' : motion && !DOWN.has(v.posture) && v.posture !== 'swim' ? 'stand' : v.posture;
+    const posture: Posture = glides ? 'stand' : waits || (a.leg && !a.leg.there) ? a.posture : a.carrier ? 'carried' : motion && !DOWN.has(held.posture) && held.posture !== 'swim' ? 'stand' : held.posture;
     a.dwell -= dt;
     if ((anim !== a.anim || posture !== a.posture) && (!fast || a.dwell <= 0 || lapse)) {
       a.from.set(a.pose);
@@ -559,6 +606,7 @@ export class People {
 
     // Natural speed of the committed path, independent of the pace of the clock.
     if (glides) a.speed = 1.5;
+    else if (hand) a.speed = motion ? hand.speed : 0;
     else if (motion) {
       const end = motion.points[motion.points.length - 1].t;
       if (f.now + 120 < end) {
@@ -569,8 +617,12 @@ export class People {
 
     this.locate(a, s, f);
     const px = a.x, pz = a.z, pyaw = a.yaw, from = a.leg;
-    if (own) this.follow(a, s, dt, motion !== null);
-    else this.go(a, s, f, lapse, motion !== null);
+    if (hand?.leapt) { hand.leapt = false; if (a.born && !a.leg) this.set(a, s, true, 0.36); }
+    const feet = a.id === f.self && !v.riding && !a.carrier && a.posture === 'stand' ? f.feet : undefined;
+    if (feet) { a.x = a.sx = feet.x; a.y = a.sy = feet.y; a.z = a.sz = feet.z; a.yaw = feet.yaw; a.born = true; a.leg = null; a.fade = 1; a.offT = 1; hand?.rests(); }
+    else if (hand && motion && a.born && !a.leg) { hand.put(a, s, dt); a.sx = s.x; a.sy = s.y; a.sz = s.z; a.offT = 1; a.fade = 1; }
+    else if (own && !hand) this.follow(a, s, dt, motion !== null);
+    else { hand?.rests(); this.go(a, s, f, lapse, motion !== null); }
     a.turn = lerp(a.turn, dt > 0 && !motion && !fast && !a.leg ? wrap(a.yaw - pyaw) / dt : 0, 0.3);
     const moved = (from ?? a.leg)?.cut ? 0 : Math.min(4, Math.hypot(a.x - px, a.z - pz));
 
@@ -580,8 +632,10 @@ export class People {
     a.blend = Math.min(1, a.blend + dt / a.blendTime);
     const d = a.dims, run = a.anim === 'run' || (d !== null && runs(d, a.anim, a.speed));
     const stride = d ? strideOf(d, a.speed, a.anim, run) * a.scale * (a.guise?.step ?? 1) : a.other?.stride?.(a.speed) ?? Math.max(0.12, (a.other?.H ?? 1) * 0.6);
+    // Backwards the same steps are taken the other way round.
+    const back = hand?.backwards && motion ? -1 : 1; if (back < 0 && a.phase < 64) a.phase += 4096;
     const before = a.phase;
-    a.phase += Math.min(moved / stride, dt * (a.other ? 4 : 2.8 + (d ? 1 - d.grown : 0) * 1.6));
+    a.phase += back * Math.min(moved / stride, dt * (a.other ? 4 : 2.8 + (d ? 1 - d.grown : 0) * 1.6));
     if (!fast && a.speed > 0.3 && !a.other && Math.floor(before * 2) !== Math.floor(a.phase * 2) && Math.hypot(a.x - f.eye.x, a.z - f.eye.z) < 26) this.onStep(a.x, a.y, a.z, run);
 
     fset(a.world, a.x, a.y, a.z);
@@ -683,23 +737,23 @@ export class People {
     if (mine !== this.sky.idle(a.mesh)) { if (mine) this.sky.forget(a.mesh); else this.sky.casts(a.mesh, true); }
     a.arms = mine;
     const on = (!mine || arms) && dist < 520 && a.fade > 0.02;
-    if (a.mesh.isEnabled(false) !== on) a.mesh.setEnabled(on);
+    const turn = a.change ? this.change(a, f, on, dist) : null, whole = on && (!turn || turn.shown);
+    if (a.mesh.isEnabled(false) !== whole) a.mesh.setEnabled(whole);
     a.mesh.position.set(a.x, a.y, a.z);
     a.mesh.rotation.y = a.yaw;
     a.mesh.scaling.setAll(a.scale);
     // A line much thinner than a pixel is not worth a second body.
-    const ink = on && !a.state.view.divine && !(a.skins[0] && a.skins[0].own[0]! > 0) && a.guise?.sem.body?.as !== 'shade' && a.guise?.sem.form?.kind !== 'smoke' && dist < Math.min(this.inkReach, 0.02 / env.pixel);
+    const ink = whole && !a.change && !a.state.view.divine && !(a.skins[0] && a.skins[0].own[0]! > 0) && a.guise?.sem.body?.as !== 'shade' && a.guise?.sem.form?.kind !== 'smoke' && dist < Math.min(this.inkReach, 0.02 / env.pixel);
     if (a.hull.isEnabled(false) !== ink) a.hull.setEnabled(ink);
     // Somebody dead who stands among the living lets the light through. At home they are as solid as anybody.
-    let come = 1; if (a.change) { const q = a.change; q.t += f.dt / q.ms; const e = smooth(0.06, 0.78, q.t); if (q.from === 'fade') come = e; else for (const k of a.skins) k.own[0] = 1 - e; if (q.t >= 1) { a.change = null; for (const k of a.skins) k.own[0] = 0; } }
     if (a.guise) this.ending(a, f);
-    const pale = !!a.state.view.shade && !beyond(a.x, a.z), there = (pale ? a.fade * 0.5 : a.fade) * come;
+    const pale = !!a.state.view.shade && !beyond(a.x, a.z), there = (pale ? a.fade * 0.5 : a.fade) * (turn?.much ?? 1);
     if (a.mesh.visibility !== there) a.mesh.visibility = a.hull.visibility = there;
-    if (a.gauze) { const g = on && dist < 140; if (a.gauze.isEnabled(false) !== g) a.gauze.setEnabled(g); a.gauze.visibility = there; }
+    if (a.gauze) { const g = whole && dist < 140; if (a.gauze.isEnabled(false) !== g) a.gauze.setEnabled(g); a.gauze.visibility = there; }
     // The dark hull would show through a pale body. In its place comes the depth of the body, before the body itself.
     if ((a.hull.material === this.mats.veil) !== pale) { a.hull.material = pale ? this.mats.veil : this.mats.outline; a.hull.alphaIndex = pale ? 0 : a.mesh.alphaIndex; }
     if (on) { const least = (dist - 1) * env.pixel * 0.7; detail(a.mesh, least); if (ink) detail(a.hull, Math.max(0.02, least * 1.5)); }
-    a.seen = on && this.scene.frustumPlanes ? a.mesh.isInFrustum(this.scene.frustumPlanes) : on;
+    a.seen = turn ? on : on && this.scene.frustumPlanes ? a.mesh.isInFrustum(this.scene.frustumPlanes) : on;
   }
 
   /** What is seen of somebody after death, when it is not a body that simply lies there. */
@@ -828,6 +882,9 @@ export class People {
         } else if (mate && !INTENT.has(a.anim)) { a.wantYaw = a.lookYaw * 0.4 + (hash(a.tick * 0.31) - 0.5) * 0.7; a.wantPitch = -0.14 + hash(a.tick * 0.77) * 0.2; }
       }
     }
+    // Whoever steers looks where they look, whatever way the feet go.
+    const hand = a.state.steered, aside = hand && a.posture === 'stand' ? wrap(hand.glance - a.yaw) : 0;
+    if (hand && (hand.moving || Math.abs(aside) > 0.2)) { a.wantYaw = clamp(aside, -1.25, 1.25); a.wantPitch = 0; }
     const k = 1 - Math.exp(-dt * 5.5);
     a.lookYaw += (a.wantYaw - a.lookYaw) * k;
     a.lookPitch += (a.wantPitch - a.lookPitch) * k;

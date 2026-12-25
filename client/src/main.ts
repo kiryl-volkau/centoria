@@ -255,7 +255,7 @@ function start(): { enter(above?: boolean): void; leave(): void } {
   socket.onSession = (s) => {
     if (s.players) know(s.players);
     prefs.spokenHere(!!(s as { real?: boolean }).real);
-    able = { listening: s.listening, speaking: s.speaking, live: s.live, beyond: !!s.beyond, rite: !!s.rite?.length, strange: !!s.strange && !folk?.guest, oldAge: !!s.oldAge, players: folk?.owner === true, guest: guest() };
+    able = { listening: s.listening, speaking: s.speaking, live: s.live, beyond: !!s.beyond, rite: !!s.rite?.length, strange: !!s.strange && !folk?.guest, animals: !!s.animals && !folk?.guest, oldAge: !!s.oldAge, players: folk?.owner === true, guest: guest() };
     learn(s);
     structures.redraw(rites.set(s.rite ?? []));
     after.known = terrain.beyond = undergrowth.beyond = !!s.beyond; after.thin(s.beyond?.thin ?? []);
@@ -300,6 +300,8 @@ function start(): { enter(above?: boolean): void; leave(): void } {
     truth(id) {
       const p = world.people.get(id);
       if (!p) return null;
+      const heard = p.steered?.last;
+      if (heard) return { x: heard.x, y: heard.y, z: heard.z, height: p.view.height, posture: p.view.posture, heard, now: world.line.now };
       samplePerson(p, world.clock.now, truth);
       return { x: truth.x, y: truth.y, z: truth.z, height: p.view.height, posture: p.view.posture };
     },
@@ -793,8 +795,8 @@ function start(): { enter(above?: boolean): void; leave(): void } {
       if (id === world.self) continue;
       const at = people.place(id), v = p.view;
       if (!at || v.posture === 'dead' || Math.abs(at.x - view.eye.x) > 40 || Math.abs(at.z - view.eye.z) > 40) continue;
-      const moving = p.motion !== null && samplePerson(p, world.clock.now, near_).moving, soon = people.coughs(id);
-      yield { id, pos: [at.x, at.y, at.z], anim: moving && p.motion ? p.motion.anim : v.music && (v.anim === 'sing' || v.anim === 'flute') ? 'idle' : v.anim, stage: v.stage, kind: v.nonhuman, ...(v.form?.kind ? { beast: v.form.kind, tall: at.height } : {}), lower: v.lowVoice === true, ...(soon !== null ? { cough: { bad: v.signs.cough ?? 0, soon } } : {}) };
+      const moving = p.steered ? p.steered.moving : p.motion !== null && samplePerson(p, world.clock.now, near_).moving, soon = people.coughs(id);
+      yield { id, pos: [at.x, at.y, at.z], anim: moving && p.motion ? (p.steered?.motion ?? p.motion).anim : v.music && (v.anim === 'sing' || v.anim === 'flute') ? 'idle' : v.anim, stage: v.stage, kind: v.nonhuman, ...(v.form?.kind ? { beast: v.form.kind, tall: at.height } : {}), lower: v.lowVoice === true, ...(soon !== null ? { cough: { bad: v.signs.cough ?? 0, soon } } : {}) };
     }
   }
   const near_: Sample = { x: 0, y: 0, z: 0, yaw: 0, moving: false };
@@ -838,6 +840,7 @@ function start(): { enter(above?: boolean): void; leave(): void } {
     if (pacer.weary >= 12 && !prefs.value.picked && (guest() || KIND !== 'desk')) { pacer.weary = 0; const next = prefs.value.quality === 'high' ? 'medium' : prefs.value.quality === 'medium' ? 'low' : null; if (next) { prefs.set({ quality: next, picked: false }); hud.toast(tell(['The picture is simpler now, so that it runs smoothly here. You can change that in the menu.', 'Картинка стала проще, чтобы шла плавно. Это можно изменить в меню.'])); } }
     const clock = world.clock;
     clock.step(ms);
+    world.steady(ms);
     env.time += dt;
     view.frozen = visit.isSaying || layerOpen();
     view.update(dt);
@@ -860,7 +863,7 @@ function start(): { enter(above?: boolean): void; leave(): void } {
     water.update(eye, s.tide, s.wind, s.rain, { sunColor: sky.sunColor, zenith: sky.zenith, horizon: sky.horizon, fogDensity: sky.fogDensity, light: sky.light });
 
     if (world.ready) {
-      people.update({ dt, now: clock.now, rate: clock.rate, running: clock.running, eye, tide: s.tide, self: view.mode === 'visitor' ? world.self : null });
+      people.update({ dt, now: clock.now, rate: clock.rate, running: clock.running, eye, tide: s.tide, self: view.mode === 'visitor' ? world.self : null, ...(view.mode === 'visitor' ? { feet: { ...view.shown, yaw: view.yaw } } : {}) });
       things.update(dt, env.time, people.hold);
       structures.update(dt, env.time, eye, watched());
       terrain.pump(); plants.update(focus.x, focus.z, terrain.land ? terrain.radius * 64 + 20 : 300);
@@ -964,6 +967,7 @@ function start(): { enter(above?: boolean): void; leave(): void } {
     look: (target: Vec3, eye: Vec3) => view.open(target, eye),
     stand: (x: number, z: number, yaw: number, pitch: number) => { view.mode = 'orbit'; view.walk(x, z, yaw); view.pitch = pitch; },
     turn: (yaw: number, pitch: number) => { view.yaw = yaw; view.pitch = pitch; },
+    drawn: (id: Id) => people.drawnAs(id),
     fps: () => Math.round(engine.getFps()),
     counts: () => ({ mode: world.mode, ready: world.ready, socket: socket.state, chunks: terrain.chunks.size, structures: structures.count, things: things.count, plants: plants.count, people: people.count, peopleInView: people.drawn, meshes: scene.getActiveMeshes().length, triangles: Math.round(scene.getActiveIndices() / 3) }),
     eye: () => { const s = view.self ? world.people.get(view.self) : undefined, q = s ? (samplePerson(s, world.clock.now, truth), truth) : null; return { mode: view.mode, at: [view.eye.x, view.eye.y, view.eye.z].map((v) => Math.round(v * 100) / 100), yaw: Math.round(view.yaw * 100) / 100, pitch: Math.round(view.pitch * 100) / 100, off: q ? Math.round(Math.hypot(q.x - view.shown.x, q.z - view.shown.z) * 100) / 100 : 0, rise: q ? Math.round((q.y - view.shown.y) * 100) / 100 : 0, posture: view.posture }; },

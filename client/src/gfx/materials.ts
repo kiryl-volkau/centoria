@@ -240,7 +240,7 @@ class WorldPlugin extends MaterialPluginBase {
 
   override getAttributes(attributes: string[], _scene: Scene, _mesh: AbstractMesh): void {
     if (LAND.has(this.kind)) attributes.push('cov');
-    if (HIDES.has(this.kind)) attributes.push('cxPat', 'cxTwo');
+    if (HIDES.has(this.kind)) attributes.push('cxPat', 'cxTwo', 'cxMove');
   }
 
   override getCustomCode(type: string): Record<string, string> {

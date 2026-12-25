@@ -15,7 +15,7 @@ export interface Kin {
   /** The invention it belongs to, from grant.ts. */ id: Id; /** One of its kinds, missing for what the module itself is. */ kind?: string; t: number;
   /** Until then it only grows in them. */ wholeT?: number; way: 'given' | 'act' | 'raised' | 'chose' | 'holds'; /** Whoever made them this. */ from?: Id; /** How many hands it has gone through. */ gen: number;
   /** When each need was last stilled. */ fed: Record<string, number>; /** When each act was last done, and how often. */ used: Record<string, number>; n: Record<string, number>;
-  /** Who has seen their body change, and so knows the other one too. */ saw?: Id[]; /** Hungers that sleep now, because their hour is not there. */ rests?: Record<string, true>;
+  /** Who has seen their body change, and so knows the other one too. */ saw?: Id[]; /** Hungers that sleep now, because their hour is not there. */ rests?: Record<string, true>; /** Since when such a hunger has been awake, and which were never stilled in one whole stretch. */ began?: Record<string, number>; missed?: Record<string, true>; /** Where their other body left tracks. */ trod?: { t: number; x: number; z: number; first?: true }[];
   form?: { id: string; untilT: number }; errand?: { to: Errand; who?: Id; at?: Vec3; t: number }; /** They lie as if dead and get up then. */ riseT?: number; /** How far each need had gone when they were last told. */ told?: Record<string, number>; /** No will of their own. */ hollow?: true;
 }
 /** Filled in by modules.ts and module-acts.ts. */

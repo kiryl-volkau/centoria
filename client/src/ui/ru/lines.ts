@@ -21,6 +21,7 @@ import { DIVINE } from './divine.ts';
 import { TURNED } from './turned.ts';
 import { BEASTLY, BELOW } from './below.ts';
 import { DUG } from './delve.ts';
+import { ANIMALS_RU, ways } from './animals.ts';
 import { HOUSED } from './rooms.ts';
 import { STRANGELY } from './strange.ts';
 import { SUNG, TUNE, tune } from './sung.ts';
@@ -33,7 +34,7 @@ type Part = { noun: Noun } | { text: string } | { n: number; text: string };
 const NAME = "(?!(?:The|An|It|You|Your|My|We|One|There|This|That|What|Where|When|Something|Nothing|Nobody|Somebody|Everybody|Everything|Children|Lightning)(?![\\p{L}’'-]))\\p{Lu}[\\p{L}’'-]+(?: the [a-z]+(?:-haired)?(?: keeper| of records)?| of \\p{Lu}\\p{L}+(?: \\p{Lu}\\p{L}+)?)?";
 /** With a body of its own, as server/form.ts words it. */
 const CREATURE = `(?:[Aa]n?|[Tt]he) (?:small |huge )?(?:gaunt|hulking|four-legged) [a-z]+ creature(?: with [a-z ,]+? eyes)?(?:, (?:taller than any man|as tall as a house))?(?: that was ${NAME})?`;
-const WHO = `(?:${BEASTLY}|${CREATURE}|[Cc]hild of ${NAME}(?: and ${NAME})?|${NAME}|${LOOSE}|(?:[Aa]n?|[Tt]he) (?:tall still figure of grey stone and cloth|small pale creature|grey figure|figure of light|baby|child without a name|child who has no name yet|(?:young |old |broad-shouldered )?(?:long-eared |stocky |tusked )?(?:person|woman|man|girl|boy|child|baby)|(?:wild )?(?:hen|goat|cat|dog)|goat kid|kid goat|chick|kitten|puppy|visitor)|[Ss]ome(?:body|one)(?: unseen)?|[Yy]ou|[Nn]obody)`;
+const WHO = `(?:${BEASTLY}|${CREATURE}|[Cc]hild of ${NAME}(?: and ${NAME})?|${NAME}|${LOOSE}|(?:[Aa]n?|[Tt]he) (?:tall still figure of grey stone and cloth|small pale creature|grey figure|figure of light|baby|child without a name|child who has no name yet|(?:young |old |broad-shouldered )?(?:long-eared |stocky |tusked )?(?:person|woman|man|girl|boy|child|baby)|(?:wild )?(?:hen|goat|cat|dog)(?: ${NAME})?|goat kid|kid goat|chick|kitten|puppy|visitor)|[Ss]ome(?:body|one)(?: unseen)?|[Yy]ou|[Nn]obody)`;
 /** A name is no sentence. */
 const NAMED = '(?:"[^"]*"|(?![.!?:] ).)+?';
 const NUMBER = '\\d+(?:[.,]\\d+)?';
@@ -119,6 +120,7 @@ function part(type: string, en: string, about: About, all: Record<string, string
     case 'f': { const fixed = OFFERS[en]; if (fixed) return s(fixed); const m = /^(to share a household|to have a child together|to share the care of a child|a trade): (.+)$/s.exec(en), swap = m?.[1] === 'a trade' ? dealt(m[2]!) : undefined; if (swap) return s('обмен, ' + swap); const said = ask(m ? m[2] : en, 'say')?.replace(/\.$/, ''); return s(said === undefined ? undefined : (m ? OFFERS[m[1]] + ', ' : '') + `«${said}»`); }
     case 'v': return n(region(en));
     case 'F': return s(shaped(en));
+    case 'A': return s(ways(en));
     case 'K': return n(tune(en));
     case 'x': return s(either(() => page(en, about), () => ask(en, 'say', first ?? about.by ?? about.me)));
     case 'y': return s(ask(en, 'say', about.by ?? about.me));
@@ -175,7 +177,7 @@ function compile(en: string, ru: string): Line {
   if (/^\{[pP]~/.test(ru)) ru = `{${ru[1]}} ${ru}`;
   return { test: test(), own, head: plain(pieces[0]), tail: plain(pieces[pieces.length - 1]), ...(slots.includes('g') ? { near: test } : {}), slots, ru, word: [...own].sort((a, b) => b.length - a.length)[0] ?? '', fixed: own.join('').length };
 }
-const all: Line[] = (LINES + '\n' + QUARRELS + '\n' + RANKS + '\n' + MONIES + '\n' + BUILT + '\n' + SKILLED + '\n' + DEAD + '\n' + PEOPLED + '\n' + DIVINE + '\n' + TURNED + '\n' + GIVEN + '\n' + BELOW + '\n' + DUG + '\n' + HOUSED + '\n' + STRANGELY + '\n' + SUNG).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => { const i = l.indexOf(' | '); if (i < 0) throw new Error('No Russian: ' + l); return compile(l.slice(0, i), l.slice(i + 3)); });
+const all: Line[] = (LINES + '\n' + QUARRELS + '\n' + RANKS + '\n' + MONIES + '\n' + BUILT + '\n' + SKILLED + '\n' + DEAD + '\n' + PEOPLED + '\n' + DIVINE + '\n' + TURNED + '\n' + GIVEN + '\n' + BELOW + '\n' + DUG + '\n' + HOUSED + '\n' + STRANGELY + '\n' + SUNG + '\n' + ANIMALS_RU).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => { const i = l.indexOf(' | '); if (i < 0) throw new Error('No Russian: ' + l); return compile(l.slice(0, i), l.slice(i + 3)); });
 /** Whole sentences without parts need no search. */
 const whole = new Map(all.filter((l) => !l.slots.length).map((l) => [l.word, l.ru])), loose = (l: Line): number => (l.slots.some((k) => k[0] === 'K') ? 1500 : l.slots.some((k) => 'xyX'.includes(k[0])) ? 1000 : l.slots.every((k) => 'pqrPnmkwb'.includes(k[0])) ? 2000 : l.slots.every((k) => k[0] === 'z') ? -100 : 0);
 /** Nothing strange fits where only people and numbers stand. Then come words of people, for anything may stand in them, then whatever has the most of its own. */

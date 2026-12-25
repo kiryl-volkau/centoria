@@ -47,6 +47,7 @@ import type { ClockView, Crest, Look } from './scene.ts';
 import type { Realm, Reason } from './beyond.ts';
 import type { LocalStatus, MindProfile, ProviderStatus } from './mind.ts';
 import type { WitView } from './wits.ts';
+import type { AnimalView } from './somebody.ts';
 import type { BoonView, ChurchView } from './rite.ts';
 
 export interface SessionInfo { /** Other people can come in person. Missing when the owner has not switched that on. */ players?: PlayersInfo; signedIn: boolean; needsSetup: boolean; username?: string; expiresWall?: number; /** Name of the open world. */ world?: string; /** Local speech recognition is ready. */ listening?: boolean; /** Local voices are ready. */ speaking?: boolean; /** The paid live voice is ready for a conversation. See /live. */ live?: boolean;
@@ -56,6 +57,7 @@ export interface SessionInfo { /** Other people can come in person. Missing when
   /** This world has the giving at sixteen. Which building or ground is the church of each place. */
   rite?: ChurchView[];
   /** Abilities and bodies that nobody thought of beforehand can come about. */ strange?: true;
+  /** Every animal and creature is somebody, and the page can say who. */ animals?: true;
   /** This world had an age before this one, and the Keeper can look it up. */ oldAge?: true;
   beyond?: { /** Where the border is thin, one place on each land that has graves. */ thin: Vec3[] } }
 export interface FaultBody { fault: Fault }
@@ -248,6 +250,8 @@ export interface PersonDetail extends PersonRow {
   memories: { t: number; text: string; source: string; certainty: number }[];
   /** What they carry in their memory, in worlds with the part memory. */
   carries?: Carried;
+  /** Who an animal or a creature is, in worlds with the part animals. */
+  animal?: AnimalView;
   holding: { id: Id; what: string }[];
   groups: { id: Id; name: string; office?: string }[];
   recent: ChronicleItem[];

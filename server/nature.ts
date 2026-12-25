@@ -17,6 +17,7 @@ import { strays, wild } from './crossing.ts';
 import { roamed } from './roam.ts';
 import { abroad, beacons, glimpse, washed } from './lore.ts';
 import { animalTick, isBeast } from './animals.ts';
+import { KNOWN } from './animals-switch.ts';
 import { monsterTick } from './changed.ts';
 import { kindled } from './gifted.ts';
 import { sickness } from './illness.ts';
@@ -187,6 +188,7 @@ export function beingTick(w: World, p: Person): void {
   if (isBeast(p)) return animalTick(w, p); if (p.being!.form) { const ms = monsterTick(w, p); if (ms !== undefined && w.person(p.id)) { w.touch(p); w.store.after(Math.max(300, ms), 'being', { person: p.id }, 6); } return; } if (p.motion) arrive(w, p);
   const b = p.being!, at = w.at(p), close = w.living().filter((q) => !q.being && dist2(w.at(q), at) < 40); b.energy = clamp(b.energy + (close.length ? -0.4 : 3), 0, 100);
   const seen = close.filter((q) => !w.hidden(q) && dist2(w.at(q), at) < (b.kind === 'warden' ? 10 : 14) && w.space.sees(at, w.at(q), 14)).sort((a, c) => dist2(w.at(a), at) - dist2(w.at(c), at))[0];
+  const own = b.kind === 'warden' && close.length ? KNOWN.mood?.(w, p) : undefined; if (own) { w.touch(p); w.store.after(own, 'being', { person: p.id }, 6); return; }
   // Whoever comes too near a kept place is dealt with before anything else.
   if (b.kind === 'warden' && close.length) { const ms = conduct.warden?.(w, p); if (ms) { w.touch(p); w.store.after(ms, 'being', { person: p.id }, 6); return; } }
   let wait = close.length ? (w.speed > 60 ? 5 * MINUTE : 12 * SECOND) : 40 * MINUTE; const goto = (x: number, z: number): void => { const pts = w.space.route(at, { x, z }, 1, 'close'); if (pts?.length) wait = Math.max(wait, travel(w, p, pts) + 2000); };

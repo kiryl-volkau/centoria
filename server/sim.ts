@@ -47,6 +47,10 @@ import { arrangeWorks, freeWalled, weathered } from './works.ts';
 import { arrangeRooms, dailyRooms } from './rooms.ts';
 import { settleGraves } from './graves.ts';
 import { settleWilds } from './animals.ts';
+import { ANIMALS } from './animals-switch.ts';
+import './animal-tell.ts';
+import './creature-ways.ts';
+import { ponder } from './animal-thought.ts';
 import { DEEPS } from './deeps-switch.ts';
 import { DEEP_WAYS, dailyDeeps, feel as passBy, settleDeeps, step as tread } from './deeps.ts';
 import { DELVE } from './delve-switch.ts';
@@ -91,6 +95,8 @@ export class Sim implements Host {
   viewers = 0; lastViewerWall = Date.now();
   /** Set by the stream: somebody is in the land of the dead or looks into it. */
   gaze = false;
+  /** How those who are steered by hand were last told: which way they looked, and whether they were on their way. */
+  private strode = new Map<Id, { yaw: number; on: boolean }>();
   walks = new Map<Id, { dir: [number, number]; yaw: number; run: boolean; rise?: number }>();
   /** Things moved by physics since the stream last looked. */
   moved = new Set<Id>();
@@ -171,12 +177,13 @@ export class Sim implements Host {
   }
 
   // ------------------------------------------------------------ the loop
-  private stockedWall = 0;
+  private stockedWall = 0; private wildWall = 0;
   private beat(): void {
     const wall = Date.now(), dt = Math.min(250, wall - this.last); this.last = wall;
     if (!this.running) { if (wall - this.publishedWall > 5000) this.publish(true); this.lookAhead(8); return; }
     try {
       if (!this.guard(wall)) return; if (STRANGE.on && wall - this.stockedWall > 5000) { this.stockedWall = wall; const c = this.cloud(); stockParts(this.w); restock(this.w, c.on && !c.held ? this.minds.read : undefined); }
+      if (ANIMALS.on && this.w.speed <= 4 && wall - this.wildWall > 5000) { this.wildWall = wall; const c = this.cloud(); if (c.on && !c.held && this.last5h() < 0.7 * this.w.store.meta.limits.decisionsPer5h && (this.thinking ? this.thinking.plain({ visitor: false }) : this.even(1))) ponder(this.w, this.minds.read); }
       const speed = Math.min(20_000, PACES[this.pace]); this.w.space.hurry = speed > 1; if (speed < this.w.speed || !this.eased && speed <= 1) { this.w.speed = speed; this.eased = true; this.ease(); } this.w.speed = speed;
       this.pump();
       const from = this.w.now, limit = this.horizon();
@@ -372,16 +379,22 @@ export class Sim implements Host {
     const { w } = this;
     for (const [id, m] of this.walks) {
       const p = w.person(id); if (!p?.alive || !w.conscious(p) || DELVE.on && UNDER.held?.(w, p)) { this.walks.delete(id); continue; }
-      const last = (p.seen['walk'] ??= w.now), dt = Math.min(200, w.now - last); if (dt < 40) continue; p.seen['walk'] = w.now;
-      p.yaw = m.yaw; const has = w.lasting.get(id), up = has?.fly ? m.rise ?? 0 : 0, l = Math.hypot(...m.dir); if (!l && !up) { if (p.anim !== 'idle' && p.anim !== 'float' && (!p.act || ['walk', 'run', 'swim'].includes(p.anim))) { p.anim = p.posture === 'swim' ? 'float' : 'idle'; w.touch(p); } continue; }
+      const last = (p.seen['walk'] ??= w.now), late = Math.min(1000, w.now - last); if (late < 40) continue; p.seen['walk'] = w.now;
+      p.yaw = m.yaw; const has = w.lasting.get(id), up = has?.fly ? m.rise ?? 0 : 0, l = Math.hypot(...m.dir); if (!l && !up) { if (p.anim !== 'idle' && p.anim !== 'float' && (!p.act || ['walk', 'run', 'swim'].includes(p.anim))) { p.anim = p.posture === 'swim' ? 'float' : 'idle'; w.touch(p); }
+        // That they stopped, and where they look while they stand, is seen by others too.
+        const was = this.strode.get(id); if (was?.on && !p.motion) w.onMotion({ actor: id, anim: p.anim, points: [{ t: w.now, pos: p.pos, yaw: p.yaw }] }); if (!was || was.on || p.posture === 'stand' && Math.abs(Math.atan2(Math.sin(p.yaw - was.yaw), Math.cos(p.yaw - was.yaw))) > 0.15) { if (was && !was.on) w.touch(p); this.strode.set(id, { yaw: p.yaw, on: false }); } continue; }
+      this.strode.set(id, { yaw: m.yaw, on: true });
       if (p.posture === 'sit' || p.posture === 'lie' || p.riding) { p.pos = w.at(p); leaveDesk(w, p); p.seat = undefined; p.riding = undefined; p.rideAt = undefined; }
+      // When the world was busy for a moment, the way is caught up with in short steps: nobody falls behind their own wish, and nothing is walked through.
+      for (let left = late, dt = 0; left > 0; left -= dt) { dt = left > 200 ? 120 : left; const at = w.now - left + dt;
       const wet = w.swimming(p), high = w.aloft(p) > 0.3, v = ((wet ? 0.95 * (has?.speed ?? 1) : paceOf(w, p, m.run ? 'run' : 'walk') * (m.run ? 1 : 1.35) * (high ? 2.5 : 1)) * dt) / 1000, from = p.pos, over = (x: number, z: number): boolean => !!has?.fly && from[1] >= w.space.top(x, z) - 0.05, floor = (x: number, z: number): number | undefined | null => (w.space.levels.any && !has?.through && !over(x, z) && /* The bottom far below a swimmer is no edge to fall from. */ (!wet || w.space.levels.on(from)) ? w.space.levels.step(from, x, z) : null), stuck = !w.space.levels.on(from) && w.space.footing(from[0], from[2]) % 4 === 0, ok = (x: number, z: number): boolean => { const f = floor(x, z); return f === null ? stuck || !!has?.through || over(x, z) || w.space.footing(x, z) % 4 !== 0 : f !== undefined || high; };
       let x = from[0] + (l && m.dir[0] / l) * v, z = from[2] + (l && m.dir[1] / l) * v; if (!ok(x, z)) { if (ok(x, from[2])) z = from[2]; else if (ok(from[0], z)) x = from[0]; else { x = from[0]; z = from[2]; } }
       if (beyond(x, z) !== beyond(from[0], from[2])) { x = from[0]; z = from[2]; }
       let y = Math.max(w.space.ground(x, z, from[1]), w.space.surface(x, z) - (w.space.depth(x, z) > 0.55 && !w.space.bridged(x, z) || has?.onWater ? 0 : 99));
       if (has?.fly) { const room = has.through || over(x, z) ? undefined : w.space.insideOf(x, z), floor = !has.through && over(x, z) ? Math.max(y, w.space.top(x, z)) : y; y = Math.min(Math.max(floor, from[1] + (up * dt * 3 * Math.min(8, Math.max(1, has.speed))) / 1000), room && room.roof !== 'none' ? Math.max(floor, room.pos[1] + room.h - w.height(p)) : floor + 160); }
       p.pos = [x, y, z]; p.posture = w.swimming(p) ? 'swim' : 'stand'; p.anim = p.posture === 'swim' ? 'swim' : w.aloft(p) > 0.3 ? 'idle' : m.run ? 'run' : 'walk'; const st = w.space.insideOf(x, z); if (st && !over(x, z)) { p.inside = st.id; const d = st.kind === 'building' ? [doorBy(st, p.pos)].find((q) => q && !q.locked && !q.open && !q.bare) : st.doors.find((q) => !q.locked && !q.open); if (d && !has?.through) { d.open = true; w.store.touch('structure', st.id); } } else p.inside = undefined;
-      p.island = w.space.islandOf(x, z) ?? p.island; w.onMotion({ actor: p.id, anim: p.anim, points: [{ t: w.now - dt, pos: from, yaw: p.yaw }, { t: w.now, pos: p.pos, yaw: p.yaw }] }); w.touch(p); if (has) stepped(w, p, has); if (DEEPS.on && !tread(w, p) && DELVE.on) treadDelve(w, p);
+      p.island = w.space.islandOf(x, z) ?? p.island; w.onMotion({ actor: p.id, anim: p.anim, points: [{ t: at - dt, pos: from, yaw: p.yaw }, { t: at, pos: p.pos, yaw: p.yaw }] }); w.touch(p); if (has) stepped(w, p, has); if (DEEPS.on && !tread(w, p) && DELVE.on) treadDelve(w, p);
+      if (p.pos[0] !== x || p.pos[2] !== z || !p.alive) break; }
     }
   }
 
@@ -711,7 +724,7 @@ export class Sim implements Host {
     if (!w.conscious(p) || p.carriedBy) return; delete y.data?.linger;
     let steps = d.steps.slice(0, 8).filter((s) => VERBS[s.verb] && ![s.target, s.other].some((x) => x?.startsWith('#') || x?.startsWith('@'))); w.touch(p);
     // When the days fly by they have long got up before the thought is there. They sit down again, open the same page and go on.
-    this.computers.answered.delete(p.id); if (a.desk && w.speed > 1 && (!p.lease || (p.screen as DeskScreen | undefined)?.address !== a.desk.screen.address) && steps.some((s) => DESK.has(s.verb))) { const { seat, screen } = a.desk; this.computers.answered.set(p.id, screen); p.handles.seat = seat; steps = [...(p.lease ? [] : [{ verb: 'sit', target: 'seat' } as Step]), ...(steps[0]!.verb === 'visit' || !screen.address ? [] : [screen.foreground === 'editor' ? { verb: 'open_file', label: screen.address } : { verb: 'visit', text: screen.address }] as Step[]), ...steps]; }
+    this.computers.answered.delete(p.id); if (a.desk) this.computers.answered.set(p.id, a.desk.screen); if (a.desk && w.speed > 1 && (!p.lease || (p.screen as DeskScreen | undefined)?.address !== a.desk.screen.address) && steps.some((s) => DESK.has(s.verb))) { const { seat, screen } = a.desk; this.computers.answered.set(p.id, screen); p.handles.seat = seat; steps = [...(p.lease ? [] : [{ verb: 'sit', target: 'seat' } as Step]), ...(steps[0]!.verb === 'visit' || !screen.address ? [] : [screen.foreground === 'editor' ? { verb: 'open_file', label: screen.address } : { verb: 'visit', text: screen.address }] as Step[]), ...steps]; }
     // Whoever is still walking up to say the first sentence says all of it once they are there.
     const ahead = a.said === undefined ? -1 : p.plan.findIndex((s) => s.verb === 'say' && s.text === a.said); if (ahead >= 0 && steps[0]?.verb === 'say') { p.plan = [...p.plan.slice(0, ahead), { ...p.plan[ahead]!, text: steps[0].text! }, ...steps.slice(1)]; return; }
     if (a.said !== undefined) { const rest = steps[0]?.verb === 'say' && steps[0].text?.startsWith(a.said) ? steps[0].text.slice(a.said.length).trim() : undefined; if (rest !== undefined) steps = [...(rest ? [{ ...steps[0]!, text: rest }] : []), ...steps.slice(1)]; }

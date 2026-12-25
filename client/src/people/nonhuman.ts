@@ -7,10 +7,11 @@ import { ANIMALS } from './animals.ts';
 import { beast } from './beasts.ts';
 import { monster } from './monster.ts';
 import { Skin } from './body.ts';
+import type { Plan } from './turning.ts';
 
 export interface OtherCtx { t: number; phase: number; speed: number; down: boolean; talking: boolean; look: number; cast: number; seed: number; anim: Anim; posture: Posture; since: number; dt: number; /** Somebody it knows stands close. */ near: boolean; /** Something only an ability can do. */ act?: { move: string; u: number; w: number; keys: MoveLook } | null; /** 0 on the ground to 1 in the air. */ air?: number }
 /** A figure with its own bones. Frames are written in body space, as for people. */
-export interface OtherRig { data: VertexData; rest: P3[]; H: number; stride?(speed: number): number; pose(c: OtherCtx, out: Frame[]): void }
+export interface OtherRig { data: VertexData; rest: P3[]; H: number; stride?(speed: number): number; pose(c: OtherCtx, out: Frame[]): void; /** Which part is what, for when it turns into another body. */ plan?: Plan }
 
 const off = (o: Frame, from: Frame, a: P3, b: P3): Frame => { fcopy(o, from); return fmove(o, b[0] - a[0], b[1] - a[1], b[2] - a[2]); };
 

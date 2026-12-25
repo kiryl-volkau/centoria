@@ -39,17 +39,17 @@ export function catchHold(w: World, p: Person, q: Person): string {
   if (q.being!.led === p.id) return 'It is with you already.'; if (q.being!.led) return 'Somebody else is leading it.';
   if (isWild(q)) {
     const bait = w.held(p).find((t) => (t.model === 'food' || t.model === 'seed') && (t.portions ?? 0) > 0), rope = w.held(p).some((t) => t.model === 'rope'), known = q.ties?.[p.id]?.warmth ?? 0; practise(w, p, 'herding', 1);
-    if (roll > 0.16 + 0.34 * practised(p, 'herding') + (bait ? 0.2 : 0) + (rope ? 0.08 : 0) + clamp(known, 0, 0.4)) { if (bait) { consume(w, bait, 1); befriend(w, q, p, 0.18); } startle(w, q, at); return bait ? 'It took what you held out, and then it was gone.' : 'It slips away from you.'; }
+    if (roll > 0.16 + 0.34 * practised(p, 'herding') + (bait ? 0.2 : 0) + (rope ? 0.08 : 0) + clamp(known, 0, 0.4)) { if (bait) { consume(w, bait, 1); befriend(w, q, p, 0.18, 'fed'); } startle(w, q, at); return bait ? 'It took what you held out, and then it was gone.' : 'It slips away from you.'; }
     if (bait) consume(w, bait, 1); tame(w, q, p); lead(w, q, p); w.happen({ kind: 'animal.tamed', filter: 'places', text: p.name + ' caught ' + called(q).replace('a ', 'a wild '), people: [p.id, q.id], pos: at, site: q.island }, { sight: 30, tell: (x) => (x.id === p.id ? null : cap(w.nameFor(x, p)) + ' has caught ' + called(q).replace('a ', 'a wild ') + '.'), salience: 0.5, cues: [kind, 'animals'] });
     w.remember(p, 'I caught ' + called(q).replace('a ', 'a wild ') + ', and it lets me lead it.', { salience: 0.7, cues: [kind, 'animals'] }); if (homeOf(w, p) === q.island) settle(w, q, p); return 'It holds still and lets you lead it.';
   }
   if (homeOf(w, p) !== q.island && !p.visitor && (herd(w, q.island, kind).length > 0)) {
     const host = keeper(w, p, q); if (!host) return 'There is nobody here to ask for it.';
     const spare = herd(w, q.island, kind).length > FEW[kind as Kept], likes = tieOf(host, p).warmth; if (!spare || likes < -0.15 || roll > 0.75 + likes) { w.tell(host, cap(w.nameFor(host, p)) + ' asks for ' + called(q) + ' to take home. You keep it.'); return cap(w.nameFor(p, host)) + ' does not want to part with it.'; }
-    lead(w, q, p); befriend(w, q, p, 0.2); feel(w, p, host, 0.08, 0.05); feel(w, host, p, 0.03, 0.04); w.happen({ kind: 'animal.given', filter: 'people', text: host.name + ' let ' + p.name + ' have ' + called(q), people: [host.id, p.id, q.id], pos: at, site: q.island }, { sight: 25, tell: (x) => (x.id === p.id || x.id === host.id ? null : cap(w.nameFor(x, host)) + ' lets ' + w.nameFor(x, p) + ' have ' + called(q) + '.') });
+    lead(w, q, p); befriend(w, q, p, 0.2, 'given'); feel(w, p, host, 0.08, 0.05); feel(w, host, p, 0.03, 0.04); w.happen({ kind: 'animal.given', filter: 'people', text: host.name + ' let ' + p.name + ' have ' + called(q), people: [host.id, p.id, q.id], pos: at, site: q.island }, { sight: 25, tell: (x) => (x.id === p.id || x.id === host.id ? null : cap(w.nameFor(x, host)) + ' lets ' + w.nameFor(x, p) + ' have ' + called(q) + '.') });
     w.tell(host, 'You let ' + w.nameFor(host, p) + ' have ' + called(q) + '.'); w.remember(host, 'I let ' + w.nameFor(host, p) + ' take ' + called(q) + ' home over the water.', { salience: 0.55, cues: [kind, host.knows[p.id] ?? ''] }); w.remember(p, cap(w.nameFor(p, host)) + ' let me have ' + called(q) + ' to take home.', { salience: 0.65, cues: [kind, p.knows[host.id] ?? ''] }); return cap(w.nameFor(p, host)) + ' lets you have it.';
   }
-  lead(w, q, p); befriend(w, q, p, 0.05); return 'It comes along with you.';
+  lead(w, q, p); befriend(w, q, p, 0.05, 'led'); return 'It comes along with you.';
 }
 
 // The usual words reach an animal too: feed it, take hold of it, let it go.
@@ -59,7 +59,7 @@ feed.means = 'Feed another person or an animal from food or water within reach. 
 feed.begin = (w, p, s) => (beast(w, p, s.target) ? { ms: 10 * MINUTE, anim: 'pour' } : old.feed.begin(w, p, s));
 feed.finish = (w, p, s, a) => {
   const q = beast(w, p, s.target); if (!q) return old.feed.finish!(w, p, s, a); if (dist2(w.at(q), w.at(p)) > 4) return 'It has wandered off.';
-  if (isWild(q)) { const bait = w.held(p).find((t) => t.model === 'food' && (t.portions ?? 0) > 0); if (!bait) { startle(w, q, w.at(p)); return 'It keeps away from you.'; } consume(w, bait, 1); befriend(w, q, p, 0.25); return 'It comes close enough to eat, and watches you.'; }
+  if (isWild(q)) { const bait = w.held(p).find((t) => t.model === 'food' && (t.portions ?? 0) > 0); if (!bait) { startle(w, q, w.at(p)); return 'It keeps away from you.'; } consume(w, bait, 1); befriend(w, q, p, 0.25, 'fed'); return 'It comes close enough to eat, and watches you.'; }
   const n = careFor(w, p, q, 0.42 + 0.3 * practised(p, 'herding')); practise(w, p, 'herding', 1); w.store.emit({ kind: 'animal.fed', filter: 'work', text: p.name + ' fed the ' + q.being!.kind + 's', people: [p.id], pos: w.at(p) }); p.body.stress = clamp(p.body.stress - 3, 0, 100); return n > 1 ? 'They crowd round you and eat.' : 'It eats and stays by you.';
 };
 hold.means = 'Take hold of a person, or grip a thing without lifting it. An animal held this way comes along with you, if it lets you.';

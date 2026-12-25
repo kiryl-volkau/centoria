@@ -18,7 +18,7 @@ import { sound } from '../client/src/ui/ru/sound.ts';
 import { anybody } from '../client/src/ui/ru/things.ts';
 import { clamp, dist2, hash, newId, sub, yawOf } from './util.ts';
 import { deskTune, speak } from './music.ts';
-import { done as finished, goesOn, underWay } from './begun.ts';
+import { SINCE, done as finished, goesOn, publishedFrom, underWay } from './begun.ts';
 
 export interface Host {
   /** Hold the clock near now until settle is called with the same id. */
@@ -104,10 +104,12 @@ export class Computers {
     } catch { r = { op: op.id, ok: false, fault: { code: 'unavailable', message: 'The computer does not respond.' } }; }
     this.done(p, op, step, r);
   }
-  /** The page an answer was given for, when the desk had to be opened again before it came. The marks are new then, so a field is known by what it is and not by its number. */
+  /** The page an answer was given for. The desk may have been opened again before it came, or an earlier step of the same plan has turned the page. The marks are new then, so a field is known by what it is and not by its number. */
   readonly answered = new Map<Id, DeskScreen>();
   private mark(p: Person, ref: string): string {
-    const now = (p.screen as DeskScreen | undefined)?.elements ?? [], old = this.answered.get(p.id)?.elements ?? [], e = old.find((x) => x.ref === ref); if (!e) return ref;
+    const now = (p.screen as DeskScreen | undefined)?.elements ?? [], old = this.answered.get(p.id)?.elements ?? [], e = old.find((x) => x.ref === ref); if (!e || now.some((x) => x.ref === ref && x.role === e.role && x.label === e.label)) return ref;
+    // A link of the same name on another page may lead somewhere else.
+    if (e.role === 'link' && this.answered.get(p.id)?.address !== (p.screen as DeskScreen | undefined)?.address) return ref;
     const same = (l: DeskScreen['elements']): DeskScreen['elements'] => l.filter((x) => x.role === e.role && x.label === e.label); return (same(now)[same(old).indexOf(e)] ?? same(now)[0])?.ref ?? ref;
   }
   /** Somebody whose place at the computers was given up may sit down there again. */
@@ -154,7 +156,7 @@ export class Computers {
     if (!r.ok) return `You tried this and it did not work: ${did}. ${r.fault.message}`;
     const sent = r.receipts.some((x) => x.kind === 'mail_sent') ? ' The letter is sent.' : r.receipts.some((x) => x.kind === 'post') ? ' It stands in the square now, where everybody can read it.' : r.receipts.some((x) => x.kind === 'release') ? ' Everybody here can open it now.' : '';
     const open = op.kind === 'type' && !sent && !op.submit ? this.blanks(p, op.element, true) : [];
-    return `You ${did}.${sent}${open.length ? ` Nothing is sent yet. Still empty: ${open.map((x) => `"${read(x)}"`).join(', ')}.` : op.kind === 'type' && !sent && !op.submit && s?.foreground === 'browser' ? ' The words stand in the field and nobody else has them yet.' : ''}${!sent && (op.kind === 'save_file' || op.kind === 'type' && s?.foreground === 'editor') ? ' It is kept in your files. Nobody else can open it until you publish it.' + (nearTool(this.w, p, 'controller') ? ' On a board it does nothing until you put it there.' : '') : ''}`;
+    return `You ${did}.${sent}${open.length ? ` Nothing is sent yet. Still empty: ${open.map((x) => `"${read(x)}"`).join(', ')}.` : op.kind === 'type' && !sent && !op.submit && s?.foreground === 'browser' ? ' The words stand in the field and nobody else has them yet.' : ''}${!sent && (op.kind === 'save_file' || op.kind === 'type' && s?.foreground === 'editor') ? (this.out(p, op) ? (this.out(p, op)!.same ? ' These very words are published already, and everybody here can open them.' : ' It is kept in your files. Others still open it as you last published it.') : ' It is kept in your files. Nobody else can open it until you publish it.') + (nearTool(this.w, p, 'controller') ? ' On a board it does nothing until you put it there.' : '') : ''}`;
   }
   /** What was read on the screen and what came of a step stay in mind after the seat is left, like anything else that was read or done. */
   private keep(p: Person, op: DeskOp, r: DeskResult, did: string): void {
@@ -169,15 +171,23 @@ export class Computers {
     if (news || page[2] && page[2] !== '/new') once(`I read on the computer, ${page[1] === 'manual' ? 'in its manual' : 'on the page ' + page[1]}: "${words.slice(0, 340)}"`, { source: 'read', salience: 0.5, cues: ['computer', page[1]!, ...words.toLowerCase().split(/[^\p{L}]+/u).filter((x) => x.length > 4).slice(0, 12)] });
   }
   /** What is written here and has not reached anybody yet stays theirs to go on with, with the last thing that came of it. */
+  /** The text of each file as it was last written, and as it was when it was last published. Known only as long as the world stays open. */
+  private readonly written = new Map<string, number>(); private readonly shown = new Map<string, number>();
+  /** A file that others can open already, and whether these are the very words they find there. */
+  private out(p: Person, op: DeskOp): { path: string; same: boolean } | undefined {
+    const path = op.kind === 'save_file' ? op.path : op.kind === 'type' && (p.screen as DeskScreen | undefined)?.foreground === 'editor' ? (p.screen as DeskScreen).address : undefined; if (!path || !publishedFrom(this.w, p, path)) return undefined;
+    return { path, same: this.shown.get(p.id + ':' + path.replace(/^~\//, '')) === hash(op.kind === 'save_file' ? op.content : op.kind === 'type' ? op.text : '') };
+  }
   private track(p: Person, op: DeskOp, r: DeskResult): void {
     const w = this.w, s = p.screen as DeskScreen | undefined; if (p.visitor) return;
     if (r.ok) for (const x of r.receipts) {
       if (x.kind === 'mail_sent') finished(w, p, (b) => b.key.startsWith('mail:')); else if (x.kind === 'document_saved') finished(w, p, (b) => /\.(md|txt)$/.test(b.path ?? ''));
-      else if (x.kind === 'release') { const app = x.app.split('/').at(-1)!, pages = underWay(w, p).filter((b) => /\.html?$/.test(b.path ?? '')), it = pages.find((b) => b.path!.replace(/^~\//, '').startsWith(app + '/')) ?? pages[0]; finished(w, p, (b) => b === it); }
+      else if (x.kind === 'release') { const app = x.app.split('/').at(-1)!, pages = underWay(w, p).filter((b) => /\.html?$/.test(b.path ?? '')), it = pages.find((b) => b.path!.replace(/^~\//, '').startsWith(app + '/')) ?? pages[0]; finished(w, p, (b) => b === it); for (const [k, h] of this.written) if (k.startsWith(p.id + ':' + app + '/')) this.shown.set(k, h); }
     }
     if (op.kind === 'type' && /\/mail\/new\?to=/.test(s?.address ?? '') && !(r.ok && r.receipts.some((x) => x.kind === 'mail_sent'))) { const to = this.w.humans().find((q) => q.island === p.island && s!.address!.endsWith('=' + principalOf(q, (x) => x).handle)); return goesOn(w, p, 'mail:' + (to?.id ?? ''), 'a letter to ' + (to ? w.nameFor(p, to) : 'somebody'), 'It was never sent.'); }
     const path = op.kind === 'save_file' ? op.path : op.kind === 'type' && s?.foreground === 'editor' ? s.address : undefined; if (!path || !r.ok || r.receipts.some((x) => x.kind === 'release' || x.kind === 'document_saved')) return;
-    const page = /\.html?$/.test(path), text = PROSE.test(path); goesOn(w, p, 'file:' + path, `a ${page ? 'page' : text ? 'text' : 'program'} on the computer, the file ${path}`, page ? 'It is not published, so nobody else can open it.' : text ? 'It lies in your own files, where nobody else can read it.' : 'It is on no board yet.', { path });
+    const out = this.out(p, op); this.written.set(p.id + ':' + path.replace(/^~\//, ''), hash(op.kind === 'save_file' ? op.content : op.kind === 'type' ? op.text : '')); if (out?.same) return finished(w, p, (b) => b.path === path);
+    const page = /\.html?$/.test(path), text = PROSE.test(path); goesOn(w, p, 'file:' + path, `a ${page ? 'page' : text ? 'text' : 'program'} on the computer, the file ${path}`, out ? SINCE : page ? 'It is not published, so nobody else can open it.' : text ? 'It lies in your own files, where nobody else can read it.' : 'It is on no board yet.', { path });
   }
   private done(p: Person, op: DeskOp, step: Step, r: DeskResult): void {
     const w = this.w; w.store.outbox(op.id, 'desk', r.ok ? 'done' : 'failed', { person: p.id, kind: op.kind, ...(r.ok ? {} : { fault: r.fault.code }) });

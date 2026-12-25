@@ -4,6 +4,7 @@ import type { Anim, Motion } from '../shared/scene.ts';
 import type { Person, Site, Thing } from './state.ts';
 import type { World } from './world.ts';
 import { lookOf, newPerson } from './found.ts';
+import { KNOWN } from './animals-switch.ts';
 import { spawn } from './matter.ts';
 import { chance, clamp, dist2, newId, yawTowards } from './util.ts';
 
@@ -44,7 +45,8 @@ export function glide(w: World, p: Person, pts: [number, number][], speed: numbe
 }
 
 /** Animals remember who feeds them. */
-export function befriend(w: World, p: Person, q: Person, by: number): void {
+export function befriend(w: World, p: Person, q: Person, by: number, /** What was done, where it is worth remembering. */ why?: string): void {
+  KNOWN.felt?.(w, p, q, by, why);
   const ties = (p.ties ??= {}), o = ties[q.id]; ties[q.id] = { warmth: clamp((o?.warmth ?? 0) + by, -1, 1), closeness: clamp((o?.closeness ?? 0) + Math.abs(by), 0, 1), t: w.now };
   const all = Object.entries(ties); if (all.length > 24) delete ties[all.sort((a, b) => a[1].t - b[1].t)[0]![0]]; w.touch(p);
 }
@@ -56,11 +58,11 @@ export const fleece = (p: Person): number => (p.being?.kind === 'goat' && p.aliv
 
 /** Somebody feeds, waters and pens an animal, and with it the others of its kind that stand about. Returns how many had something of it. */
 export function careFor(w: World, by: Person | undefined, p: Person, much = 0.45): number {
-  const at = w.at(p); let n = 0; for (const q of herd(w, p.island, p.being!.kind)) { if (q !== p && dist2(w.at(q), at) > 16) continue; n++; q.skills.care = clamp((q.skills.care ?? 0.5) + much, 0, 1); delete q.skills.alone; q.body.food = clamp(q.body.food + 25, 0, 100); q.skills.fed = q.body.food; if (by) befriend(w, q, by, q === p ? 0.12 : 0.04); w.touch(q); }
+  const at = w.at(p); let n = 0; for (const q of herd(w, p.island, p.being!.kind)) { if (q !== p && dist2(w.at(q), at) > 16) continue; n++; q.skills.care = clamp((q.skills.care ?? 0.5) + much, 0, 1); delete q.skills.alone; q.body.food = clamp(q.body.food + 25, 0, 100); q.skills.fed = q.body.food; if (by) befriend(w, q, by, q === p ? 0.12 : 0.04, 'fed'); w.touch(q); }
   return n;
 }
 /** A wild one that lets itself be led belongs with people from then on. */
-export function tame(w: World, p: Person, by: Person): void { makeWild(p, false); p.skills.care = 0.6; befriend(w, p, by, 0.4); }
+export function tame(w: World, p: Person, by: Person): void { makeWild(p, false); p.skills.care = 0.6; befriend(w, p, by, 0.4, 'caught'); }
 /** Whoever leads it goes first. It follows over land and onto the raft. */
 export function lead(w: World, p: Person, by: Person | undefined): void { if (by) p.being!.led = by.id; else { p.being!.led = undefined; p.riding = undefined; p.rideAt = undefined; } w.touch(p); }
 export const ledBy = (w: World, p: Person): Person[] => w.beings().filter((q) => q.being?.led === p.id);
@@ -78,7 +80,7 @@ export function broughtAshore(w: World, p: Person, home: boolean): void {
 }
 /** Where an animal belongs from now on: with its own kind, else in a pen, else by the house of whoever keeps it. */
 export function settle(w: World, p: Person, by: Person): void {
-  lead(w, p, undefined); const kin = herd(w, p.island, p.being!.kind).find((q) => q !== p && !q.being!.led), house = w.store.t.structure.get(by.home ?? ''), pen = [...w.store.t.structure.values()].filter((s) => s.island === p.island && s.kind === 'pen' && !/\bring\b/.test(s.name) && (s.built ?? 1) >= 1)[0], near = pen?.pos ?? (house?.island === p.island ? house.pos : w.at(by));
+  KNOWN.moves?.(w, p); lead(w, p, undefined); const kin = herd(w, p.island, p.being!.kind).find((q) => q !== p && !q.being!.led), house = w.store.t.structure.get(by.home ?? ''), pen = [...w.store.t.structure.values()].filter((s) => s.island === p.island && s.kind === 'pen' && !/\bring\b/.test(s.name) && (s.built ?? 1) >= 1)[0], near = pen?.pos ?? (house?.island === p.island ? house.pos : w.at(by));
   const at = kin?.being!.home ?? w.space.stand(near[0] + (pen ? 0 : 5), near[2] + (pen ? 0 : 5), 6); p.being!.home = at ? (at.length === 3 ? [...at] : [at[0], w.space.ground(at[0], at[1]), at[1]]) : [...w.at(by)]; p.being!.range = ROAM[p.being!.kind as Beast]; p.skills.care = Math.max(p.skills.care ?? 0, 0.6); w.touch(p);
 }
 const ROAM: Record<Beast, number> = { hen: 6, goat: 7, cat: 25, dog: 35 };
@@ -91,14 +93,14 @@ function settleAge(w: World, p: Person, k: Kind): void {
 export function perish(w: World, p: Person, cause = 'old age', by?: Person, parent?: number): void {
   if (p.motion) w.halt(p); p.alive = false; p.diedT = w.now; p.posture = 'dead'; p.anim = 'idle'; p.asleep = false; p.causeOfDeath = cause; w.touch(p);
   const name = big(beastName(w, p)); w.happen({ kind: by ? 'animal.killed' : 'animal.died', filter: 'places', text: by ? by.name + ' killed ' + name.toLowerCase() : name + ' died of ' + cause, people: [...(by ? [by.id] : []), p.id], pos: p.pos, ...(parent ? { parent } : {}) }, { sight: by ? 30 : 14, tell: () => name + ' lies still and does not get up.', salience: 0.35, cues: [p.being!.kind] });
-  const kind = p.being!.kind; if (isWild(p)) return;
-  for (const q of kind === 'hen' ? [] : w.humans().filter((x) => (p.ties?.[x.id]?.warmth ?? 0) > 0.7 && x.island === p.island && x.id !== by?.id).sort((x, y) => p.ties![y.id]!.warmth - p.ties![x.id]!.warmth).slice(0, 2)) w.remember(q, 'The ' + kind + ' I used to feed is dead.', { salience: 0.45, cues: [kind, 'animals'] });
+  const kind = p.being!.kind, told = KNOWN.fell?.(w, p, by); if (isWild(p)) return;
+  for (const q of kind === 'hen' || told ? [] : w.humans().filter((x) => (p.ties?.[x.id]?.warmth ?? 0) > 0.7 && x.island === p.island && x.id !== by?.id).sort((x, y) => p.ties![y.id]!.warmth - p.ties![x.id]!.warmth).slice(0, 2)) w.remember(q, 'The ' + kind + ' I used to feed is dead.', { salience: 0.45, cues: [kind, 'animals'] });
   // A stock that is gone is missed, and everybody there knows it.
   if (peopled(w, p.island) && !herd(w, p.island, kind).some((q) => q !== p)) { const text = 'The last ' + kind + ' here is dead. There are none left.'; w.store.emit({ kind: 'animal.gone', filter: 'places', text: 'The last ' + kind + ' died on ' + (w.store.meta.sites.find((s) => s.id === p.island)?.label ?? 'the island'), people: [p.id], pos: p.pos, site: p.island }); for (const q of w.humans()) if (q.island === p.island && w.age(q) > 5) w.remember(q, text, { salience: 0.6, cues: [kind, 'animals'] }); }
 }
 /** Bolt from whatever hurt or scared it, and stay wary for a while. */
 export function startle(w: World, p: Person, from: Vec3): void {
-  if (!p.alive || p.carriedBy) return; const a = w.at(p), l = dist2(a, from) || 1; if (p.motion) w.halt(p); p.asleep = false; p.posture = 'stand'; p.skills.scared = w.now + 25 * SECOND;
+  if (!p.alive || p.carriedBy) return; KNOWN.scared?.(w, p, from); const a = w.at(p), l = dist2(a, from) || 1; if (p.motion) w.halt(p); p.asleep = false; p.posture = 'stand'; p.skills.scared = w.now + 25 * SECOND;
   for (const k of [0, 0.7, -0.7, 1.4, -1.4]) { const x = (a[0] - from[0]) / l, z = (a[2] - from[2]) / l, end = w.space.straight(a, [x * Math.cos(k) - z * Math.sin(k), x * Math.sin(k) + z * Math.cos(k)], 14, false); if (Math.hypot(end.x - a[0], end.z - a[2]) > 4) { glide(w, p, [[end.x, end.z]], kindOf(p).pace * 3, 'run'); return; } }
 }
 const FIRST = ['Bom', 'Pik', 'Mur', 'Zott', 'Flam', 'Nel', 'Wusch', 'Kritz', 'Dop', 'Lum', 'Hups', 'Tran'], LAST = ['bo', 'ka', 'li', 'mel', 'pe', 'ru', 'sa', 'to'];
@@ -110,7 +112,7 @@ function bear(w: World, p: Person, k: Kind, n: number): void {
     const id = newId('an'), bears = chance(w.seed, id, 'b') < clamp(0.55 + 0.9 * (0.5 - girls), 0.2, 0.85), look = lookOf(w.seed, id, bears, [p.look]); look.height = k.height * 0.4; look.build = k.build;
     const q = newPerson(w.seed, { id, name: callName(w, id), named: false, island: p.island, bornT: w.now, bears, look, tongue: '', pos: [at[0] + 0.3 * (i + 1), at[1], at[2] + 0.2], calendar: w.store.meta.calendar });
     q.fluency = {}; q.mind.need = false; q.body.at = w.now; q.lifespan = k.years * (0.7 + 0.6 * chance(w.seed, id, 'span')); q.parents = [p.id]; q.being = { kind, role: k.what, home: [...p.being!.home], range: p.being!.range, energy: 100, nextT: 0, echoes: [] }; q.skills.care = p.skills.care ?? 0.5; if (isWild(p)) makeWild(q, true);
-    w.store.put('person', q); w.store.after((20 + 40 * i) * SECOND, 'being', { person: id }, 6);
+    w.store.put('person', q); KNOWN.born?.(w, q, p); w.store.after((20 + 40 * i) * SECOND, 'being', { person: id }, 6);
   }
   w.happen({ kind: 'animal.born', filter: 'places', text: big(beastName(w, p)) + ' had ' + (n > 1 ? n + ' young' : k.small), people: [p.id], pos: at }, { sight: 14, tell: () => (n > 1 ? 'There are young ones beside ' : 'There is a young one beside ') + k.what + '.', salience: 0.4, cues: [kind, 'young'] });
 }
@@ -176,7 +178,7 @@ export function animalTick(w: World, p: Person): void {
   if (p.carriedBy) return again(20 * SECOND);
   const at = w.at(p), age = w.age(p), home = b.home, wild = isWild(p); if (age >= p.lifespan) return perish(w, p);
   if (b.led) { const l = w.person(b.led), d = l?.alive ? dist2(w.at(l), at) : Infinity; if (l?.riding && l.rideAt) { p.riding = l.riding; p.rideAt = [l.rideAt[0] - 0.5, l.rideAt[1], l.rideAt[2] + 0.4]; p.pos = w.at(p); p.island = l.island; p.posture = 'stand'; p.anim = 'idle'; return again((hurried(w) ? 60 : 4) * SECOND); }
-    if (!l?.alive || !l.riding && !p.riding && (d > 220 || l.island !== p.island)) lead(w, p, undefined); else if (p.riding) { p.riding = undefined; p.rideAt = undefined; p.pos = [...w.at(l)]; return again(5 * SECOND); } else { p.asleep = false; p.posture = 'stand'; const a = w.at(l), pts = d > 2.4 ? w.space.route(at, { x: a[0], z: a[2] }, 1.8, 'close') : undefined; return again((pts?.length ? glide(w, p, pts, k.pace * (d > 8 ? 2.4 : 1.5), d > 8 ? 'run' : 'walk') : 0) + (hurried(w) ? 5 * MINUTE : 3 * SECOND)); } }
+    if (!l?.alive || !l.riding && !p.riding && (d > 220 || l.island !== p.island)) lead(w, p, undefined); else if (p.riding) { p.riding = undefined; p.rideAt = undefined; p.pos = [...w.at(l)]; return again(5 * SECOND); } else { p.asleep = false; p.posture = 'stand'; if (d < 8 && KNOWN.balks?.(w, p, l)) return again(5 * SECOND); const a = w.at(l), pts = d > 2.4 ? w.space.route(at, { x: a[0], z: a[2] }, 1.8, 'close') : undefined; return again((pts?.length ? glide(w, p, pts, k.pace * (d > 8 ? 2.4 : 1.5), d > 8 ? 'run' : 'walk') : 0) + (hurried(w) ? 5 * MINUTE : 3 * SECOND)); } }
   // What happened since the last look comes from the time that passed, so long sleeps lose nothing.
   const was = p.body.at || w.now, hours = clamp((w.now - was) / HOUR, 0, 24), day = w.weather.daylight(w.now), site = w.store.meta.sites.find((s) => s.id === p.island); p.body.at = w.now;
   let near: Person | undefined, far = Infinity, friend: Person | undefined, liking = 0.12, feeder: Person | undefined;
@@ -184,14 +186,14 @@ export function animalTick(w: World, p: Person): void {
     if (q.being || w.hidden(q)) continue; const d = dist2(w.at(q), at); if (d < far) { far = d; near = q; } if (d > 18 || q.asleep) continue;
     const l = (p.ties?.[q.id]?.warmth ?? 0) + (w.age(q) < 14 ? 0.05 : 0); if (l > liking) { liking = l; friend = q; } if (d < 9 && !feeder && w.held(q).some((t) => !t.attached && (t.model === 'food' || t.model === 'seed'))) feeder = q;
   }
-  if (near && far < 4 && p.body.food > (p.skills.fed ?? 100) + 4) befriend(w, p, near, 0.2);
+  if (near && far < 4 && p.body.food > (p.skills.fed ?? 100) + 4) befriend(w, p, near, 0.2, 'ate');
   p.body.food = clamp(p.body.food + hours * (day < 0.2 ? -0.8 : (site?.snow ?? 0) > 0.15 ? -0.6 : 2), 15, 100); p.skills.fed = p.body.food; const well = clamp(p.body.food / 60, 0.2, 1);
   if (age < k.grown * 1.1) p.look.height = k.height * clamp(0.4 + 0.6 * (age / k.grown), 0.4, 1);
   if (b.kind === 'hen' && !wild && p.bears && age >= k.grown) { p.skills.egg = (p.skills.egg ?? chance(w.seed, p.id, 'egg')) + (hours / 30) * well; if (p.skills.egg >= 1) { p.skills.egg -= 1; nest(w, p); } }
   if (b.kind === 'goat' && p.bears && age >= k.grown) p.skills.milk = clamp((p.skills.milk ?? 1) + (hours / 12) * well, 0, 3); if (b.kind === 'goat' && age >= k.grown) p.skills.wool = clamp((p.skills.wool ?? 0) + (hours / 96) * 2 * well, 0, 3);
-  if (Math.floor(w.now / (12 * HOUR)) !== Math.floor(was / (12 * HOUR))) { if (season(w, p, k, hours)) return; if (wild) wander(w, p, k); for (const q of [...w.store.t.person.values()]) if (!q.alive && isBeast(q) && w.now - (q.diedT ?? 0) > DAY) w.store.drop('person', q.id); }
+  if (Math.floor(w.now / (12 * HOUR)) !== Math.floor(was / (12 * HOUR))) { if (season(w, p, k, hours)) return; if (wild) wander(w, p, k); KNOWN.half?.(w, p); for (const q of [...w.store.t.person.values()]) if (!q.alive && isBeast(q) && w.now - (q.diedT ?? 0) > DAY) w.store.drop('person', q.id); }
 
-  if (wild && far > 90 && (hurried(w) || !w.humans().some((q) => q.island === p.island))) return again(3 * HOUR * (0.7 + 0.6 * chance(p.id, w.now)));
+  const lone = wild && far > 90 && (hurried(w) || !w.humans().some((q) => q.island === p.island)); if (lone && !KNOWN.chooses) return again(3 * HOUR * (0.7 + 0.6 * chance(p.id, w.now)));
   const calm = far > 45 || hurried(w), r = chance(p.id, w.now);
   const go = (x: number, z: number, speed: number, anim: Anim = 'walk', most = 12): number => {
     const dx = x - at[0], dz = z - at[2], l = Math.hypot(dx, dz); if (l < 0.4) return 0; const end = w.space.straight(at, [dx / l, dz / l], Math.min(l, most), false);
@@ -199,10 +201,11 @@ export function animalTick(w: World, p: Person): void {
     const pts = l > 4 && l < 60 ? w.space.route(at, { x, z }, 1.4, 'close')?.slice(0, 3) : undefined; return pts?.length ? glide(w, p, pts, speed, anim) : 0;
   };
   if (day < 0.12 && (b.kind === 'hen' || b.kind === 'goat' || chance(p.id, Math.floor(w.now / HOUR)) < 0.7)) {
-    if (!p.asleep && dist2(at, home) > 3.5) { const ms = go(home[0] + chance(p.id, 'hx') * 2 - 1, home[2] + chance(p.id, 'hz') * 2 - 1, k.pace, 'walk', 60); p.asleep = !ms; if (ms) { p.skills.homing = (p.skills.homing ?? 0) + 1; if (p.skills.homing < 5) return again(ms + SECOND); } }
+    if (!p.asleep && dist2(at, home) > 3.5) { const lair = KNOWN.bed?.(w, p) ?? [home[0] + chance(p.id, 'hx') * 2 - 1, home[2] + chance(p.id, 'hz') * 2 - 1], ms = go(lair[0]!, lair[1]!, k.pace, 'walk', 60); p.asleep = !ms; if (ms) { p.skills.homing = (p.skills.homing ?? 0) + 1; if (p.skills.homing < 5) return again(ms + SECOND); } }
     delete p.skills.homing; if (p.motion) w.halt(p); p.asleep = true; p.posture = 'lie'; p.anim = 'sleep'; return again((calm ? 2 * HOUR : 40 * MINUTE) + r * HOUR);
   }
-  p.asleep = false; p.posture = 'stand'; p.anim = 'idle'; const pause = calm ? (far > 45 ? 45 : 25) * MINUTE * (0.7 + 0.6 * r) : (6 + 16 * r) * SECOND;
+  p.asleep = false; p.posture = 'stand'; p.anim = 'idle'; const pause = lone ? 3 * HOUR * (0.7 + 0.6 * r) : calm ? (far > 45 ? 45 : 25) * MINUTE * (0.7 + 0.6 * r) : (6 + 16 * r) * SECOND;
+  const own = KNOWN.chooses?.(w, p, { near, far, feeder, calm, day, pause, pace: k.pace, grown: age >= k.grown, years: k.years, go }); if (own !== undefined) return again(own);
   if (!calm && b.kind === 'dog' && near && far < 11 && !near.asleep && (p.ties?.[near.id]?.warmth ?? 0) < 0.05 && w.now - (p.seen[near.id] ?? -1e12) > 6 * HOUR) {
     p.seen[near.id] = w.now; p.yaw = w.space.facing(at, w.at(near)); befriend(w, p, near, 0.06); for (const q of w.living()) if (!q.being && !q.asleep && w.space.hears(at, w.at(q), 45) > 0.1) w.tell(q, 'A dog barks' + (dist2(w.at(q), at) < 6 ? ' close by.' : ', ' + w.where(q, at) + '.')); return again(4 * SECOND);
   }

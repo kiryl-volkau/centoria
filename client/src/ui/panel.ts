@@ -10,7 +10,7 @@ import { sections } from './sections.ts';
 import { t, tell, type Pair, type Word } from './words.ts';
 import './record.css';
 
-export type SectionName = 'chronicle' | 'people' | 'family' | 'books' | 'projects' | 'things' | 'groups' | 'places' | 'desks' | 'system' | 'players' | 'beyond' | 'rite' | 'strange' | 'oldage' | 'person' | 'thing' | 'work' | 'project' | 'desk';
+export type SectionName = 'chronicle' | 'people' | 'family' | 'books' | 'projects' | 'things' | 'groups' | 'places' | 'desks' | 'system' | 'players' | 'beyond' | 'rite' | 'strange' | 'oldage' | 'animals' | 'person' | 'thing' | 'work' | 'project' | 'desk';
 export interface Route { name: SectionName; id?: Id; arg?: string }
 
 export interface PanelHost {
@@ -44,7 +44,7 @@ export interface Page extends PanelHost {
   every(ms: number, f: () => void): void;
 }
 
-const TABS: [SectionName, Word | Pair][] = [['chronicle', 'tabChronicle'], ['people', 'tabPeople'], ['family', 'tabFamily'], ['books', ['Books', 'Книги']], ['projects', 'tabProjects'], ['groups', 'tabGroups'], ['rite', ['The giving', 'Дары']], ['strange', ['Unheard of', 'Небывалое']], ['beyond', ['The dead', 'Умершие']], ['oldage', ['The old age', 'Старый век']], ['places', 'tabPlaces'], ['desks', 'tabDesks'], ['players', ['Players', 'Игроки']], ['system', 'tabSystem']];
+const TABS: [SectionName, Word | Pair][] = [['chronicle', 'tabChronicle'], ['people', 'tabPeople'], ['animals', ['Animals', 'Животные']], ['family', 'tabFamily'], ['books', ['Books', 'Книги']], ['projects', 'tabProjects'], ['groups', 'tabGroups'], ['rite', ['The giving', 'Дары']], ['strange', ['Unheard of', 'Небывалое']], ['beyond', ['The dead', 'Умершие']], ['oldage', ['The old age', 'Старый век']], ['places', 'tabPlaces'], ['desks', 'tabDesks'], ['players', ['Players', 'Игроки']], ['system', 'tabSystem']];
 
 const named = (w: Word | Pair): string => (typeof w === 'string' ? t(w) : tell(w));
 
@@ -125,7 +125,7 @@ export class Panel {
     const base = this.stack[0].route.name;
     this.bar.setAttribute('aria-label', t('records'));
     this.root.setAttribute('aria-label', t('records'));
-    fill(this.bar, TABS.filter(([name]) => (name !== 'beyond' || this.host.can().beyond) && (name !== 'players' || this.host.can().players) && (name !== 'rite' || this.host.can().rite) && (name !== 'strange' || this.host.can().strange) && (name !== 'oldage' || this.host.can().oldAge)).map(([name, label]) => h('button', { type: 'button', 'aria-current': base === name ? 'page' : undefined, onclick: () => this.go(name) }, named(label))));
+    fill(this.bar, TABS.filter(([name]) => (name !== 'beyond' || this.host.can().beyond) && (name !== 'players' || this.host.can().players) && (name !== 'rite' || this.host.can().rite) && (name !== 'strange' || this.host.can().strange) && (name !== 'oldage' || this.host.can().oldAge) && (name !== 'animals' || this.host.can().animals)).map(([name, label]) => h('button', { type: 'button', 'aria-current': base === name ? 'page' : undefined, onclick: () => this.go(name) }, named(label))));
     fill(this.head,
       this.stack.length > 1 && h('button', { class: 'btn quiet icon', type: 'button', 'aria-label': t('back'), onclick: () => this.back() }, icon('back')),
       this.heading,

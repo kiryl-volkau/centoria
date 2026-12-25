@@ -4,6 +4,7 @@ import { fcopy, fmove, frotX, frotY, frotZ, fset, type Frame } from '../gfx/fram
 import { clamp, hex, lerp, mix, rng, shade, type P3, type RGB } from '../gfx/geo.ts';
 import { Skin } from './body.ts';
 import type { OtherCtx, OtherRig } from './nonhuman.ts';
+import type { PartName, Plan } from './turning.ts';
 
 // One body for every kind of creature in shared/beasts.ts. Each is built from its outline: whoever sees only a shadow of it knows what it is.
 
@@ -21,6 +22,12 @@ export class Rig {
   readonly H: number;
   constructor(v: PersonView, least = 0.2, s = new Skin()) { this.s = s; this.H = Math.max(least, v.height); this.r = rng(v.look.seed + 77); }
   p(x: number, y: number, z: number): P3 { return [x * this.H, y * this.H, z * this.H]; }
+  /** What the parts of it are, for when it turns into another body. All in heights, like everything here. */
+  private plan: Plan = { segs: {}, up: this.up, loose: [] };
+  part(name: PartName, bones: readonly number[], a: P3, b: P3, hint: P3 = [0, 0, -1], r = 0): this { const on = bones[0] ?? this.plan.segs.trunk!.bones[0]!; this.plan.segs[name] = { bones, a: { bone: on, at: this.p(...a) }, b: { bone: name === 'head' ? on : bones.at(-1) ?? on, at: this.p(...b) }, hint, r: r * this.H }; return this; }
+  limb(which: 'arm' | 'leg', e: number, ids: readonly [number, ...number[]], a: P3, b: P3, c: P3, sheet = false): this { const s = e < 0 ? 'L' : 'R'; this.part(`${which}${s}`, [ids[0]], a, b).part(`${which === 'arm' ? 'fore' : 'shin'}${s}`, ids.slice(1), b, c); if (sheet) for (const k of [`arm${s}`, `fore${s}`] as const) this.plan.segs[k]!.sheet = true; return this; }
+  loose(...bones: number[]): this { this.plan = { ...this.plan, loose: [...this.plan.loose, ...bones] }; return this; }
+  cloud(): this { this.plan = { ...this.plan, cloud: true }; return this; }
   bone(up: number, at: P3, does?: Move): number { this.rest.push(this.p(...at)); this.up.push(up); this.does.push(does); return this.rest.length - 1; }
   ball(c: P3, r: P3, col: RGB, b: number | W, top?: RGB, seg = 10, rows = 7): this { this.s.ball(this.p(...c), this.p(...r), col, typeof b === 'number' ? [[b, 1]] : b, seg, rows, top); return this; }
   tube(path: readonly (readonly [x: number, y: number, z: number, r: number, b?: number | W])[], c: RGB | readonly RGB[], b: number, seg = 8, flat = 1): this { this.s.tube(path.map(([x, y, z, r, w]) => ({ p: this.p(x, y, z), r: r * this.H, ...(w === undefined ? {} : { w: typeof w === 'number' ? [[w, 1]] as W : w }) })), seg, c, [[b, 1]], flat); return this; }
@@ -35,7 +42,7 @@ export class Rig {
   /** Two bones from hip to toe. fold 1 bends the joint back, -1 forward. */
   leg(up: number, hip: P3, knee: P3, foot: P3, r: number, c: RGB, o: { phase: number; amp?: number; fold?: number; paw?: number; claws?: boolean; low?: RGB }): [number, number] {
     const amp = o.amp ?? 0.42, fold = o.fold ?? 1, dark = o.low ?? shade(c, 0.6), a = this.bone(up, hip, (n, f) => { const q = n.w + o.phase; frotX(f, n.c.down ? 0.25 * Math.sin(o.phase) : Math.sin(q) * amp * (1 + 0.5 * n.run) * n.go); }), b = this.bone(a, knee, (n, f) => { const q = n.w + o.phase; frotX(f, n.c.down ? -0.3 * fold : -fold * Math.max(0, Math.cos(q)) * amp * 1.5 * n.go); });
-    this.tube([[...hip, r * 1.5], [(hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2, (hip[2] + knee[2]) / 2, r * 1.25], [...knee, r * 0.85]], [c, c, dark], a); this.tube([[...knee, r * 0.88], [lerp(knee[0], foot[0], 0.55), lerp(knee[1], foot[1], 0.55), lerp(knee[2], foot[2], 0.55), r * 0.62], [foot[0], foot[1] + r * 0.5, foot[2], r * 0.72]], [dark, dark, shade(dark, 0.85)], b);
+    this.tube([[hip[0], hip[1] + r * 0.9, hip[2], 0], [...hip, r * 1.5], [(hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2, (hip[2] + knee[2]) / 2, r * 1.25], [...knee, r * 0.85]], [c, c, c, dark], a); this.tube([[...knee, r * 0.88], [lerp(knee[0], foot[0], 0.55), lerp(knee[1], foot[1], 0.55), lerp(knee[2], foot[2], 0.55), r * 0.62], [foot[0], foot[1] + r * 0.5, foot[2], r * 0.72]], [dark, dark, shade(dark, 0.85)], b);
     const paw = o.paw ?? 1; this.ball([foot[0], foot[1] + r * 0.45, foot[2] - r * 0.6 * paw], [r * 0.95 * paw, r * 0.5, r * 1.35 * paw], shade(dark, 0.9), b, dark, 8, 5); if (o.claws) for (const k of [-1, 0, 1]) this.spike([foot[0] + k * r * 0.55 * paw, foot[1] + r * 0.4, foot[2] - r * 1.7 * paw], [foot[0] + k * r * 0.7 * paw, foot[1] + 0.004, foot[2] - r * (2.8 + 0.4 * (k ? 0 : 1)) * paw], r * 0.24, b); return [a, b];
   }
   /** A row of bones that follow each other, for tails, necks, snakes and worms. */
@@ -47,7 +54,7 @@ export class Rig {
   /** root is the first bone and moves the whole. lie: how it falls. */
   done(o: { stride?: (speed: number) => number; root?: Move; lie?: 'side' | 'heap' | 'front'; flat?: number }): OtherRig {
     const { rest, up, does, H } = this;
-    return { data: this.s.data(), rest, H, stride: o.stride ?? ((speed) => H * (0.75 + 0.2 * Math.min(5, speed))), pose(c, out) {
+    return { data: this.s.data(), rest, H, ...(this.plan.cloud || this.plan.segs.trunk ? { plan: this.plan } : {}), stride: o.stride ?? ((speed) => H * (0.75 + 0.2 * Math.min(5, speed))), pose(c, out) {
       const n: Now = { c, t: c.t, go: Math.min(1, c.speed / 0.9), run: Math.min(1, Math.max(0, c.speed - 2.2) / 3), w: c.phase * 6.2832, breath: Math.sin(c.t * 1.5 + c.seed), fight: HELD.has(c.anim) ? 1 : 0, blow: c.anim === 'swing' || c.anim === 'thrust' ? Math.max(0, Math.sin(Math.min(1, c.since * 2.2) * Math.PI)) : 0, threat: c.anim === 'brandish' || c.anim === 'guard' ? Math.min(1, c.since * 3) : 0 };
       const root = fset(out[0], rest[0][0], rest[0][1], rest[0][2]); if (c.down) { const k = o.lie ?? 'side'; root[10] = (o.flat ?? 0.2) * H; if (k === 'side') frotZ(root, 1.42); else if (k === 'front') frotX(root, -1.45); else frotZ(root, 0.22); } else { o.root?.(n, root); does[0]?.(n, root); }
       for (let i = 1; i < rest.length; i++) { const a = rest[up[i]], b = rest[i], f = fcopy(out[i], out[up[i]]) ?? out[i]; fmove(out[i], b[0] - a[0], b[1] - a[1], b[2] - a[2]); void f; does[i]?.(n, out[i]); }

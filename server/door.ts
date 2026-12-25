@@ -74,7 +74,7 @@ export function openDoor(x: { kit: Kit; sim: Sim; stream: Stream; players: Playe
   const shut = (e: unknown, why: string): Promise<{ close(): void }> => { stuck = why; x.log(`players: the door stays shut. ${why} ${e instanceof Error ? e.message : String(e)}`); return Promise.resolve({ close: () => {} }); };
   let server: ReturnType<typeof createServer> | ReturnType<typeof createSecure>; try { server = c.cert && c.key ? createSecure({ cert: readFileSync(c.cert), key: readFileSync(c.key), minVersion: 'TLSv1.2' }, answer) : createServer(answer); } catch (e) { return shut(e, 'The certificate or its key cannot be read.'); }
   Object.assign(server, { headersTimeout: 10_000, requestTimeout: 30_000, maxConnections: 1000, maxHeadersCount: 60 });
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: { threshold: 4096 } });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, /* The line of a player is often long and thin. */ perMessageDeflate: { threshold: 512 } });
   server.on('upgrade', (q, socket, head) => {
     socket.on('error', () => socket.destroy()); let url; try { url = new URL(q.url ?? '/', 'http://localhost'); } catch { socket.destroy(); return; } const g = q.headers.origin && ours(q) ? guest(q) : undefined; if (!g || url.pathname !== '/ws' && url.pathname !== '/voice' || !g.requests.take(5)) { socket.end('HTTP/1.1 401 Unauthorized\r\n\r\n'); return; }
     wss.handleUpgrade(q, socket, head, (ws) => { ws.on('error', () => ws.close()); if (url.pathname === '/voice') stream.voices!.attach(ws, () => stream.inside(g), g); else stream.welcome(ws, g, url.searchParams.get('as') === 'keeper'); });

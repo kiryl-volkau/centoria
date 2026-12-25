@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { dataDir, readConfig } from './config.ts';
 
 /** Parts that found nothing, so that a world with a history can be given them by "later" in its config.json. Taking them away again leaves what was made. */
-const LATER = new Set(['own_plans', 'money', 'memory', 'delve', 'music', 'looks', 'strange', 'modules']);
+const LATER = new Set(['own_plans', 'money', 'memory', 'delve', 'music', 'looks', 'strange', 'modules', 'animals']);
 const later = (): string[] => { const l = readConfig().later, no = l.find((n) => !LATER.has(n)); if (no) throw new Error('The part ' + no + ' cannot be added to a world with a history.'); return l; };
 /** What the world that is about to be opened has. Looked up before any other file of the engine is read, because some of them build their lists of deeds and crafts at once. */
 function own(): string[] {

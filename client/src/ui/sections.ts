@@ -8,6 +8,7 @@ import { oldage } from './oldage.ts';
 import { block, btn, cal, chips, empty, enlarge, facts, history, image, link, listed, names, now, tag } from './bits.ts';
 import { books, work } from './books.ts';
 import { carriesBlock } from './carries.ts';
+import { animals, creaturePage } from './creature.ts';
 import { chronicle } from './chronicle.ts';
 import { fill, h, icon, miens, portrait, type Child } from './dom.ts';
 import { family } from './family.ts';
@@ -90,6 +91,7 @@ const build = (x: PersonRow): string => { const s = fullyOf(bodyOf(x)); return c
 function person(p: Page): Child {
   const id = p.route.id as Id;
   return p.live<PersonDetail>(`/api/keeper/person/${encodeURIComponent(id)}`, (v) => {
+    if (v.animal) return creaturePage(p, v, v.animal);
     p.title(nm(v.name));
     const c = cal(p), at = now(p), on = p.following() === id, home = (v as PersonDetail & { homeAt?: Vec3 }).homeAt;
     const kin: (readonly [string, Child] | false)[] = [...kinRows(p, v), v.caregivers.some((x) => !v.parents.some((q) => q.id === x.id)) && [t('caredBy'), names(p, v.caregivers)]];
@@ -232,4 +234,4 @@ function desk(p: Page): Child {
   return [p.live<DeskView[]>('/api/keeper/desks', (v) => { const d = v.find((x) => x.id === id); if (d) p.title(t('deskAt', { place: d.island })); return d ? [!d.available && h('p', { class: 'fault' }, d.note ? serverText(d.note) : t('computerOff')), h('div', { class: 'acts' }, btn([icon('pin'), t('goThere')], () => p.travel(d.pos, 5)))] : empty(t('deskGone')); }), block(null, who, h('div', { class: 'gap' }, screen), h('p', { class: 'note gap' }, t('lookNotTouch')))];
 }
 
-export const sections: Record<SectionName, (p: Page) => Child> = { chronicle, people, person, thing, things: thing, work, books, family, projects, project, groups, places, desks, desk, system, players, beyond, rite, strange, oldage };
+export const sections: Record<SectionName, (p: Page) => Child> = { chronicle, people, person, thing, things: thing, work, books, family, projects, project, groups, places, desks, desk, system, players, beyond, rite, strange, oldage, animals };

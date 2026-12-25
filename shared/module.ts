@@ -16,6 +16,7 @@ export interface Wound { by: Harm; much: number; /** Terror without a wound. */ 
 export interface Hunger {
   id: string; name: Both; /** Days until it asks. */ days: number; /** Ids of acts that still it, or words of what is eaten. */ stills: string[]; asks: string; torments: string; frenzy: string;
   /** 0 to 1: how much of habit it takes over when it is a frenzy. Whoever thinks for themselves may still turn away. */ pull: number; /** Vitality lost in an hour once it torments. */ wastes?: number; /** Only then it is there at all, and each time it begins anew. */ when?: When; /** How far it has gone the moment it begins, and nothing stills it below that: 1 asks, 2 torments. */ from?: number;
+  /** Never stilled in one whole stretch of its when: from then on every change of body takes so many years of their life. feels is what they are told each time. */ missed?: { years: number; feels: string };
 }
 export const ENDS = [...HARMS, 'beheading', 'stake', 'starving', 'master', 'act', 'years'] as const;
 export interface Being {
@@ -28,21 +29,26 @@ export interface Being {
   /** What a meal is to them: food as for anybody, nothing at all, or it makes them sick. */ bread?: 'food' | 'nothing' | 'sick'; drink?: 'food' | 'nothing';
   sleeps?: 'night' | 'day' | 'never'; /** Where they sleep best. */ bed?: { what: string; models?: ThingModel[]; kinds?: StructureKind[] };
   /** What they cannot cross or come near to. */ bars?: { what: 'threshold' | 'bells' | 'herbs' | 'holy' | 'fire' | 'iron' | 'water'; metres: number; feels: string }[];
+  /** The smell of fresh blood, of an animal or a grown person, from so many metres away, once a hunger has gone so far. They are told where it comes from, and what they seek lies that far then. sees is what those beside them see, with {who}. */ smells?: { metres: number; need?: string; least?: number; feels: string; sees?: string }[];
 }
 
 // ---------------------------------------------------------------- what it can do and how it lives
 /** What an act brings about without any code, so that habit can do it at every pace. Whatever is done to a person finds nobody under thirteen. */
 export type Deed =
   /** Takes from the body: 100 is a whole life. */ | { do: 'drain'; much: number; stills?: string } | { do: 'wound'; /** 0 to 1. */ much: number; cause: string } | { do: 'kill'; cause: string }
-  /** Makes them of a kind, its own where none is named. drained: only when little life is left in them. dead: they die of it first and get up again. */ | { do: 'turn'; kind?: string; odds?: number; when?: 'now' | 'drained' | 'dead'; hours?: number }
+  /** Makes them of a kind, its own where none is named. drained: only when little life is left in them. dead: whoever dies of what else this act does gets up again after so many hours, so it stands beside drain, wound or kill and does nothing alone. */ | { do: 'turn'; kind?: string; odds?: number; when?: 'now' | 'drained' | 'dead'; hours?: number }
   /** Asks. They weigh it and say yes or no by themselves. */ | { do: 'offer'; kind: string; words: string }
   /** The dead near by get up as a kind. */ | { do: 'raise'; kind: string; most: number; metres: number }
   | { do: 'still'; hunger: string; /** 1 wholly. */ by: number } | { do: 'mend'; much: number; /** Whoever does it and not the one it is done to. */ own?: boolean }
-  | { do: 'dread'; hours: number; text: string } | { do: 'feel'; hours: number; text: string; /** It draws them to whoever does it. */ toward?: boolean } | { do: 'lull'; hours: number }
+  | { do: 'dread'; hours: number; text: string; /** How far it goes when it is done to nobody by name, a cry for example. Else as far as the reach. */ metres?: number; /** Until the sun rises, whatever hours says. */ dawn?: boolean } | { do: 'feel'; hours: number; text: string; /** It draws them to whoever does it. */ toward?: boolean; metres?: number; dawn?: boolean } | { do: 'lull'; hours: number }
   /** Whoever does it looks and moves otherwise for a while. */ | { do: 'form'; form: string; hours: number }
   /** Everybody near stands as if no time went by. */ | { do: 'hold'; metres: number; minutes: number }
   /** Fire on whoever it is done to and on the ground around them. Never where a child is near. */ | { do: 'burn'; /** 0 to 1. */ much: number; metres: number }
-  | { do: 'blight'; metres: number } | { do: 'bring'; make: string } | { do: 'call'; metres: number } | { do: 'send'; to: Errand } | { do: 'free' };
+  | { do: 'blight'; metres: number } | { do: 'bring'; make: string } | { do: 'call'; metres: number } | { do: 'send'; to: Errand } | { do: 'free' }
+  /** The nearest of these gives way when they are strong enough: bolts, leaves, boards. much is how well it is done, 1 plainly. A house with a child in it is let be. */ | { do: 'break'; of: (typeof BREAKS)[number][]; much: number }
+  /** Grown livestock so far away breaks out of its pens and runs. */ | { do: 'scatter'; metres: number }
+  /** Which grown people they know went by here in so many days, and where to. */ | { do: 'trail'; days: number; metres: number };
+export const BREAKS = ['door', 'gate', 'barn', 'pen'] as const;
 /** What those who follow are sent to do. */
 export const ERRANDS = ['guard', 'seize', 'slay', 'follow', 'rest'] as const;
 export type Errand = (typeof ERRANDS)[number];
@@ -60,6 +66,7 @@ export interface Act {
 export interface Living {
   /** Keeps out of what wounds them. */ hides?: { from: Harm[]; as: string }; lair?: { as: string; where: 'grave' | 'ruin' | 'woods' | 'shore' | 'home' }; roams?: { when: When; as: string; metres: number }; gathers?: { when: When; as: string };
   /** Leaves out of an ordinary life. */ shuns?: ('meals' | 'crowd' | 'church' | 'work' | 'fire')[];
+  /** What a whole other body leaves in soft ground for whoever walks by: "There are ...". turned: how the same tracks look once the sun is up. first: what is about those of the first night of a year until noon. Rain washes them out. */ tracks?: { as: string; turned?: string; first?: string };
 }
 /** Something new that its rules can bring forth by its id with bring(id, place). */
 export interface Make { id: string; is: 'thing' | 'beast' | 'plant'; /** What the world takes it for: a model, a body of a creature or a sort of plant. */ base: string; name: string; tale?: string; /** So many at most at a time. */ most: number; form?: string; beast?: { way: 'hunts' | 'guards' | 'wanders' | 'follows' | 'flees'; strength: number; tough: number; speed: number; tall: number; night?: boolean }; /** Whoever holds it is of this kind for as long as they do. bearer: only the one the module was given to. */ makes?: { kind: string; of: 'bearer' | 'any' } }
@@ -70,7 +77,7 @@ export interface Cure { by: Harm | 'act' | 'thing' | 'days'; what: string; times
 export interface Kind {
   id: string; name: Both; being: Being; acts: Act[]; living: Living; form?: string; signs: string[];
   /** wholly: no will of their own, they do what they are sent to do. oath: a person as before, who has promised it and may break it. */ follows?: 'wholly' | 'oath';
-  /** They fall when whoever made them is no more. */ falls?: boolean; /** What they are told in the moment it comes over them. */ learns?: string;
+  /** They fall when whoever made them is no more. */ falls?: boolean; /** Then it is over. Whoever has no will of their own lies dead again. */ ends?: When; /** What they are told in the moment it comes over them. */ learns?: string;
 }
 /** Something lies far off and is dreamt of until it is found. */
 export interface Quest { make: string; where: 'ruin' | 'grave' | 'woods' | 'shore' | 'height'; /** One of makes that keeps it. */ guard?: string; /** The dream, before the way is told by what stands beside it. */ dream: string }

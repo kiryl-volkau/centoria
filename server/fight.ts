@@ -121,7 +121,7 @@ const MEAT: Record<string, number> = { hen: 3, goat: 14, creature: 2 };
 /** Bodies without a mind keep their own simple count of harm. */
 export function hurtBeing(w: World, p: Person, q: Person, severity: number, blunt: boolean, seq: number): void {
   beaten.set(q, { by: p.id, t: w.now }); const b = q.being!, tough = b.nature ? 45 / b.nature.tough : b.kind === 'warden' ? (blunt ? 34 : 18) : b.kind === 'hen' || b.kind === 'cat' ? 420 : b.kind === 'dog' ? 170 : 150; q.body.vitality = clamp(q.body.vitality - severity * tough * (WILD.weight?.(q, blunt) ?? 1), 0, 100); w.touch(q);
-  if (q.body.vitality > 0) { if (isBeast(q)) { befriend(w, q, p, -0.6); startle(w, q, w.at(p)); rouse(w, q, 3 * SECOND); } else rouse(w, q, 900); return; }
+  if (q.body.vitality > 0) { if (isBeast(q)) { befriend(w, q, p, -0.6, 'hit'); startle(w, q, w.at(p)); rouse(w, q, 3 * SECOND); } else rouse(w, q, 900); return; }
   if (b.form) { felled.set(q, p.id); conduct.fallen?.(w, p, q, seq); return; }
   const at = w.at(q), n = MEAT[b.kind], young = w.age(q) < 1 && isBeast(q) ? 0.4 : 1; for (const t of w.held(q)) w.place(t, [at[0], at[1] + 0.3, at[2]]);
   if (isBeast(q)) perish(w, q, 'a blow', p, seq); else { w.halt(q); q.alive = false; q.diedT = w.now; q.posture = 'dead'; q.anim = 'idle'; q.causeOfDeath = 'a blow'; w.touch(q); w.happen({ kind: b.kind + '.fell', filter: 'knowledge', text: p.name + ' brought down ' + q.name, people: [p.id, q.id], pos: at, parent: seq }, { sight: 45, tell: (x) => cap(w.looks(q)) + ' falls and does not move.', salience: 0.9, cues: [b.kind] }); }

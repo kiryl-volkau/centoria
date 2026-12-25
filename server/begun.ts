@@ -1,7 +1,7 @@
 // What somebody has begun with their own hands or at the computer and not finished. It stays with them for days, together with how it last went, so that they can go on where they stopped.
 import { DAY, HOUR, type Id } from '../shared/units.ts';
 import type { Step } from '../shared/mind.ts';
-import type { Person, Thing } from './state.ts';
+import type { Person, Project, Thing } from './state.ts';
 import type { World } from './world.ts';
 import { ago, dist2 } from './util.ts';
 
@@ -20,8 +20,13 @@ export function goesOn(w: World, p: Person, key: string, what: string, last: str
 /** It is finished, or there is nothing left of it. */
 export function done(w: World, p: Person, of: (b: Begun) => boolean): void { if (!p.begun?.some(of)) return; p.begun = p.begun.filter((b) => !of(b)); if (!p.begun.length) p.begun = undefined; w.touch(p); }
 
+/** What they have published out of the folder this file lies in, if it is still there for others to open. */
+export const publishedFrom = (w: World, p: Person, path: string): Project | undefined => { const l = path.replace(/^~\//, '').split('/'); return l.length < 2 ? undefined : [...w.store.t.project.values()].find((x) => x.kind === 'app' && x.island === p.island && x.author === p.id && x.name === l[0] && x.status === 'running'); };
+export const SINCE = 'Everybody here can open it as you last published it. What you wrote since lies only in your own files.';
+const standing = (w: World, p: Person, b: Begun): string => (b.path && /^It is not published/.test(b.last) && publishedFrom(w, p, b.path) ? SINCE : b.last);
+
 /** What they know of it themselves. Nothing here says that it has to be finished. */
-export const begunLines = (w: World, p: Person): string[] => underWay(w, p).slice(0, 3).map((b) => `You began ${b.what} ${ago(w.now - b.t)}${b.n > 1 ? `, and went back to it ${b.n - 1 === 1 ? 'once' : b.n - 1 + ' times'}, last ${ago(w.now - b.lastT)}` : ''}. It is not finished. ${b.last}`);
+export const begunLines = (w: World, p: Person): string[] => underWay(w, p).slice(0, 3).map((b) => `You began ${b.what} ${ago(w.now - b.t)}${b.n > 1 ? `, and went back to it ${b.n - 1 === 1 ? 'once' : b.n - 1 + ' times'}, last ${ago(w.now - b.lastT)}` : ''}. It is not finished. ${standing(w, p, b)}`);
 
 /** A step with pieces that somebody chose of their own accord. What habit does by the rules of a craft is no work of their own. */
 export function byHand(w: World, p: Person, s: Step, got: string | undefined): void {

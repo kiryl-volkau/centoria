@@ -711,6 +711,7 @@ export function anybody(en: string, id?: string, me?: Noun): Noun | undefined {
   if (ODD[low]) return ODD[low];
   const l = beast(en) ?? creature(en) ?? looks(low);
   if (l) return l;
+  const pet = /^the (hen|goat|cat|dog) (\p{Lu}[\p{L}’'-]*)$/iu.exec(en); if (pet) { const k = known('the ' + pet[1]!.toLowerCase()), x = named(sound(pet[2]!), k?.kind === 'f'); if (k) return { ...k, n: k.n + ' ' + x.n, g: k.g + ' ' + x.g, d: k.d + ' ' + x.d, a: k.a + ' ' + x.a, i: k.i + ' ' + x.i, p: k.p + ' ' + x.p }; }
   if (/^(?:an?|the) /i.test(en)) return known(en);
   if (/^(?:[Tt]heir|[Yy]our|[Mm]y) /.test(en)) return undefined;
   return NAMED.test(en.replace(/^Child of/, 'child of')) ? person(en, id) : undefined;

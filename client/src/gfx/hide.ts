@@ -4,10 +4,12 @@
 
 export const PATTERNS = { none: 0, veins: 1, cracks: 2, scales: 3, stripes: 4, spots: 5, fur: 6, stone: 7, rot: 8, stars: 9, runes: 10, bark: 11, shade: 12, seams: 13 } as const;
 
-export const HIDE_VERTEX_DEFS = 'attribute vec4 cxPat; attribute vec4 cxTwo; varying vec4 vPat; varying vec4 vTwo; varying vec3 vRest;';
-export const HIDE_VERTEX = 'vPat = cxPat; vTwo = cxTwo; vRest = position;';
+// cxMove: only on a body that is turning into another one, see people/turning.ts. From where a point is now back to its place at rest, and 0 for what
+// never dissolves. On any other body it is not there and reads 0, 0, 0, 1.
+export const HIDE_VERTEX_DEFS = 'attribute vec4 cxPat; attribute vec4 cxTwo; attribute vec4 cxMove; varying vec4 vPat; varying vec4 vTwo; varying vec3 vRest; varying float vGoes;';
+export const HIDE_VERTEX = 'vPat = cxPat; vTwo = cxTwo; vRest = position + cxMove.xyz; vGoes = cxMove.w;';
 export const HIDE_DEFS = `
-varying vec4 vPat; varying vec4 vTwo; varying vec3 vRest;
+varying vec4 vPat; varying vec4 vTwo; varying vec3 vRest; varying float vGoes;
 float hxH(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 hxH3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
 float hxN(vec3 p) {
@@ -82,7 +84,7 @@ if (hxK > 0 && vPat.z > .001) {
   #endif
   baseColor.rgb = mix(baseColor.rgb, tone, m); hxLit = mix(hxLit, tone, m * sh); hxOwn = max(hxOwn * (1. - m), m * sh * (.86 + .14 * sin(cxTime.x * 1.7 + vRest.y * 5.)));
 }
-if (cxOwn.x > 0.) {
+if (cxOwn.x > 0. && vGoes > .5) {
   // It goes from one end to the other or everywhere at once, with a burning edge.
   float n = hxN(vRest * 9.) * .6 + hxN(vRest * 23.) * .4; float at = mix(n, clamp(cxOwn.y > 0. ? vRest.y / cxOwn.y : 1. + vRest.y / cxOwn.y, 0., 1.) * .8 + n * .2, step(.01, abs(cxOwn.y)));
   if (at < cxOwn.x) discard; float e = 1. - smoothstep(cxOwn.x, cxOwn.x + .07, at); hxLit = mix(hxLit, cxEdge.rgb, e); hxOwn = max(hxOwn, e * cxEdge.w); baseColor.rgb = mix(baseColor.rgb, cxEdge.rgb * .4, e);

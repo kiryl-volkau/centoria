@@ -3,7 +3,7 @@ import type { WebSocket } from 'ws';
 import { z } from 'zod';
 import { CHUNK_SIZE, PROTOCOL, type Fault, type Id, type Vec3 } from '../shared/units.ts';
 import type { Deed, VisitorSelf } from '../shared/visitor.ts';
-import type { ClientMessage, EffectView, LinkView, Motion, ServerMessage, SpeechView, VisitorUse, WeatherView } from '../shared/scene.ts';
+import type { ClientMessage, EffectView, LinkView, Motion, PersonView, ServerMessage, SpeechView, VisitorUse, WeatherView } from '../shared/scene.ts';
 import type { Kind, Link, Person, Thing } from './state.ts';
 import type { Sim } from './sim.ts';
 import type { LiveEar, LivePartner, VoiceSpec } from '../shared/mind.ts';
@@ -49,7 +49,7 @@ const Incoming = z.discriminatedUnion('type', [
 const Hearing = z.discriminatedUnion('type', [z.object({ type: z.literal('start'), language: z.enum(['en', 'ru']) }), z.object({ type: z.literal('end') }), z.object({ type: z.literal('drop') })]);
 /** Signs that only steer a page or turn writing round have no place in what a player says or writes. */
 const clean = (s: string): string => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (c) => (c === '\n' || c === '\t' ? c : ''));
-interface Session { ws: WebSocket; /** Which open page of the owner this is, so that a page that comes back is known again. */ pane?: string; /** The player behind it. Missing for the owner. */ guest?: Guest; mode: 'keeper' | 'visitor'; focus: [number, number]; desk: Id | null; body?: Id; known: Set<Id>; queue: ServerMessage[]; /** People who came into sight since the last message. */ came?: Set<Id>; /** They are in the land of the dead, or look into it. */ there?: boolean; lines: { text: string; until: number }[]; understand: boolean; /** The visitor's words are put into the other language for those who need it. */ interpret: boolean }
+interface Session { ws: WebSocket; /** Which open page of the owner this is, so that a page that comes back is known again. */ pane?: string; /** The player behind it. Missing for the owner. */ guest?: Guest; mode: 'keeper' | 'visitor'; focus: [number, number]; desk: Id | null; body?: Id; known: Set<Id>; queue: ServerMessage[]; /** People who came into sight since the last message. */ came?: Set<Id>; /** How each person was last told, so that nobody is described twice in the same words. */ told?: Map<Id, { look: string; at: string }>; /** What waits until a slow line is free again. */ owed?: { ids: Map<Id, Kind>; motions: Map<Id, Motion>; moved: Set<Id> }; /** They are in the land of the dead, or look into it. */ there?: boolean; lines: { text: string; until: number }[]; understand: boolean; /** The visitor's words are put into the other language for those who need it. */ interpret: boolean }
 const linkView = ({ id, kind, a, b, pa, pb, strain }: Link): LinkView => ({ id, kind, a, b, pa, pb, strain });
 const NEAR = 130;
 /** How often the owner's page is asked whether it is still there, in milliseconds. */
@@ -57,13 +57,23 @@ const BEAT = 20_000;
 /** The way of somebody who carries, as the one in their arms goes it. */
 const borne = (id: Id, m: Motion): Motion => ({ actor: id, anim: 'carry', points: m.points.map((x) => ({ ...x, pos: [x.pos[0], x.pos[1] + 0.1, x.pos[2]] as Vec3 })) });
 
+/** Bytes on their way to a page above which old places wait. Words never do. */
+const SLOW = 48_000;
+const short = (v: number): number => Math.round(v * 1000) / 1000;
+const trim = (m: Motion): Motion => ({ ...m, points: m.points.map((p) => ({ t: Math.round(p.t), pos: p.pos.map(short) as Vec3, yaw: short(p.yaw) })) });
+/** Whoever is steered by hand goes in many short pieces. Those between two messages are one way, and none of it is left out. */
+const joined = (had: Motion | undefined, m: Motion): Motion => {
+  const end = had?.points.at(-1), from = m.points[0]; if (!had || !end || !from || had.moves || m.moves || end.t > from.t + 1 || from.t - end.t > 300 || (m.points.length === 1 ? Math.hypot(end.pos[0] - from.pos[0], end.pos[2] - from.pos[2]) > 0.05 : had.anim !== m.anim)) return m;
+  return { ...had, points: [...had.points, ...(m.points.length > 1 ? m.points.slice(1) : m.points)].slice(-40) };
+};
+
 /** One sentence of the visitor on its way or just said. wall stays 0 until it has been heard. */
 interface Utterance { by: Id; text: string; loudness: string; ref: string; wall: number; more: [Session, string][] }
 export class Stream {
   private sim: Sim; private keeper: Keeper; private all = new Set<Session>(); private motions = new Map<Id, Motion>(); private speech: (SpeechView & { hearers: Id[] })[] = []; private effects: EffectView[] = []; private chunks = new Set<string>(); private seq = 0; private slow = 0; private frames = new Map<Id, ServerMessage>();
   constructor(sim: Sim, keeper: Keeper) {
     this.sim = sim; this.keeper = keeper; const { w } = sim;
-    w.onMotion = (m) => { this.motions.set(m.actor, m); const p = w.person(m.actor), q = w.person(p?.grip?.target); if (q?.carriedBy === m.actor) this.motions.set(q.id, borne(q.id, m)); };
+    w.onMotion = (piece) => { const m = sim.walks.has(piece.actor) ? joined(this.motions.get(piece.actor), trim(piece)) : piece; this.motions.set(m.actor, m); const p = w.person(m.actor), q = w.person(p?.grip?.target); if (q?.carriedBy === m.actor) this.motions.set(q.id, borne(q.id, m)); };
     w.onSpeech = (s) => { this.speech.push(s); if (s.to && [...this.all].some((x) => !x.guest && x.body === s.to)) { this.lately.set(s.id, Date.now()); if (this.lately.size > 60) this.lately.delete(this.lately.keys().next().value!); } };
     w.onEffect = (e) => { if (e.id === 'terrain') { const at = (e as { pos: Vec3 }).pos; for (const [a, b] of [[-3, -3], [3, -3], [-3, 3], [3, 3]] as const) this.chunks.add(`${Math.floor((at[0] + a) / CHUNK_SIZE)},${Math.floor((at[2] + b) / CHUNK_SIZE)}`); } else this.effects.push(e); };
     sim.onClock = () => { const clock = sim.clock(); for (const s of this.all) this.send(s, { type: 'clock', clock: this.clockFor(s, clock) }); };
@@ -313,11 +323,17 @@ export class Stream {
     if (kind === 'cell') { const c = w.store.t.cell.get(id); return !!c && c.fire > 0 && (s.mode === 'keeper' || !!me && Math.hypot(c.x - me.pos[0], c.z - me.pos[2]) < NEAR * 2); }
     return false;
   }
-  private delta(s: Session, ids: Iterable<[Id, Kind]>): Extract<ServerMessage, { type: 'delta' }> | undefined {
+  /** Whether a page already knows somebody just like this. A way that is told along with it says where they are. */
+  private same(s: Session, v: PersonView, goes: boolean): boolean {
+    const { pos, yaw, ...rest } = v, look = JSON.stringify(rest), at = pos.map(short).join() + ',' + short(yaw), had = (s.told ??= new Map()).get(v.id); if (had && had.look === look && (goes || had.at === at)) return true;
+    s.told.set(v.id, { look, at }); return false;
+  }
+  private delta(s: Session, ids: Iterable<[Id, Kind]>, ways?: Map<Id, Motion>): Extract<ServerMessage, { type: 'delta' }> | undefined {
     const { w } = this.sim, d: Extract<ServerMessage, { type: 'delta' }> = { type: 'delta', t: w.now }, gone: Id[] = []; let some = false;
     for (const [id, kind] of ids) {
       if (!['person', 'thing', 'structure', 'plant', 'link', 'cell', 'shade'].includes(kind)) continue;
-      if (!this.allowed(s, kind, id)) { if (s.known.delete(id)) { gone.push(id); some = true; } continue; }
+      if (!this.allowed(s, kind, id)) { s.told?.delete(id); if (s.known.delete(id)) { gone.push(id); some = true; } continue; }
+      if ((kind === 'person' || kind === 'shade') && s.known.has(id)) { const v = this.keeper.person(w.person(id)!, s.mode === 'keeper', w.person(s.body), !!s.guest); if (!this.same(s, v, !!ways?.has(id) && this.sim.walks.has(id))) { (d.people ??= []).push(v); some = true; } continue; }
       if ((kind === 'person' || kind === 'shade') && !s.known.has(id)) (s.came ??= new Set()).add(id);
       s.known.add(id); some = true;
       if (kind === 'person' || kind === 'shade') (d.people ??= []).push(this.keeper.person(w.person(id)!, s.mode === 'keeper', w.person(s.body), !!s.guest)); else if (kind === 'thing') (d.things ??= []).push(guisedAs(w, thingView(w.thing(id)!))); else if (kind === 'structure') (d.structures ??= []).push(guisedAs(w, structureView(w.store.t.structure.get(id)!))); else if (kind === 'plant') (d.plants ??= []).push(guisedAs(w, plantView(w.store.t.plant.get(id)!))); else if (kind === 'link') (d.links ??= []).push(linkView(w.store.t.link.get(id)!)); else { const c = w.store.t.cell.get(id)!; (d.fires ??= []).push({ id, pos: [c.x, w.terrain.height(c.x, c.z), c.z], intensity: c.fire }); }
@@ -331,7 +347,7 @@ export class Stream {
   /** The way somebody is on right now, their own or that of whoever carries them. */
   private way(id: Id): Motion | undefined { const { w } = this.sim, p = w.person(id), by = w.person(p?.carriedBy), m = (by ?? p)?.motion; return m && (m.points.at(-1)?.t ?? 0) > w.now ? (by ? borne(id, m) : m) : undefined; }
   private scene(s: Session): void {
-    const { w } = this.sim, m = w.store.meta, keeper = s.mode === 'keeper'; s.known.clear(); const d = this.delta(s, this.everything());
+    const { w } = this.sim, m = w.store.meta, keeper = s.mode === 'keeper'; s.known.clear(); s.told?.clear(); delete s.owed; const d = this.delta(s, this.everything());
     this.send(s, { type: 'hello', protocol: PROTOCOL, view: s.mode, ...(s.body ? { self: s.body } : {}), calendar: m.calendar, clock: this.clockFor(s, this.sim.clock()), ...(LOOKS.on ? { looks: true as const } : {}), ...(keeper && m.opening ? { opening: m.opening } : {}) });
     this.send(s, { type: 'scene', sites: keeper ? m.sites.map(({ id, label, x, z, radius, style }) => ({ id, label, x, z, radius, style })) : [], structures: d?.structures ?? [], things: d?.things ?? [], links: d?.links ?? [], plants: d?.plants ?? [], people: d?.people ?? [], motions: [...(s.came ?? [])].flatMap((id) => this.way(id) ?? []), weather: this.weather(s), fires: d?.fires ?? [], ...(this.land() ? { land: this.land()! } : {}) }); s.came?.clear();
     for (const effect of standing(w)) this.send(s, { type: 'effect', effect });
@@ -357,14 +373,17 @@ export class Stream {
   /** Coalesced every 100 ms. Nothing here waits for a slow window. */
   private flush(): void {
     this.comings?.step(); this.voices?.step(); const { sim } = this, { w } = sim, dirty = w.store.viewDirty; w.store.viewDirty = new Map(); const moved = [...sim.moved]; sim.moved.clear();
-    const motions = [...this.motions.values()], speech = this.speech, effects = this.effects, chunks = [...this.chunks].map((c) => c.split(',').map(Number) as [number, number]); this.motions.clear(); this.speech = []; this.effects = []; this.chunks.clear();
+    const ways = this.motions; this.motions = new Map(); const motions = [...ways.values()], speech = this.speech, effects = this.effects, chunks = [...this.chunks].map((c) => c.split(',').map(Number) as [number, number]); this.speech = []; this.effects = []; this.chunks.clear();
     const tick = ++this.slow, seq = w.store.meta.seq; if (BEYOND.on) this.look(dirty);
     for (const s of this.all) {
-      const me = w.person(s.body), ids = s.mode === 'visitor' && tick % 4 === 0 ? this.around(s, dirty) : dirty.entries(), d = this.delta(s, ids);
-      const extra = { ...(tick % 10 === 0 ? { weather: this.weather(s) } : {}), ...(chunks.length ? { chunks } : {}) }; if (d || Object.keys(extra).length) this.send(s, { type: 'delta', t: w.now, ...d, ...extra });
+      const me = w.person(s.body), full = s.ws.bufferedAmount > SLOW, o = full ? (s.owed ??= { ids: new Map(), motions: new Map(), moved: new Set() }) : s.owed;
+      // Behind a slow line old places are put together until it is free again, so that words do not wait behind them.
+      if (o) { for (const [id, k] of dirty) o.ids.set(id, k); for (const m of motions) o.motions.set(m.actor, sim.walks.has(m.actor) ? joined(o.motions.get(m.actor), m) : m); for (const id of moved) o.moved.add(id); if (!full) delete s.owed; }
+      const fresh = o?.ids ?? dirty, going = o?.motions ?? ways, ids = s.mode === 'visitor' && tick % 4 === 0 ? this.around(s, fresh) : fresh.entries(), d = full ? undefined : this.delta(s, ids, going);
+      const extra = { ...(tick % 10 === 0 && !full ? { weather: this.weather(s) } : {}), ...(chunks.length ? { chunks } : {}) }; if (d || Object.keys(extra).length) this.send(s, { type: 'delta', t: w.now, ...d, ...extra });
       // Whoever comes into sight on their way brings it along. Else they would stand where they were first seen until they set out again.
-      const mv = motions.filter((m) => s.known.has(m.actor)); if (s.came?.size) { for (const id of s.came) { const m = s.known.has(id) && !mv.some((x) => x.actor === id) && this.way(id); if (m) mv.push(m); } s.came.clear(); } if (mv.length) this.send(s, { type: 'motion', motions: mv });
-      const ts = moved.filter((id) => s.known.has(id)); if (ts.length) { const data: number[] = []; for (const id of ts) { const t = w.store.t.thing.get(id)!; for (const v of [...t.pos, ...t.quat]) data.push(Math.round(v * 1e4) / 1e4); } this.send(s, { type: 'transforms', t: w.now, ids: ts, data }); }
+      const mv = full ? [] : [...going.values()].filter((m) => s.known.has(m.actor)); if (!full && s.came?.size) { for (const id of s.came) { const m = s.known.has(id) && !mv.some((x) => x.actor === id) && this.way(id); if (m) mv.push(m); } s.came.clear(); } if (mv.length) this.send(s, { type: 'motion', t: w.now, motions: mv });
+      const ts = full ? [] : (o ? [...o.moved] : moved).filter((id) => s.known.has(id) && w.store.t.thing.has(id)); if (ts.length) { const data: number[] = []; for (const id of ts) { const t = w.store.t.thing.get(id)!; for (const v of [...t.pos, ...t.quat]) data.push(Math.round(v * 1e4) / 1e4); } this.send(s, { type: 'transforms', t: w.now, ids: ts, data }); }
       for (const { hearers, ...x } of speech) { if (s.mode === 'visitor') { if (x.speaker !== s.body && !hearers.includes(s.body!)) continue; if (this.voices && s.body && x.speaker !== s.body) { if (this.voices.blocked(x.speaker, s.body)) continue; this.voices.met(x.speaker, s.guest); } s.guest?.catch(x.id); const { reading, ...plain } = x; this.send(s, { type: 'speech', speech: { ...plain, ...(s.understand && reading ? { reading } : {}), voice: this.voiced() && !(this.voices && w.person(x.speaker)?.visitor), ...(!s.guest && x.to === s.body && sim.minds.speech.live.status().ready ? { live: true } : {}) } }); } else { s.guest?.catch(x.id); this.send(s, { type: 'speech', speech: { ...x, voice: this.voiced() && !(this.voices && w.person(x.speaker)?.visitor) && Math.hypot(x.pos[0] - s.focus[0], x.pos[2] - s.focus[1]) < 60 && sim.pace === 'human' } }); } }
       for (const e of effects) { if (me) { if (e.kind === 'sound' ? w.space.hears(e.pos, me.pos, 20 + 220 * e.loudness) <= 0.03 : e.kind === 'sign' ? dist2(e.pos, me.pos) > 1500 : e.kind !== 'lightning' && !w.space.sees(me.pos, e.pos, 120)) continue; } this.send(s, { type: 'effect', effect: e }); }
       if (seq > this.seq && s.mode === 'keeper' && tick % 5 === 0) this.send(s, { type: 'chronicle', seq });

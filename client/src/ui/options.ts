@@ -4,7 +4,7 @@ import { h, type Child } from './dom.ts';
 import { googled, hereRow, modelRow } from './hearing.ts';
 import { t, type Word } from './words.ts';
 
-export interface Abilities { listening?: boolean; speaking?: boolean; live?: boolean; /** There is a place for the dead. */ beyond?: boolean; /** The seed of an endless land, for whoever may open its map. */ land?: string; /** Other people may come in person, and this is the owner's page. */ players?: boolean; /** This page is a player's. */ guest?: boolean; /** Whoever turns sixteen receives something at the church. */ rite?: boolean; /** Things nobody thought of beforehand can happen, and this is the owner's page. */ strange?: boolean; /** There was an age before this one. */ oldAge?: boolean }
+export interface Abilities { /** Every animal is somebody here. */ animals?: boolean; listening?: boolean; speaking?: boolean; live?: boolean; /** There is a place for the dead. */ beyond?: boolean; /** The seed of an endless land, for whoever may open its map. */ land?: string; /** Other people may come in person, and this is the owner's page. */ players?: boolean; /** This page is a player's. */ guest?: boolean; /** Whoever turns sixteen receives something at the church. */ rite?: boolean; /** Things nobody thought of beforehand can happen, and this is the owner's page. */ strange?: boolean; /** There was an age before this one. */ oldAge?: boolean }
 
 /** Everything that belongs to this window and not to the world. Shared by the Keeper's panel and the visitor's pause page. */
 export function options(prefs: Prefs, can: Abilities, inside: boolean): Child {

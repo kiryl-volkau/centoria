@@ -311,6 +311,8 @@ const TAILS: [RegExp, (me: boolean, m: RegExpExecArray) => string][] = [
   [/^Everybody here can open it now\./, () => 'Теперь это могут открыть все здешние.'],
   [/^Nothing is sent yet\. Still empty: ((?:"[^"]*"(?:, )?)+)\./, (_me, m) => 'Пока ничего не отправлено. Ещё пусто: ' + m[1]!.replace(/"([^"]*)"/g, (_x, l: string) => `«${PLAIN.get(l) ?? l}»`) + '.'],
   [/^The words stand in the field and nobody else has them yet\./, () => 'Слова стоят в поле, и никто другой их пока не видит.'],
+  [/^These very words are published already, and everybody here can open them\./, () => 'Эти самые слова уже опубликованы, и каждый здесь может их открыть.'],
+  [/^It is kept in (?:your|my) files\. Others still open it as (?:you|I) last published it\./, (me) => (me ? 'Это лежит в моих файлах. Другие пока открывают то, что я опубликовал в прошлый раз.' : 'Это лежит в твоих файлах. Другие пока открывают то, что было опубликовано в прошлый раз.')],
   [/^It is kept in (?:your|my) files\. Nobody else can open it until (?:you|I) publish it\./, (me) => (me ? 'Это лежит в моих файлах. Никто другой не откроет, пока я не опубликую.' : 'Это лежит в твоих файлах. Никто другой не откроет, пока ты не опубликуешь.')],
   [/^On a board it does nothing until (?:you|I) put it there\./, (me) => (me ? 'На плате это не заработает, пока я не запишу туда.' : 'На плате это не заработает, пока ты не запишешь туда.')],
   [/^(?:You|I) did this before and nothing new came of it\./, (me) => (me ? 'Это уже было, и ничего нового не вышло.' : 'Это уже было, и ничего нового не вышло.')],
