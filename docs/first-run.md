@@ -1,5 +1,7 @@
 # Build and start one local world
 
+**Carried out on 2026-12-23** up to the paused start. The brief is kept as the reference for what was asked. Work went on after that start, and much of what exists now was not part of this brief. See [what exists](architecture.md#what-exists) and [how to operate it](operations.md#commands).
+
 For a developer explicitly asked to implement the restart. Own delivery through the first **paused** local startup. Read [concept](concept.md), [decisions](decisions.md) from 36 onward and [scope](poc.md). The operator supplies an optional private board outside tracked files. Preserve local changes and existing worlds.
 
 ## Working order

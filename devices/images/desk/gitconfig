@@ -1,0 +1,11 @@
+[format]
+	pretty = format:%h %an: %s
+[log]
+	date = short
+[push]
+	default = current
+	autoSetupRemote = true
+[pull]
+	rebase = false
+[core]
+	pager = cat

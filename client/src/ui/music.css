@@ -1,0 +1,22 @@
+.tuneline { display: grid; grid-template-columns: 36px 1fr auto; gap: 2px 11px; align-items: center; padding: 8px 0; border-top: 1px solid var(--faint); }
+.tuneline .btn.icon { width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; }
+.tuneline + .tuneline { margin-top: 0; }
+.staff + *, .chips + .staff { margin-top: 10px; }
+.tuneline .link { font: 400 1.06em/1.25 var(--serif); text-decoration: none; color: var(--chalk); overflow-wrap: anywhere; }
+.tuneline .link:hover { text-decoration: underline; }
+.tuneline small { grid-column: 2 / 4; }
+.staff { display: block; width: 100%; margin: 8px 0 4px; overflow: visible; }
+.staff .on ellipse, .staff .on path { fill: var(--straw); stroke: var(--straw); }
+.tunetree, .tunetree ul { list-style: none; margin: 0; padding: 0; font-size: 0.95em; }
+.tunetree ul { margin-left: 7px; padding-left: 14px; border-left: 1px solid var(--line); }
+.tunetree li { padding: 3px 0; position: relative; }
+.tunetree ul > li::before { content: ''; position: absolute; left: -14px; top: 14px; width: 10px; border-top: 1px solid var(--line); }
+.tunetree .gone { opacity: 0.62; }
+.tunetree .here { font-weight: 600; }
+.musicpage { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgb(8 16 18 / 0.42); z-index: 30; }
+.musicpage article { width: min(580px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px 24px; background: var(--deep); }
+.musicpage h3 { margin: 18px 0 8px; }
+.musicpage .own { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px solid var(--faint); }
+.musicpage .own b { flex: 1; font: 400 1.05em var(--serif); overflow-wrap: anywhere; }
+.musicpage input[type='text'], .musicpage textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--faint); background: rgb(244 235 216 / 0.07); color: inherit; font: inherit; resize: vertical; }
+.musicpage .rec { background: var(--clay); border-color: var(--clay); color: var(--chalk); }

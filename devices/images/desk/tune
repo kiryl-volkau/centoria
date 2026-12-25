@@ -1,0 +1,47 @@
+#!/usr/bin/python3 -I
+"""Music on paper: checks a file with notes, keeps it as a tune one knows, lists and shows those."""
+import argparse
+import http.client
+import json
+import sys
+
+parser = argparse.ArgumentParser(prog="tune")
+commands = parser.add_subparsers(dest="command", required=True)
+for name in ("check", "keep"):
+    c = commands.add_parser(name)
+    c.add_argument("file")
+    if name == "keep":
+        c.add_argument("--name")
+commands.add_parser("list")
+commands.add_parser("show").add_argument("name")
+args = parser.parse_args()
+
+body = {"act": args.command}
+if args.command in ("check", "keep"):
+    try:
+        with (sys.stdin if args.file == "-" else open(args.file, encoding="utf-8")) as f:
+            body["text"] = f.read(8000)
+    except (OSError, UnicodeDecodeError):
+        print("tune: the file cannot be read: " + args.file, file=sys.stderr)
+        sys.exit(2)
+if getattr(args, "name", None):
+    body["name"] = args.name
+try:
+    link = http.client.HTTPConnection("127.0.0.1", 80, timeout=60)
+    link.request("POST", "/tune", json.dumps(body), {"Host": "bench.local", "X-Bench": "1", "Content-Type": "application/json"})
+    reply = link.getresponse()
+    status, said = reply.status, json.loads(reply.read().decode())
+except (OSError, ValueError):
+    print("tune: no connection", file=sys.stderr)
+    sys.exit(2)
+if status != 200:
+    print(said.get("message", "refused"), file=sys.stderr)
+    sys.exit(1)
+data = said["data"]
+if "tunes" in data:
+    for t in data["tunes"]:
+        print(t["id"], t["what"], t["scale"], str(t["metre"]) + " in a bar", t["pace"], sep="  ")
+elif "text" in data:
+    print(data["text"])
+else:
+    print(json.dumps(data, ensure_ascii=False))

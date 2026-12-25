@@ -1,0 +1,40 @@
+{
+  "name": "centoria",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A persistent local world that people inhabit and a Keeper can watch.",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "centoria": "node ops/centoria.ts",
+    "start": "node ops/centoria.ts start",
+    "stop": "node ops/centoria.ts stop",
+    "status": "node ops/centoria.ts status",
+    "worlds": "node ops/centoria.ts worlds",
+    "world": "node ops/centoria.ts world",
+    "voice": "node ops/centoria.ts voice",
+    "door": "node ops/door.ts",
+    "realm": "node ops/realm.ts",
+    "compare": "node ops/compare.ts",
+    "build": "vite build --config client/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "jolt-physics": "1.1.2",
+    "quickjs-emscripten": "0.32.0",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@xterm/xterm": "6.0.0",
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

@@ -1,0 +1,50 @@
+// Who holds what, who owes whom and who rules, place by place, and how unequal it is and was.
+import type { SocietyBond, SocietyHolder, SocietyPlace, SocietyView, Standing } from '../../../shared/api.ts';
+import { chips, empty } from './bits.ts';
+import { h, svg, type Child } from './dom.ts';
+import type { Page } from './panel.ts';
+import { who, yearNo } from './said.ts';
+import { serverText, tell, type Pair } from './words.ts';
+
+const PLACE: Record<SocietyHolder['place'], Pair> = { crown: ['The crown', 'Корона'], lord: ['Lords', 'Господа'], sworn: ['Sworn to arms', 'Воины на службе'], free: ['Free people', 'Свободные'], tenant: ['Tenants', 'Работают на чужой земле'], servant: ['Servants', 'Слуги'], poor: ['Poor', 'Бедняки'], child: ['Children', 'Дети'] };
+const BOND: Record<SocietyBond['as'], [title: Pair, line: (b: SocietyBond) => Pair]> = {
+  arms: [['Oaths of arms', 'Присяги'], () => ['stands by', 'служит с оружием:']], house: [['Service', 'Служба в доме'], () => ['serves', 'служит в доме:']],
+  land: [['Ground for a share', 'Земля за долю'], (b) => [`gives ${Math.round(b.part * 100)}% of the crop to`, `отдаёт ${Math.round(b.part * 100)}% урожая:`]], roof: [['Roofs for rent', 'Жильё за плату'], () => ['lives in a house of', 'живёт в доме:']], debt: [['Debts', 'Долги'], () => ['owes', 'должен порций:']],
+};
+const LAW: Record<string, Pair> = { peace: ['whoever strikes another pays', 'кто ударил, тот платит'], theft: ['whoever takes pays back twice', 'кто украл, возвращает вдвое'], arms: ['only the sworn carry weapons', 'оружие носят только присягнувшие'], land: ['no ground is claimed without leave', 'землю не занимают без разрешения'], free: ['nobody serves for a debt', 'за долги никто не служит'] };
+const HOW: Record<string, Pair> = { claimed: ['claimed it', 'сам объявил'], chosen: ['chosen by most', 'выбор большинства'], inherited: ['inherited it', 'по наследству'], taken: ['took it', 'захват'], granted: ['was given it', 'получено из рук прежнего'], shared: ['shares the seat', 'делит престол'], 'brought along': ['brought it over the sea', 'пришло из-за моря'], 'driven out': ['driven out', 'изгнание'], abolished: ['the rule was ended', 'власть отменили'], died: ['died', 'смерть'], 'stepped down': ['stepped down', 'отказ от власти'], gone: ['left', 'уход'] };
+const TITLE: Record<string, Pair> = { king: ['King', 'Король'], queen: ['Queen', 'Королева'], ruler: ['Ruler', 'Правит'], regent: ['Regent', 'Регент'] };
+const titled = (s: string): string => (TITLE[s] ? tell(TITLE[s]) : ((x) => x.charAt(0).toUpperCase() + x.slice(1))(serverText(s)));
+let at: string | undefined;
+
+/** A curve of how unequal the households were, 0 at the foot and 1 at the top. */
+function curve(p: Page, v: SocietyPlace): Child {
+  const l = [...v.past, v.now]; if (l.length < 3) return null; const W = 334, H = 104, L = 30, T = 8, B = 18, from = l[0]!.t, to = l.at(-1)!.t, x = (t: number): number => L + ((W - L - 6) * (t - from)) / Math.max(1, to - from), y = (n: number): number => H - B - (H - B - T) * n, text = (s: string, px: number, py: number, anchor = 'start'): SVGElement => { const e = svg('text', { x: px, y: py, 'text-anchor': anchor }); e.textContent = s; return e; }, line = svg('path', { class: 'run', d: l.map((m, i) => `${i ? 'L' : 'M'}${x(m.t).toFixed(1)} ${y(m.gini).toFixed(1)}`).join('') }); line.style.stroke = 'var(--one)';
+  return h('section', { class: 'block' }, h('h3', null, tell(['How unequal it was', 'Как менялось неравенство'])), svg('svg', { class: 'curve', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${Math.round(l[0]!.gini * 100)} – ${Math.round(v.now.gini * 100)}` }, ...[0, 0.5, 1].flatMap((n) => [svg('path', { class: 'grid', d: `M${L} ${y(n)}H${W}` }), text(String(n * 100), L - 6, y(n) + 4, 'end')]), line, text(String(yearNo(p, from)), L, H - 3), text(String(yearNo(p, to)), W - 2, H - 3, 'end')) as unknown as Child);
+}
+const holder = (p: Page, x: SocietyHolder): Child => h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, who(p, x.person)), h('small', null, [tell(PLACE[x.place]), x.land && tell([x.land === 1 ? 'a field' : `${x.land} fields`, `участков: ${x.land}`]), x.houses && tell([x.houses === 1 ? 'a house' : `${x.houses} houses`, `домов: ${x.houses}`]), x.works && tell([x.works === 1 ? 'a great work' : `${x.works} great works`, `больших построек: ${x.works}`]), x.store && tell([`${x.store} portions put by`, `запас порций: ${x.store}`]), x.bound && tell([x.bound === 1 ? 'one person bound to the house' : `${x.bound} people bound to the house`, `людей на службе и земле: ${x.bound}`])].filter(Boolean).join(', '))), h('em', null, x.worth));
+const bondLine = (p: Page, b: SocietyBond): Child => { const k = b.as; return h('p', null, who(p, b.under), ' ', tell(BOND[k][1](b)), ' ', k === 'debt' && [h('b', null, b.owed), ' → '], who(p, b.over), k !== 'debt' && b.owed > 0 && tell([`, owes ${b.owed} portions`, `, долг: ${b.owed}`]), b.refuse && tell([', keeps the share back', ', долю не отдаёт']), b.failed[0] > 2 && tell([`, went without on ${b.failed[0]} days`, `, дней без обещанного: ${b.failed[0]}`]), h('small', { class: 'note' }, tell([` since year ${yearNo(p, b.sinceT)}`, ` с года ${yearNo(p, b.sinceT)}`]))); };
+/** Where one person stands: seat, ground, houses, store, whom they serve and who serves them. */
+export function standingBlock(p: Page, x: Standing | undefined): Child {
+  if (!x) return null; const one: Record<SocietyHolder['place'], Pair> = { crown: ['Of the crown', 'Из дома правителя'], lord: ['A lord', 'Из господ'], sworn: ['Sworn to arms', 'На службе с оружием'], free: ['Free', 'Живёт свободно'], tenant: ['Tenant', 'Работает на чужой земле'], servant: ['In service', 'В услужении'], poor: ['Poor', 'Бедность'], child: ['A child', 'Ещё ребёнок'] };
+  const has = [x.land && tell([x.land === 1 ? 'a field' : `${x.land} fields`, `участков: ${x.land}`]), x.houses && tell([x.houses === 1 ? 'a house' : `${x.houses} houses`, `домов: ${x.houses}`]), x.works && tell([x.works === 1 ? 'a great work' : `${x.works} great works`, `больших построек: ${x.works}`]), x.store && tell([`${x.store} portions put by`, `запас порций: ${x.store}`])].filter(Boolean).join(', ');
+  return h('section', { class: 'block' }, h('h3', null, tell(['Standing', 'Положение'])), h('p', null, x.seat ? titled(x.seat) : tell(one[x.place]), has && `, ${has}`), x.bonds.map((b) => bondLine(p, b)));
+}
+function drawn(p: Page, v: SocietyPlace): Child {
+  const r = v.rule, kinds = Object.keys(BOND) as SocietyBond['as'][];
+  return [
+    r ? h('section', { class: 'block' }, h('h3', null, titled(r.seat)), h('p', null, h('b', null, who(p, r.person)), r.beside && [' ', tell(['together with', 'вместе с']), ' ', who(p, r.beside.person)]),
+      h('p', { class: 'note' }, tell([`Since year ${yearNo(p, r.sinceT)}, `, `С года ${yearNo(p, r.sinceT)}, `]), tell(HOW[r.how] ?? [r.how, r.how]), r.crowned ? tell([', crowned', ', коронация была']) : tell([', not crowned', ', коронации не было']), '. ', tell([`${r.yes} of ${r.of} grown people acknowledge it, ${r.no} refuse.`, `Признают ${r.yes} из ${r.of} взрослых, отказались ${r.no}.`])),
+      h('p', { class: 'note' }, r.part ? tell([`${Math.round(r.part * 100)}% of every harvest is due to the ruler.`, `От каждого урожая правителю идёт ${Math.round(r.part * 100)}%.`]) : tell(['Nothing is due to the ruler.', 'Правителю ничего не платят.']), r.laws.length > 0 && [' ', tell(['The law: ', 'Закон: ']), r.laws.map((k) => tell(LAW[k] ?? [k, k])).join('; '), '.']))
+      : h('p', { class: 'note' }, tell(['Nobody rules here.', 'Здесь никто не правит.'])),
+    h('section', { class: 'block' }, h('h3', null, tell(['How unequal it is', 'Насколько люди неравны'])), h('p', null, tell([`${Math.round(v.now.gini * 100)} of 100, where 0 means everybody has the same. The richest tenth of the households have ${Math.round(v.now.top * 100)}% of everything, ${Math.round(v.now.landless * 100)}% hold no ground.`, `${Math.round(v.now.gini * 100)} из 100, где 0 значит, что у всех поровну. У самой богатой десятой части домов ${Math.round(v.now.top * 100)}% всего, без земли ${Math.round(v.now.landless * 100)}% домов.`])), h('p', { class: 'note' }, (Object.keys(PLACE) as SocietyHolder['place'][]).filter((k) => v.places[k]).map((k) => `${tell(PLACE[k])}: ${v.places[k]}`).join(', '))),
+    curve(p, v),
+    v.holders.length > 0 && h('section', { class: 'block' }, h('h3', null, tell(['Who holds what', 'Кто чем владеет'])), h('p', { class: 'note' }, tell(['Households by what they are worth, counted in portions of food.', 'Дома по достатку, в порциях еды.'])), h('div', { class: 'rows' }, v.holders.map((x) => holder(p, x))), v.poorest.length > 0 && [h('p', { class: 'note' }, tell(['The poorest', 'Самые бедные'])), h('div', { class: 'rows' }, v.poorest.map((x) => holder(p, x)))]),
+    kinds.map((k) => { const l = v.bonds.filter((b) => b.as === k); return l.length > 0 && h('section', { class: 'block' }, h('h3', null, tell(BOND[k][0])), l.map((b) => bondLine(p, b))); }),
+    v.former.length > 0 && h('section', { class: 'block' }, h('h3', null, tell(['Who ruled before', 'Кто правил раньше'])), v.former.map((x) => h('p', null, who(p, x.person), h('small', { class: 'note' }, ` ${titled(x.seat)}, ${yearNo(p, x.sinceT)}–${yearNo(p, x.untilT)}: ${tell(HOW[x.how] ?? [x.how, x.how])}, ${tell(HOW[x.end] ?? [x.end, x.end])}`)))),
+  ];
+}
+/** The page for places, stands beside their list and the comparison. */
+export function ranks(p: Page): Child {
+  return p.live<SocietyView>('/api/keeper/society', (v) => { if (!v.on || !v.places.length) return empty(tell(['Nothing belongs to anybody here yet.', 'Здесь пока всё общее.'])); const box = h('div'), again = (): void => { const x = v.places.find((q) => q.id === at) ?? v.places.find((q) => q.rule) ?? v.places[0]!; at = x.id; box.replaceChildren(h('div', null, chips(tell(['Place', 'Место']), v.places.map((q) => [q.id, serverText(q.label)] as const), at, (k) => { at = k; again(); }), drawn(p, x))); }; again(); return box; }, 20_000);
+}

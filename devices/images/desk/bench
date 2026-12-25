@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -I
+"""Sends one request to the bench and prints the reply as JSON."""
+import argparse
+import http.client
+import json
+import os
+import subprocess
+import sys
+
+parser = argparse.ArgumentParser(prog="bench")
+commands = parser.add_subparsers(dest="command", required=True)
+commands.add_parser("read")
+cut = commands.add_parser("cut")
+cut.add_argument("axis", choices=["length", "width", "height"])
+cut.add_argument("at", type=float)
+cut.add_argument("--part", type=int, required=True)
+cut.add_argument("--id")
+for name in ("try", "run"):
+    work = commands.add_parser(name)
+    work.add_argument("--id")
+    work.add_argument("file")
+    work.add_argument("args", nargs=argparse.REMAINDER)
+commands.add_parser("stop")
+args = parser.parse_args()
+
+
+def send(command, body=None):
+    try:
+        link = http.client.HTTPConnection("127.0.0.1", 80, timeout=60)
+        link.request(
+            "GET" if command == "read" else "POST",
+            "/" + command,
+            json.dumps(body) if body else None,
+            {"Host": "bench.local", "X-Bench": "1", "Content-Type": "application/json"},
+        )
+        reply = link.getresponse()
+        return reply.status, reply.read().decode()
+    except OSError:
+        print("bench: no connection", file=sys.stderr)
+        sys.exit(2)
+
+
+def operations(path, reading):
+    """The list a file holds, or the list a program prints."""
+    if path.endswith(".json"):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    runner = {".py": ["python3"], ".js": ["node"]}.get(os.path.splitext(path)[1])
+    if runner is None:
+        print("bench: the file ends in .json, .py or .js", file=sys.stderr)
+        sys.exit(2)
+    done = subprocess.run(runner + [path] + args.args, input=json.dumps(reading), stdout=subprocess.PIPE, text=True, timeout=60)
+    if done.returncode:
+        sys.exit(done.returncode)
+    return json.loads(done.stdout)
+
+
+body = None
+if args.command == "cut":
+    body = {"axis": args.axis, "at": args.at, "partVersion": args.part}
+elif args.command in ("try", "run"):
+    status, text = send("read")
+    if status != 200:
+        print(text)
+        sys.exit(1)
+    reading = json.loads(text)["data"]
+    path = os.path.abspath(args.file)
+    try:
+        listed = operations(path, reading)
+    except OSError as e:
+        print("bench: " + (e.strerror or "the file cannot be read") + ": " + args.file, file=sys.stderr)
+        sys.exit(2)
+    except subprocess.TimeoutExpired:
+        print("bench: the program took longer than a minute", file=sys.stderr)
+        sys.exit(2)
+    except ValueError as e:
+        print("bench: " + args.file + " gives no readable list of operations: " + str(e), file=sys.stderr)
+        sys.exit(2)
+    body = {"operations": listed, "program": path, "partVersion": reading["version"]}
+if body and args.id:
+    body["id"] = args.id
+status, text = send(args.command, body)
+print(text)
+sys.exit(0 if status == 200 else 1)

@@ -1,0 +1,7 @@
+# Shell settings for every person at this desk.
+PS1='\w \$ '
+PROMPT_COMMAND='printf "\033]777;ready\007"'
+HISTFILE="$HOME/.shell_history"
+HISTSIZE=2000
+umask 077
+[ -f "$HOME/.shellrc" ] && . "$HOME/.shellrc"

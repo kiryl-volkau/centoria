@@ -1,0 +1,101 @@
+/* The world in two hands: walking under the left thumb, looking, acting and talking under the right one.
+   Every target is at least 44 px and every word at least 12 px, clear of the notch and of the bar at the foot of a phone. */
+.touch, .act, .can-do, .fingers, .thumbs { display: none; }
+.touching { --low: calc(18px + env(safe-area-inset-bottom)); --left: calc(18px + env(safe-area-inset-left)); --right: calc(16px + env(safe-area-inset-right)); -webkit-touch-callout: none; }
+.touching .touch { display: block; }
+.touching .visit > .hint, .touching .over > .hint, .touching kbd, .touching .bykey, .touching .pausepage details { display: none; }
+.touching .visit, .touching .top, .touching .corner { user-select: none; -webkit-user-select: none; }
+.touching .visit input { user-select: text; -webkit-user-select: text; }
+.touching button { touch-action: manipulation; }
+/* Safari enlarges the whole page when a smaller field is touched, and leaves it so. */
+@media (pointer: coarse) { input:not([type='checkbox'], [type='range']), select, textarea { font-size: max(16px, 1em) !important; } .btn, .btn.small, .choices button, .check { min-height: 44px; } .btn.icon { min-width: 44px; } .corner { gap: 2px; } }
+
+/* Left: the stick comes to wherever the finger lands in its corner. */
+.stick { position: absolute; left: 0; bottom: 0; width: 46%; height: min(56%, 380px); touch-action: none; }
+.pad { position: absolute; left: var(--left); bottom: var(--low); width: 124px; height: 124px; border-radius: 50%; background: rgb(23 38 41 / 0.45); border: 1px solid var(--line); display: grid; place-items: center; pointer-events: none; }
+.pad i { width: 50px; height: 50px; border-radius: 50%; background: rgb(244 235 216 / 0.42); }
+.btn.round { border-radius: 50%; padding: 0; background: var(--glass); border-color: var(--line); line-height: 1.1; }
+.touching .hurry { position: absolute; left: calc(var(--left) + 122px); bottom: var(--low); width: 50px; height: 50px; font-size: max(12px, 0.84em); }
+.btn.round[aria-pressed='true'] { background: rgb(213 174 101 / 0.5); }
+
+/* Right: act and what I can do above, typing and the microphone below, how loud on top. */
+.touching .tools { right: var(--right); bottom: var(--low); display: grid; grid-template-columns: 62px 92px; gap: 9px; align-items: center; justify-items: center; }
+.touching .loudness { grid-column: 1 / -1; justify-self: end; padding: 4px 13px; border-radius: 22px; font-size: max(13px, 0.88em); }
+.touching .act, .touching .can-do { display: grid; place-items: center; }
+.touching .can-do { width: 62px; height: 62px; font-size: max(12px, 0.82em); }
+.touching .tools .act { width: 92px; height: 66px; border-radius: 33px; padding: 0 7px; font-size: max(12px, 0.86em); font-weight: 600; background: var(--straw); border-color: var(--straw); color: #1c2322; }
+.act span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.touching .tools .act:disabled { background: rgb(23 38 41 / 0.6); border-color: var(--faint); color: var(--soft); opacity: 1; }
+.touching .tools .btn.icon { width: 62px; height: 62px; border-radius: 50%; }
+.touching .talk { width: 72px; height: 72px; }
+.touching .talk.open { width: max-content; min-width: 92px; max-width: 92px; height: 66px; border-radius: 33px; padding: 0 8px; gap: 4px; font-size: 12px; line-height: 1.1; }
+.touching .talk.open::after { top: 9px; left: 12px; }
+.strokes { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; }
+.strokes i { width: 4px; height: 6px; border-radius: 2px; background: currentColor; opacity: 0.28; }
+.strokes i:nth-child(2) { height: 10px; } .strokes i:nth-child(3) { height: 15px; }
+.strokes .lit { opacity: 1; background: var(--straw); }
+
+/* What is in the middle stands under it. The gold button already says the first thing. */
+.touching .near { left: 50%; top: calc(50% + 22px); transform: translateX(-50%); max-width: min(330px, calc(100vw - 24px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; padding: 5px 7px; }
+.touching .near .name { padding: 5px 7px; }
+.touching .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.touching .choices .main { display: none; }
+.touching .choices button { padding: 4px 12px; }
+.touching .near.single .choices { display: none; }
+.touching .visit > .felt { left: var(--left); bottom: calc(var(--low) + 138px); padding: 7px 11px; max-width: 44vw; font-size: max(12px, 0.9em); }
+.touching .held .acts .btn { min-height: 44px; }
+.touching .answer { top: 40%; }
+.fingers { position: absolute; left: 50%; top: calc(var(--edge) + 84px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: min(400px, calc(100vw - 32px)); padding: 9px 14px; font-size: max(13px, 0.92em); text-align: center; transition: opacity 0.8s; pointer-events: none !important; }
+.fingers.old { opacity: 0; }
+.touching .fingers { display: block; }
+.touching .thumbs { display: block; margin: 12px 0 4px; padding-left: 18px; }
+.thumbs li + li { margin-top: 5px; }
+
+.shut { position: absolute; z-index: 6; top: calc(var(--edge) + env(safe-area-inset-top)); right: calc(var(--edge) + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; background: var(--deep); border-color: var(--line); }
+.touching .can .deeds > section > .chips .btn, .touching .chips .btn { min-height: 44px; }
+
+/* Abilities, for whoever has some */
+.touching .powers { left: calc(var(--left) + 184px); right: calc(var(--right) + 176px); bottom: var(--low); transform: none; max-width: none; }
+.touching .slot { width: 78px; min-height: 48px; font-size: max(12px, 0.82em); }
+.touching .slot kbd { display: none; }
+.touching .signs .btn { min-height: 46px; min-width: 74px; }
+
+/* Words: above the thumbs, and above the keyboard while there is one. */
+.touching .visit > .talkline { bottom: calc(var(--low) + 226px); }
+.touching .visit > .say { bottom: calc(var(--low) + 6px); }
+.touching.keyboard .visit > .say { bottom: calc(var(--kb) + 8px); }
+.touching .say .btn { min-height: 44px; }
+.visit:has(> .say:not([hidden])) > :is(.touch, .near, .felt, .powers, .fingers) { visibility: hidden; }
+.touching .top[data-stance='visitor'] ~ .captions .foot { bottom: calc(var(--low) + 226px); }
+.touching.keyboard .top[data-stance='visitor'] ~ .captions .foot { bottom: calc(var(--kb) + 120px); }
+.keyboard > [data-layer] { bottom: var(--kb); }
+
+/* The map of the land shows between its head and its list, and not under them. */
+@media (max-width: 620px), (max-height: 520px) {
+  .touching .maphead { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-width: calc(100% - 16px); padding: 8px 12px; }
+  .touching .maphead .note { display: none; }
+  .touching .maphead .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .touching .maphead .chips .btn { flex: none; }
+  .touching .maplist { left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 26%; }
+  .touching .mapfoot { left: calc(8px + env(safe-area-inset-left)); bottom: calc(26% + 16px + env(safe-area-inset-bottom)); padding: 4px 10px; }
+}
+@media (max-height: 520px) { .touching .maphead { width: 300px; } .touching .maplist { left: auto; top: calc(8px + env(safe-area-inset-top)); width: 250px; max-height: none; } .touching .mapfoot { bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 300px; } }
+@media (max-width: 960px) { .touching .top[data-stance='visitor'] { right: auto; padding: 8px 13px; max-width: calc(100vw - 130px); } .touching .top[data-stance='visitor'] .acts, .touching .top[data-stance='visitor'] .mark, .touching .top[data-stance='visitor'] .role { display: none; } .guest:not(.r-powers) .self { grid-template-columns: none; grid-template-rows: none; max-height: 100%; } }
+/* Upright, there is no room between the thumbs. */
+@media (max-width: 620px) {
+  .touching .powers { left: 8px; right: 8px; bottom: calc(var(--low) + 226px); align-items: stretch; }
+  .touching:not(.guest) .visit > .felt, .touching.r-powers .visit > .felt { bottom: calc(var(--low) + 310px); }
+  .touching:not(.guest) .top[data-stance='visitor'] ~ .captions .foot, .touching.r-powers .top[data-stance='visitor'] ~ .captions .foot { bottom: calc(var(--low) + 310px); }
+}
+/* Lying down, there is no height above them. */
+@media (max-height: 520px) {
+  .touching { --low: calc(10px + env(safe-area-inset-bottom)); }
+  .touching .near { max-width: min(250px, 34vw); top: calc(50% + 14px); }
+  .touching .visit > .felt { max-width: 30vw; }
+  .touching .answer { top: 31%; }
+  .touching .visit > .talkline { bottom: auto; top: calc(var(--edge) + 58px + env(safe-area-inset-top)); }
+  .touching .top[data-stance='visitor'] ~ .captions .foot { bottom: auto; top: calc(var(--edge) + 54px + env(safe-area-inset-top)); width: min(420px, 50vw); }
+  .touching.keyboard .top[data-stance='visitor'] ~ .captions { display: none; }
+  .touching .powers { right: calc(var(--right) + 270px); }
+  .fingers { top: calc(var(--edge) + 4px + env(safe-area-inset-top)); max-width: 44vw; }
+}

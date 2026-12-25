@@ -1,0 +1,4 @@
+#!/bin/sh
+# The display engine runs as the seated person's own user, never as the agent.
+exec setpriv --reuid "$DESK_UID" --regid "$DESK_UID" --clear-groups --no-new-privs -- \
+  prlimit --nproc=768 --fsize=536870912 --nofile=4096 --core=0 -- /opt/desk/engine "$@"

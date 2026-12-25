@@ -24,7 +24,11 @@ working after everyone forgets how to change it. These are different outcomes.
 | Learned parameters | A changed checkpoint or individual adapter | Compare the same base with and without the update in clean sessions. |
 
 Where the board names one model, a child starts from the same base model as the first residents. A
-board can name several, so compare people of the same model. The world limits what an infant is told
+board can name several, and in a world with the part `wits` the kind of mind is drawn at birth
+([generations](generations.md#a-mind-given-at-birth)). Compare people of the same kind and care, and
+note when a smaller model stood in. In a world with the part [`memory`](memory.md)
+personal notes fade by detail and return by cues, so a missing answer can be ordinary forgetting. Record
+whether the part was on. The world limits what an infant is told
 and may say ([growing up](architecture.md#growing-up)), not what its model knows. It may already know common
 programming techniques. Look for details specific to this world, such as a convention
 that appeared after the base model was frozen. Shared weights that are silently trained
@@ -65,8 +69,8 @@ or simulation speeds. Keep these measurements outside the inhabitants' reward sy
 
 ## Other experiments from the design discussion
 
-- **Individual differences.** Inhabitants can differ by a drawn character, body and gifts, so
-  hold these equal or record them. Start several inhabitants from identical weights and compare
+- **Individual differences.** Inhabitants can differ by a drawn character, body, gifts, people and
+  kind of mind, so hold these equal or record them. Start several inhabitants from identical weights and compare
   how their tools, collaborators and skills diverge. Swap only the private notes or adapter
   in a copy to see which differences follow the swap.
 - **Adaptation during use.** [RWKV-7](https://arxiv.org/abs/2503.14456) updates recurrent
